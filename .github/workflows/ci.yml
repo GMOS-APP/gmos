@@ -89,9 +89,15 @@ jobs:
         if: steps.changes.outputs.run == 'true'
         with:
           version: 3.4.0
+      # `supabase start` applies supabase/migrations to its empty database, where the `-- baseline:` stubs
+      # create nothing, so the first real migration fails on missing tables. Start it with no migrations;
+      # the next step loads the production snapshot and applies only the migrations newer than it.
       - name: Start a local stack
         if: steps.changes.outputs.run == 'true'
-        run: supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,realtime,mailpit,postgres-meta
+        run: |
+          mv supabase/migrations "$RUNNER_TEMP/migrations"
+          supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,realtime,mailpit,postgres-meta
+          mv "$RUNNER_TEMP/migrations" supabase/migrations
       - name: Load the production schema, then apply newer migrations
         if: steps.changes.outputs.run == 'true'
         run: |

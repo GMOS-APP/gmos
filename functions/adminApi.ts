@@ -66,8 +66,9 @@ Deno.serve(async (req) => {
       const { data: insights, error: insightsErr } = ids.length
         ? await admin.rpc('admin_user_insights', { p_user_ids: ids })
         : { data: [], error: null };
-      const profMap = new Map((profiles || []).map((p) => [p.id, p]));
-      const insMap = new Map((insights || []).map((r) => [r.user_id, r]));
+      // Rows are untyped (no generated DB types), so key them explicitly.
+      const profMap = new Map<string, any>((profiles || []).map((p: any) => [p.id, p]));
+      const insMap = new Map<string, any>((insights || []).map((r: any) => [r.user_id, r]));
       if (insightsErr) {
         // Fallback (e.g. migration not applied yet): plain per-table tallies so
         // usage counts stay right; the extra signals are simply absent.
@@ -82,8 +83,8 @@ Deno.serve(async (req) => {
         ids.forEach((id) => insMap.set(id, { campaigns: c.get(id) || 0, entities: e.get(id) || 0, sessions: s.get(id) || 0 }));
       }
       const users = authUsers.map((u) => {
-        const p = profMap.get(u.id) || {};
-        const s = insMap.get(u.id) || {};
+        const p: any = profMap.get(u.id) || {};
+        const s: any = insMap.get(u.id) || {};
         return {
           id: u.id,
           email: u.email,
