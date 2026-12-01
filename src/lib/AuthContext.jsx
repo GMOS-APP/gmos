@@ -32,7 +32,17 @@ async function fetchOrCreateProfile(userId, setProfile) {
     supabase.functions.invoke('create-demo')
       .then(() => queryClientInstance.invalidateQueries({ queryKey: ['campaigns'] }))
       .catch(console.error);
+    recordSignupCountry();
   }
+}
+
+// Best-effort: note which country a new account signed up from (admin insight
+// only). /api/geo reads Vercel's geo header; the RPC writes it once, own row only.
+function recordSignupCountry() {
+  fetch('/api/geo', { cache: 'no-store' })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((geo) => (geo?.country ? supabase.rpc('record_signup_country', { p_country: geo.country }) : null))
+    .catch(() => { /* never block or break sign-up */ });
 }
 
 export const AuthProvider = ({ children }) => {

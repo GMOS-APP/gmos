@@ -27,6 +27,7 @@ import EasterEggHost from '@/components/easter/EasterEggHost';
 import BootSequence from '@/components/layout/BootSequence';
 import { AudioPlayerProvider } from '@/lib/AudioPlayerContext';
 import { NotificationProvider } from '@/lib/NotificationContext';
+import SignupAlertWatcher from '@/components/layout/SignupAlertWatcher';
 import { Analytics } from '@vercel/analytics/react';
 
 const { Pages, Layout, mainPage } = pagesConfig;
@@ -91,6 +92,7 @@ function App() {
             <AccentSync />
             <Router basename={import.meta.env.BASE_URL}>
               <NavigationTracker />
+              <SignupAlertWatcher />
               <Suspense fallback={<PageLoader />}>
               <Routes>
                 <Route path="/player-view/public" element={<PublicPlayerView />} />

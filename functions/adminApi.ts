@@ -54,36 +54,72 @@ Deno.serve(async (req) => {
       const perPage = 200;
       const page = Math.max(1, Number(body.page) || 1);
       const { data: list } = await admin.auth.admin.listUsers({ page, perPage });
-      const { data: profiles } = await admin.from('user_profiles').select('id, plan, is_admin, plan_expires_at');
-      // Per-account usage counts (numbers only — never any content).
-      const tally = async (table: string) => {
-        const { data } = await admin.from(table).select('created_by');
-        const m = new Map<string, number>();
-        (data || []).forEach((r) => m.set(r.created_by, (m.get(r.created_by) || 0) + 1));
-        return m;
-      };
-      const [campCount, entCount, sessCount] = await Promise.all([
-        tally('campaigns'), tally('world_entities'), tally('sessions'),
-      ]);
+      const authUsers = list?.users || [];
+      const ids = authUsers.map((u) => u.id);
+      const { data: profiles } = ids.length
+        ? await admin.from('user_profiles').select('id, plan, is_admin, plan_expires_at, signup_country').in('id', ids)
+        : { data: [] };
+      // Per-account signals and usage counts (numbers only — never any content),
+      // aggregated in SQL so the counts aren't capped by PostgREST's max_rows.
+      const { data: insights, error: insightsErr } = ids.length
+        ? await admin.rpc('admin_user_insights', { p_user_ids: ids })
+        : { data: [], error: null };
+      if (insightsErr) console.error('admin_user_insights failed', insightsErr.message);
       const profMap = new Map((profiles || []).map((p) => [p.id, p]));
-      const users = (list?.users || []).map((u) => {
+      const insMap = new Map((insights || []).map((r) => [r.user_id, r]));
+      const users = authUsers.map((u) => {
         const p = profMap.get(u.id) || {};
+        const s = insMap.get(u.id) || {};
         return {
           id: u.id,
           email: u.email,
           name: u.user_metadata?.full_name || u.user_metadata?.name || null,
           provider: u.app_metadata?.provider || 'email',
+          email_confirmed_at: u.email_confirmed_at || null,
           created_at: u.created_at,
           last_sign_in_at: u.last_sign_in_at,
           plan: p.plan || 'free',
           is_admin: !!p.is_admin,
           plan_expires_at: p.plan_expires_at || null,
-          campaigns: campCount.get(u.id) || 0,
-          entities: entCount.get(u.id) || 0,
-          sessions: sessCount.get(u.id) || 0,
+          signup_country: p.signup_country || null,
+          signup_ip: s.signup_ip || null,
+          signup_user_agent: s.signup_user_agent || null,
+          login_count: s.login_count ?? null,
+          active_days: s.active_days ?? null,
+          last_active_at: s.last_active_at || u.last_sign_in_at || null,
+          campaigns: s.campaigns ?? 0,
+          entities: s.entities ?? 0,
+          sessions: s.sessions ?? 0,
+          own_campaigns: s.own_campaigns ?? 0,
+          own_entities: s.own_entities ?? 0,
+          own_sessions: s.own_sessions ?? 0,
+          insights: !insightsErr,
         };
       }).sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''));
-      return json({ users, page, hasMore: (list?.users?.length || 0) === perPage });
+      return json({ users, page, hasMore: authUsers.length === perPage });
+    }
+
+    // Lightweight poll for in-app new-signup alerts: accounts whose profile was
+    // created after `since` (newest first, capped). Identity fields only.
+    if (action === 'recent-signups') {
+      const sinceMs = Date.parse(body.since);
+      const since = Number.isFinite(sinceMs) ? new Date(sinceMs).toISOString() : new Date(Date.now() - 86400000).toISOString();
+      const { data: rows, count } = await admin.from('user_profiles')
+        .select('id, created_at', { count: 'exact' })
+        .gt('created_at', since).order('created_at', { ascending: false }).limit(20);
+      const signups = (await Promise.all((rows || []).map(async (r) => {
+        const { data } = await admin.auth.admin.getUserById(r.id);
+        const u = data?.user;
+        if (!u) return null;
+        return {
+          id: u.id,
+          email: u.email,
+          name: u.user_metadata?.full_name || u.user_metadata?.name || null,
+          provider: u.app_metadata?.provider || 'email',
+          created_at: r.created_at,
+        };
+      }))).filter(Boolean);
+      return json({ signups, total: count ?? signups.length, now: new Date().toISOString() });
     }
 
     if (action === 'user-detail') {
