@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  normalizeEmail, emailDomain, parseUserAgent, countryFlag, isActivated, normalizeAdminUser, freshSignups,
+  normalizeEmail, emailDomain, parseUserAgent, countryFlag, isActivated, normalizeAdminUser, freshSignups, signInsRecorded,
   assessUsers, buildSignupTrend, summarizeSignups,
 } from './signupInsights';
 
@@ -164,5 +164,15 @@ describe('freshSignups', () => {
   it('caps the remembered ids', () => {
     const { ids } = freshSignups([{ id: 'n' }], ['a', 'b', 'c'], 2);
     expect(ids).toEqual(['n', 'a']);
+  });
+});
+
+describe('signInsRecorded', () => {
+  it('is false when every count is zero or missing (audit log not stored)', () => {
+    expect(signInsRecorded([{ login_count: 0 }, { login_count: null }, {}])).toBe(false);
+    expect(signInsRecorded([])).toBe(false);
+  });
+  it('is true once anyone has a recorded sign-in', () => {
+    expect(signInsRecorded([{ login_count: 0 }, { login_count: 2 }])).toBe(true);
   });
 });

@@ -5,7 +5,7 @@ import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter,
 } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
-import { assessUsers, parseUserAgent, countryFlag, STATUS_META, normalizeAdminUser } from '@/lib/signupInsights';
+import { assessUsers, parseUserAgent, countryFlag, STATUS_META, normalizeAdminUser, signInsRecorded } from '@/lib/signupInsights';
 import { readMarker, markSignupsReviewed, REVIEWED_KEY } from '@/lib/useSignupAlerts';
 
 const fmtDate = (s) => (s ? new Date(s).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—');
@@ -145,6 +145,7 @@ export default function UsersAdmin() {
   const assessment = useMemo(() => assessUsers(users), [users]);
   const statusOf = (u) => assessment.get(u.id) || { status: 'real', flags: [] };
   const insightsMissing = users.length > 0 && users.some((u) => !u.insights);
+  const showSignIns = useMemo(() => signInsRecorded(users), [users]);
   const reviewCount = useMemo(() => users.filter((u) => assessment.get(u.id)?.status === 'review').length, [users, assessment]);
 
   const filtered = useMemo(() => {
@@ -179,7 +180,7 @@ export default function UsersAdmin() {
         u.email, u.name || '', a.status, a.flags.map((f) => f.label).join('; '), u.plan, u.plan_expires_at || '',
         u.is_admin ? 'yes' : 'no', u.provider, u.email_confirmed_at ? 'yes' : 'no',
         u.own_campaigns, u.own_entities, u.own_sessions, u.campaigns, u.entities, u.sessions,
-        u.login_count ?? '', u.active_days ?? '', u.signup_country || '', u.signup_ip || '',
+        showSignIns ? u.login_count ?? '' : '', u.active_days ?? '', u.signup_country || '', u.signup_ip || '',
         parseUserAgent(u.signup_user_agent).label || '', u.created_at || '', u.last_active_at || '',
       ];
     })];
@@ -311,7 +312,8 @@ export default function UsersAdmin() {
                         {u.own_campaigns}c · {u.own_entities}e · {u.own_sessions}s
                       </div>
                       <div className="text-[10px] text-zinc-400 dark:text-zinc-600">
-                        {u.login_count != null ? `${u.login_count} sign-in${u.login_count === 1 ? '' : 's'} · ${u.active_days} day${u.active_days === 1 ? '' : 's'} · ` : ''}
+                        {showSignIns && u.login_count != null ? `${u.login_count} sign-in${u.login_count === 1 ? '' : 's'} · ` : ''}
+                        {u.active_days != null ? `${u.active_days} day${u.active_days === 1 ? '' : 's'} active · ` : ''}
                         {fmtAgo(u.last_active_at)}
                       </div>
                     </td>
@@ -393,7 +395,7 @@ export default function UsersAdmin() {
                       <dt className="text-zinc-500">Email</dt>
                       <dd className="text-zinc-800 dark:text-zinc-200">{u.provider === 'email' ? (u.email_confirmed_at ? 'Confirmed' : 'Not confirmed') : `Verified by ${u.provider}`}</dd>
                       <dt className="text-zinc-500">Sign-ins</dt>
-                      <dd className="text-zinc-800 dark:text-zinc-200 tabular-nums">{u.login_count ?? '—'}</dd>
+                      <dd className="text-zinc-800 dark:text-zinc-200 tabular-nums">{showSignIns ? u.login_count ?? '—' : <span className="text-zinc-400" title="Supabase isn't saving sign-in events to the database for this project">Not recorded</span>}</dd>
                       <dt className="text-zinc-500">Days active</dt>
                       <dd className="text-zinc-800 dark:text-zinc-200 tabular-nums">{u.active_days ?? '—'}</dd>
                       <dt className="text-zinc-500">Last active</dt>
