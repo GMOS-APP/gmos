@@ -30,14 +30,6 @@ Edge functions are checked in CI with `node scripts/typecheck-ratchet.mjs --targ
 
 ## Architecture
 
-### Frontend Stack
-- **React 18** + **React Router 6** (client-side routing)
-- **Vite 6** + **@vitejs/plugin-react** (build)
-- **TanStack React Query** (server state management)
-- **React Hook Form** + **Zod** (form handling & validation)
-- **Tailwind CSS** + **shadcn/ui** (Radix UI-based components in `src/components/ui/`)
-- **Framer Motion**, **cmdk** (command palette), **react-leaflet**, **recharts**
-
 ### OS Shell / Chrome
 GM-OS is styled as a desktop operating system. The key chrome pieces live in `src/components/layout/`:
 - **Taskbar.jsx** — full-width top bar: Start button (`data-start-button`), active-mode badge (Prep/Session/Debrief, clickable → session), breadcrumbs, and the system tray (search, `TrayAudioPlayer`, `TrayNotifications`, `ThemeToggle`, clock).
@@ -45,13 +37,6 @@ GM-OS is styled as a desktop operating system. The key chrome pieces live in `sr
 - **NavMenu.jsx** + **Sidebar.jsx** — dock/float navigation. `src/Layout.jsx` owns `navMode` ('docked'|'floating', persisted to `localStorage` key `gmos_nav_mode`); the Start button and sidebar chevron toggle docked vs. a floating dropdown. `useMediaQuery('(min-width: 768px)')` resets nav state on breakpoint changes.
 - **BootSequence.jsx** — startup animation, gated by `localStorage` key `gmos_booted`.
 - **ToolDock.jsx**, **TrayNotifications.jsx** (+ `NotificationContext`), **TrayAudioPlayer.jsx** (+ `AudioPlayerContext`, plays a YouTube link), **ShortcutsHelp.jsx** (the `?` overlay), **QuickCapture.jsx** (floating + button), **LandingPage.jsx** (pre-auth marketing page).
-
-### Keyboard Shortcuts
-Implemented via `src/lib/useHotkeys.js` and gated by `src/lib/useHotkeysEnabled.js` (suppressed while typing in inputs):
-- **⌘K / Ctrl+K** — Command Palette
-- **⌥N / Alt+N** — quick-create menu
-- **?** — shortcuts help overlay
-- **Esc** — close the active palette/menu/overlay
 
 ### Theme — Teenage Engineering (IMPORTANT GOTCHA)
 The TE look is implemented by **overriding Tailwind's color scales** in `tailwind.config.js`, not by adding new color names:
@@ -86,24 +71,6 @@ Pages are registered in `src/pages.config.js` (despite the "auto-generated" head
 
 **Important:** `CAMPAIGN_PAGES` array in `src/Layout.jsx` controls which pages get the sidebar layout. Any new campaign-scoped page must be added to this array or it will load without a sidebar.
 
-### Component Organization
-```
-src/components/
-├── ui/            # shadcn/ui base components (Radix-based)
-├── entity/        # Per-entity-type components (NPC, Creature, Location, Faction, etc.)
-├── session/       # Session wizard, prep, GM screen, combat/initiative, debrief
-├── dashboard/     # Campaign dashboard widgets
-├── prep/          # Session prep materials
-├── layout/        # Taskbar, tray apps, command palette, sidebar/nav, landing, boot
-├── relationships/ # Relationship graph/mapping
-├── map/           # React Leaflet map components
-├── encounter/     # Encounter builder
-├── tables/        # Random table card + dialog
-└── common/        # EntityMentionTextarea, EntityQuickViewModal
-```
-
-Entity types: NPCs, Player Characters, Creatures, Locations, Factions, Deities, Items, Shops, Events, Encounters, Lore, Threads.
-
 ### Serverless Functions
 `functions/` contains TypeScript/Deno Edge Functions deployed to Supabase. **`scripts/functions.map.json` is the authoritative slug → file map used by the deploy pipeline** (live Supabase slugs; the app's camelCase names are mapped to them by `FUNCTION_MAP` in `src/api/entities.js`, so add both when creating a function). Live slugs, checked against production on 2026-11-26:
 - `create-demo` (`supabase/functions/create-demo/index.ts`) — seeds a demo campaign for a user. `functions/createDemoForUser.ts` is not deployed (skipped in the map).
@@ -113,16 +80,8 @@ Entity types: NPCs, Player Characters, Creatures, Locations, Factions, Deities, 
 - `player-view` (`playerView.ts`) — player-safe projection for the public share link; returns only whitelisted columns, player-visible entity types, and `players_know`/`players_suspect` visibility (`verify_jwt=false`)
 - `export-account` (`exportAccount.ts`) — data-governance access/portability (GDPR/CCPA/LGPD): returns the caller's full identity, profile, and all content across every table. Manual JWT verify, then service role for that user's own rows only (`verify_jwt=false`).
 - `delete-account` (`deleteAccount.ts`) — right to erasure: permanently deletes the caller's rows across all tables, profile, and Supabase Auth identity (best-effort Stripe cancel if `STRIPE_SECRET_KEY` set). Requires a valid JWT **and** `confirm:true` in the body (`verify_jwt=false`).
-- `admin-api` (`adminApi.ts`) — backend for `/admin` (`src/pages/AdminConsole.jsx`); re-verifies `is_admin` server side on every action, then uses the service role. The `users` action merges `auth.users` with the `admin_user_insights(uuid[])` RPC (service-role only: signup IP/user agent from the auth audit log and sessions, sign-in count, active days, and content counts split total vs. own, excluding demo campaigns). `recent-signups` powers in-app new-signup alerts.
+- `admin-api` (`adminApi.ts`) — backend for `/admin` (`src/pages/AdminConsole.jsx`); re-verifies `is_admin` server side on every action, then uses the service role. The `users` action merges `auth.users` with the `admin_user_insights(uuid[])` RPC (service-role only: signup IP/user agent from the auth audit log and sessions, sign-in count, active days, and content counts split total vs. own, where own excludes the seeded demo content but counts what the user adds to the demo later). `recent-signups` powers in-app new-signup alerts.
 - `invoke-llm` (`invoke-llm.ts`) — **decommissioned.** Returns HTTP 410 and never reads `ANTHROPIC_API_KEY`. There are no AI features in the app; do not re-introduce LLM calls without revisiting the key-exposure/cost surface.
-
-### Admin signup insights & alerts
-- **Risk/real-person assessment is pure client logic** in `src/lib/signupInsights.js` (tested): throwaway domains, Gmail alias duplicates, IP clusters, headless/script user agents, unconfirmed email, signup bursts, "never came back". It produces a status (`real`/`new`/`inactive`/`review`) for the Users page, plus the Overview signup trend. `normalizeAdminUser` keeps the page working against an older `admin-api`.
-- **Signup country** is relayed once at profile creation: `AuthContext` → `api/geo.js` (Vercel's `x-vercel-ip-country` header) → `record_signup_country` RPC (own row, empty column, first day, `^[A-Z]{2}$`). It's self-reported, so treat it as an insight, not a control.
-- **Alerts are in-app only**: `SignupAlertWatcher` (mounted in `App.jsx`, admins only) polls `recent-signups` every 2 min while the tab is visible and raises a tray notification, plus an opt-in desktop notification (bell toggle in the admin header). Markers live in localStorage (`gmos_signups_alerted_at`, `gmos_signups_reviewed_at`); the Users nav badge counts signups since the Users page was last opened.
-
-### Path Aliases
-`@/*` maps to `src/*` (configured in `jsconfig.json` and `vite.config.js`).
 
 ### ESLint Rules
 ESLint flat config (`eslint.config.js`), scoped to `src/components`, `src/pages`, `src/Layout.jsx` (ignores `src/lib`, `src/components/ui`):
@@ -145,11 +104,7 @@ Nothing is deployed by hand. Every change reaches `main` through a PR that passe
 **GitHub Pages** was a legacy mirror and its workflow has been removed. `vite.config.js` still honors `VITE_BASE_PATH` (into `base` and the service worker's `navigateFallback`), so keep internal navigation on `useNavigate()` rather than `window.location.href`.
 
 ## Changelog (keep it current)
-Whenever you ship an **end-user / customer-impacting** change, add a curated entry to the `changelog` table — it powers the in-app "What's new" dialog (`ChangelogDialog.jsx`). Treat this as part of shipping, not an afterthought.
-- **Skip purely internal changes** (refactors, admin-only tooling, infra, tests) — they don't get an entry.
-- **One release per ship-day**: `version` = ISO date `YYYY-MM-DD` (sorts the dialog); `date` = friendly label like `Jun 27, 2026`. If a row already exists for today, append to its `entries` instead of creating a second.
-- `entries` is `[{type, text}]` where `type` is `new` | `improved` | `fixed`. Write **for users**: plain language, benefit-first, no jargon or internal names.
-- **Author it as a file:** `changelog/<YYYY-MM-DD>-<slug>.json` containing `{ "entries": [{ "type": "new", "text": "..." }] }`. The release version is the date in the file name; all files for one day merge into one row. `deploy-supabase.yml` publishes it on merge, and `npm run check:repo` validates it. (Admin → Changelog at `/admin/changelog` still works for edits.) Keep it easy to read and digest.
+Whenever you ship an **end-user / customer-impacting** change, add a curated entry as a file in `changelog/` (skip purely internal changes). It powers the in-app "What's new" dialog. The format and rules are in the `changelog` skill (`.claude/skills/changelog/SKILL.md`).
 
 ## Agent Pipeline
 Agent missions run from **Agents-GMOS** (`E:\Code\Agents-GMOS`, a fork of the HiROM mission control). Agents: `gmos-ui`, `gmos-data`, `gmos-platform`, `gmos-docs`, `gmos-qa` (read-only) in `.claude/agents/`. Each step runs owner → `gmos-docs` → `gmos-qa` → commit. The lead follows `.gmos/lead.md` and keeps the plan in `.gmos/missions/<id>.json`; the tracker is `.gmos/tasks.json`.
