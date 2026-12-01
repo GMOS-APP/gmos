@@ -3,7 +3,7 @@ import LegalShell, { H2, P, UL } from '@/components/layout/LegalShell';
 
 export default function PrivacyPolicy() {
   return (
-    <LegalShell title="Privacy Policy" updated="July 13, 2026">
+    <LegalShell title="Privacy Policy" updated="December 1, 2026">
       <P>
         This Privacy Policy explains how GM/OS (“we”, “us”) collects, uses, and protects your personal information,
         and the rights you have over it. GM/OS is operated by <strong>Hook &amp; Quill LLC</strong> (Pennsylvania,
@@ -16,6 +16,7 @@ export default function PrivacyPolicy() {
         <li><strong>Content you create</strong> — campaigns and everything in them: world entities (NPCs, locations, etc.), sessions and prep, notes, relationships, maps, and random tables.</li>
         <li><strong>Billing identifiers</strong> — if you subscribe, a Stripe customer ID and subscription ID. Card details are handled by Stripe and never stored by us.</li>
         <li><strong>Essential technical data</strong> — an authentication session and small preferences (e.g. theme, layout) stored in your browser.</li>
+        <li><strong>Sign-in and security data</strong> — the IP address, approximate country, and browser/device type used when you sign up and sign in, plus sign-in times. We use this only to secure the service and prevent abuse (for example, spotting fake or automated accounts), never for advertising.</li>
         <li><strong>Usage analytics</strong> — privacy-friendly, <strong>cookieless</strong> product analytics (via Vercel) that record aggregate page views and feature events to help us understand how GM/OS is used. This sets no cookies, does not track you across other websites, and is never used for advertising.</li>
       </UL>
 

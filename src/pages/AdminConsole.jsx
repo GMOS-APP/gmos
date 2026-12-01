@@ -11,7 +11,8 @@ import FeedbackAdmin from '@/components/admin/FeedbackAdmin';
 import UsersAdmin from '@/components/admin/UsersAdmin';
 import AppearanceAdmin from '@/components/admin/AppearanceAdmin';
 import { callAdmin } from '@/lib/adminApi';
-import { Loader2, ShieldAlert, RefreshCw, Sun, Moon, Gauge, Newspaper, Mail, Megaphone, ScrollText, Inbox, Users, Palette } from 'lucide-react';
+import { Loader2, ShieldAlert, RefreshCw, Sun, Moon, Gauge, Newspaper, Mail, Megaphone, ScrollText, Inbox, Users, Palette, Bell, BellOff } from 'lucide-react';
+import { useRecentSignups, REVIEWED_KEY, DESKTOP_KEY, readMarker, writeMarker } from '@/lib/useSignupAlerts';
 import { cn } from '@/lib/utils';
 
 // Sidebar sections — each is its own routed page under /admin.
@@ -34,6 +35,19 @@ export default function AdminConsole() {
   const { user, isAuthenticated, isLoadingAuth, logout } = useAuth();
   const [phase, setPhase] = useState('checking'); // checking | signin | denied | ok
   const [refreshKey, setRefreshKey] = useState(0);
+  // Unreviewed-signup count for the Users nav badge (cleared by opening Users).
+  const { total: unreviewed } = useRecentSignups(REVIEWED_KEY, { enabled: phase === 'ok' });
+  const notifSupported = typeof Notification !== 'undefined';
+  const [desktopAlerts, setDesktopAlerts] = useState(
+    () => notifSupported && Notification.permission === 'granted' && readMarker(DESKTOP_KEY) === '1',
+  );
+  const toggleDesktopAlerts = async () => {
+    if (desktopAlerts) { writeMarker(DESKTOP_KEY, '0'); setDesktopAlerts(false); return; }
+    const perm = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
+    const on = perm === 'granted';
+    writeMarker(DESKTOP_KEY, on ? '1' : '0');
+    setDesktopAlerts(on);
+  };
 
   // Light/dark theme — shares the app-wide `theme` key; admin defaults to dark.
   const [dark, setDark] = useState(() => {
@@ -97,6 +111,14 @@ export default function AdminConsole() {
           <button onClick={() => setRefreshKey((k) => k + 1)} title="Refresh" className="text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300"><RefreshCw className="w-4 h-4" /></button>
           <div className="ml-auto flex items-center gap-3 text-xs text-zinc-500">
             <span className="hidden sm:inline">{user?.email}</span>
+            {notifSupported && (
+              <button onClick={toggleDesktopAlerts}
+                title={desktopAlerts ? 'Desktop alerts for new signups are on (click to turn off)' : 'Get a desktop notification when someone signs up'}
+                className={cn('p-1.5 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors',
+                  desktopAlerts ? 'text-amber-600 dark:text-amber-400' : 'text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300')}>
+                {desktopAlerts ? <Bell className="w-4 h-4" /> : <BellOff className="w-4 h-4" />}
+              </button>
+            )}
             <button onClick={toggleTheme} title={dark ? 'Switch to light mode' : 'Switch to dark mode'}
               className="p-1.5 rounded-md text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">
               {dark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
@@ -114,6 +136,12 @@ export default function AdminConsole() {
             <NavLink key={to} to={to} end={end} className={linkClass}>
               <Icon className="w-4 h-4 shrink-0" />
               {label}
+              {to === '/admin/users' && unreviewed > 0 && (
+                <span className="ml-auto text-[10px] font-bold text-white bg-amber-500 rounded-full px-1.5 min-w-[1.25rem] text-center tabular-nums"
+                  title={`${unreviewed} new signup${unreviewed === 1 ? '' : 's'} since you last opened Users`}>
+                  {unreviewed > 99 ? '99+' : unreviewed}
+                </span>
+              )}
             </NavLink>
           ))}
         </nav>

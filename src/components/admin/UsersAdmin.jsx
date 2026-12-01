@@ -1,13 +1,49 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Loader2, Trash2, Search, Download, ShieldCheck, ShieldOff, BarChart3, X } from 'lucide-react';
+import { Loader2, Trash2, Search, Download, ShieldCheck, ShieldOff, BarChart3, X, AlertTriangle, Info } from 'lucide-react';
 import { callAdmin, INPUT, CARD } from '@/lib/adminApi';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter,
 } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
+import { assessUsers, parseUserAgent, countryFlag, STATUS_META, normalizeAdminUser } from '@/lib/signupInsights';
+import { readMarker, markSignupsReviewed, REVIEWED_KEY } from '@/lib/useSignupAlerts';
 
 const fmtDate = (s) => (s ? new Date(s).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—');
 const toDateInput = (s) => (s ? new Date(s).toISOString().slice(0, 10) : '');
+const fmtAgo = (s) => {
+  const t = Date.parse(s);
+  if (!Number.isFinite(t)) return '—';
+  const mins = Math.round((Date.now() - t) / 60000);
+  if (mins < 60) return mins <= 1 ? 'just now' : `${mins}m ago`;
+  const hrs = Math.round(mins / 60);
+  if (hrs < 48) return `${hrs}h ago`;
+  return fmtDate(s);
+};
+
+// Literal class strings (Tailwind purges anything built dynamically).
+const STATUS_STYLE = {
+  real: 'text-emerald-700 dark:text-emerald-400 border-emerald-500/30 bg-emerald-500/10',
+  new: 'text-sky-700 dark:text-sky-400 border-sky-500/30 bg-sky-500/10',
+  inactive: 'text-zinc-600 dark:text-zinc-400 border-zinc-400/30 bg-zinc-500/10',
+  review: 'text-red-700 dark:text-red-400 border-red-500/30 bg-red-500/10',
+};
+
+function StatusBadge({ status }) {
+  const meta = STATUS_META[status] || STATUS_META.real;
+  return (
+    <span title={meta.description}
+      className={cn('inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide border rounded px-1.5 py-0.5 whitespace-nowrap', STATUS_STYLE[status])}>
+      {status === 'review' && <AlertTriangle className="w-3 h-3" />}
+      {meta.label}
+    </span>
+  );
+}
+
+const origin = (u) => {
+  const ua = parseUserAgent(u.signup_user_agent);
+  const country = u.signup_country ? `${countryFlag(u.signup_country)} ${u.signup_country}` : null;
+  return { country, device: ua.label, ip: u.signup_ip };
+};
 
 // Human labels for the per-account usage counts (numbers only — no content).
 const COUNT_LABELS = {
@@ -26,7 +62,11 @@ export default function UsersAdmin() {
   const [search, setSearch] = useState('');
   const [planFilter, setPlanFilter] = useState('all');
   const [adminFilter, setAdminFilter] = useState('all');
+  const [statusFilter, setStatusFilter] = useState('all');
   const [sortBy, setSortBy] = useState('joined');
+  // Signups after the previous visit get a "New" pill; opening the page marks them reviewed.
+  const [reviewedAt] = useState(() => Date.parse(readMarker(REVIEWED_KEY) || '') || null);
+  useEffect(() => { markSignupsReviewed(); }, []);
 
   const [delTarget, setDelTarget] = useState(null);
   const [delConfirm, setDelConfirm] = useState('');
@@ -34,7 +74,8 @@ export default function UsersAdmin() {
 
   const load = async (p) => {
     const { users: rows, hasMore: more } = await callAdmin({ action: 'users', page: p });
-    setUsers((prev) => (p === 1 ? rows : [...prev, ...rows]));
+    const norm = (rows || []).map(normalizeAdminUser);
+    setUsers((prev) => (p === 1 ? norm : [...prev, ...norm]));
     setHasMore(!!more);
     setPage(p);
   };
@@ -101,31 +142,47 @@ export default function UsersAdmin() {
     } finally { setBusy(null); }
   };
 
+  const assessment = useMemo(() => assessUsers(users), [users]);
+  const statusOf = (u) => assessment.get(u.id) || { status: 'real', flags: [] };
+  const insightsMissing = users.length > 0 && users.some((u) => !u.insights);
+  const reviewCount = useMemo(() => users.filter((u) => assessment.get(u.id)?.status === 'review').length, [users, assessment]);
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     let list = users.filter((u) => {
-      if (q && !`${u.email || ''} ${u.name || ''}`.toLowerCase().includes(q)) return false;
+      if (q && !`${u.email || ''} ${u.name || ''} ${u.signup_ip || ''} ${u.signup_country || ''}`.toLowerCase().includes(q)) return false;
       if (adminFilter === 'admin' && !u.is_admin) return false;
       if (adminFilter === 'nonadmin' && u.is_admin) return false;
       if (planFilter === 'paid' && u.plan === 'free') return false;
       if (planFilter !== 'all' && planFilter !== 'paid' && u.plan !== planFilter) return false;
+      if (statusFilter !== 'all' && assessment.get(u.id)?.status !== statusFilter) return false;
       return true;
     });
+    const own = (u) => u.own_campaigns + u.own_entities + u.own_sessions;
     const cmp = {
       joined: (a, b) => (b.created_at || '').localeCompare(a.created_at || ''),
-      seen: (a, b) => (b.last_sign_in_at || '').localeCompare(a.last_sign_in_at || ''),
-      campaigns: (a, b) => b.campaigns - a.campaigns,
-      entities: (a, b) => b.entities - a.entities,
+      seen: (a, b) => (b.last_active_at || '').localeCompare(a.last_active_at || ''),
+      engagement: (a, b) => (b.active_days || 0) - (a.active_days || 0) || own(b) - own(a),
+      campaigns: (a, b) => b.own_campaigns - a.own_campaigns,
+      entities: (a, b) => b.own_entities - a.own_entities,
     }[sortBy];
     return [...list].sort(cmp);
-  }, [users, search, planFilter, adminFilter, sortBy]);
+  }, [users, search, planFilter, adminFilter, statusFilter, sortBy, assessment]);
 
   const exportCsv = () => {
-    const head = ['email', 'name', 'plan', 'expires', 'admin', 'campaigns', 'entities', 'sessions', 'joined', 'last_seen'];
-    const rows = [head, ...filtered.map((u) => [
-      u.email, u.name || '', u.plan, u.plan_expires_at || '', u.is_admin ? 'yes' : 'no',
-      u.campaigns, u.entities, u.sessions, u.created_at || '', u.last_sign_in_at || '',
-    ])];
+    const head = ['email', 'name', 'status', 'flags', 'plan', 'expires', 'admin', 'provider', 'email_confirmed',
+      'own_campaigns', 'own_entities', 'own_sessions', 'campaigns', 'entities', 'sessions',
+      'sign_ins', 'active_days', 'signup_country', 'signup_ip', 'first_seen_device', 'joined', 'last_active'];
+    const rows = [head, ...filtered.map((u) => {
+      const a = statusOf(u);
+      return [
+        u.email, u.name || '', a.status, a.flags.map((f) => f.label).join('; '), u.plan, u.plan_expires_at || '',
+        u.is_admin ? 'yes' : 'no', u.provider, u.email_confirmed_at ? 'yes' : 'no',
+        u.own_campaigns, u.own_entities, u.own_sessions, u.campaigns, u.entities, u.sessions,
+        u.login_count ?? '', u.active_days ?? '', u.signup_country || '', u.signup_ip || '',
+        parseUserAgent(u.signup_user_agent).label || '', u.created_at || '', u.last_active_at || '',
+      ];
+    })];
     const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
     const a = document.createElement('a');
@@ -141,6 +198,12 @@ export default function UsersAdmin() {
         <h2 className="text-xs font-semibold uppercase tracking-widest text-zinc-500">
           Users <span className="text-zinc-400 dark:text-zinc-600 normal-case tracking-normal font-normal">({filtered.length}{hasMore ? '+' : ''})</span>
         </h2>
+        {reviewCount > 0 && (
+          <button onClick={() => setStatusFilter('review')}
+            className="inline-flex items-center gap-1 text-xs text-red-700 dark:text-red-400 hover:underline">
+            <AlertTriangle className="w-3.5 h-3.5" /> {reviewCount} to review
+          </button>
+        )}
         <button onClick={exportCsv} disabled={!filtered.length}
           className="ml-auto inline-flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 disabled:opacity-40">
           <Download className="w-3.5 h-3.5" /> Export CSV
@@ -162,6 +225,13 @@ export default function UsersAdmin() {
           <option value="yearly">Yearly</option>
           <option value="lifetime">Lifetime</option>
         </select>
+        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className={selClass} aria-label="Filter by status">
+          <option value="all">Any status</option>
+          <option value="review">Review</option>
+          <option value="new">New</option>
+          <option value="inactive">Inactive</option>
+          <option value="real">Looks real</option>
+        </select>
         <select value={adminFilter} onChange={(e) => setAdminFilter(e.target.value)} className={selClass} aria-label="Filter by role">
           <option value="all">Everyone</option>
           <option value="admin">Admins</option>
@@ -169,11 +239,20 @@ export default function UsersAdmin() {
         </select>
         <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} className={selClass} aria-label="Sort by">
           <option value="joined">Newest</option>
-          <option value="seen">Last seen</option>
+          <option value="seen">Last active</option>
+          <option value="engagement">Most engaged</option>
           <option value="campaigns">Most campaigns</option>
           <option value="entities">Most entities</option>
         </select>
       </div>
+
+      {insightsMissing && (
+        <div className={cn(CARD, 'flex items-start gap-2 p-3 mb-3 text-xs text-zinc-600 dark:text-zinc-400')}>
+          <Info className="w-4 h-4 shrink-0 text-amber-500" />
+          Sign-in, origin and engagement data isn’t available yet. It appears once the
+          admin insights database update is deployed.
+        </div>
+      )}
 
       {loading ? (
         <div className={cn(CARD, 'flex justify-center py-8')}><Loader2 className="w-5 h-5 animate-spin text-zinc-400" /></div>
@@ -184,21 +263,37 @@ export default function UsersAdmin() {
               <thead className="bg-zinc-100 dark:bg-zinc-900/60 text-zinc-500 text-xs uppercase tracking-wider">
                 <tr>
                   <th className="text-left font-medium px-3 py-2">User</th>
+                  <th className="text-left font-medium px-3 py-2">Status</th>
                   <th className="text-left font-medium px-3 py-2">Plan</th>
-                  <th className="text-right font-medium px-3 py-2">Usage</th>
-                  <th className="text-left font-medium px-3 py-2 hidden lg:table-cell">Last seen</th>
+                  <th className="text-right font-medium px-3 py-2">Activity</th>
+                  <th className="text-left font-medium px-3 py-2 hidden lg:table-cell">Origin</th>
                   <th className="px-3 py-2"></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800/70">
-                {filtered.map((u) => (
+                {filtered.map((u) => {
+                  const a = statusOf(u);
+                  const o = origin(u);
+                  const isNew = reviewedAt && Date.parse(u.created_at) > reviewedAt;
+                  return (
                   <tr key={u.id} className="bg-white dark:bg-transparent hover:bg-zinc-50 dark:hover:bg-zinc-900/40">
                     <td className="px-3 py-2">
                       <div className="flex items-center gap-2">
                         <span className="text-zinc-800 dark:text-zinc-200 truncate max-w-[220px]">{u.email}</span>
                         {u.is_admin && <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400 border border-amber-500/30 bg-amber-500/10 rounded px-1">ADMIN</span>}
+                        {isNew && <span className="text-[10px] font-bold text-white bg-amber-500 rounded px-1">NEW</span>}
                       </div>
-                      <span className="text-[11px] text-zinc-400 dark:text-zinc-600">{u.name ? `${u.name} · ` : ''}{u.provider} · joined {fmtDate(u.created_at)}</span>
+                      <span className="text-[11px] text-zinc-400 dark:text-zinc-600">
+                        {u.name ? `${u.name} · ` : ''}{u.provider}{u.provider === 'email' && !u.email_confirmed_at ? ' (unconfirmed)' : ''} · joined {fmtDate(u.created_at)}
+                      </span>
+                    </td>
+                    <td className="px-3 py-2">
+                      <StatusBadge status={a.status} />
+                      {a.flags.length > 0 && (
+                        <div className="text-[10px] text-zinc-500 mt-0.5 max-w-[180px] truncate" title={a.flags.map((f) => f.label).join('\n')}>
+                          {a.flags[0].label}{a.flags.length > 1 ? ` +${a.flags.length - 1}` : ''}
+                        </div>
+                      )}
                     </td>
                     <td className="px-3 py-2">
                       <select value={u.plan} disabled={busy === u.id || u.is_admin}
@@ -212,9 +307,18 @@ export default function UsersAdmin() {
                       {u.plan_expires_at && <div className="text-[10px] text-zinc-400 dark:text-zinc-600 mt-0.5">until {fmtDate(u.plan_expires_at)}</div>}
                     </td>
                     <td className="px-3 py-2 text-right tabular-nums text-zinc-600 dark:text-zinc-400 whitespace-nowrap">
-                      <span title="Campaigns">{u.campaigns}c</span> · <span title="Entities">{u.entities}e</span> · <span title="Sessions">{u.sessions}s</span>
+                      <div title="Their own campaigns · entities · sessions (the auto-created demo isn't counted)">
+                        {u.own_campaigns}c · {u.own_entities}e · {u.own_sessions}s
+                      </div>
+                      <div className="text-[10px] text-zinc-400 dark:text-zinc-600">
+                        {u.login_count != null ? `${u.login_count} sign-in${u.login_count === 1 ? '' : 's'} · ${u.active_days} day${u.active_days === 1 ? '' : 's'} · ` : ''}
+                        {fmtAgo(u.last_active_at)}
+                      </div>
                     </td>
-                    <td className="px-3 py-2 text-zinc-500 hidden lg:table-cell whitespace-nowrap">{fmtDate(u.last_sign_in_at)}</td>
+                    <td className="px-3 py-2 hidden lg:table-cell whitespace-nowrap text-xs text-zinc-600 dark:text-zinc-400">
+                      <div>{o.country || '—'}{o.device ? ` · ${o.device}` : ''}</div>
+                      {o.ip && <div className="text-[10px] text-zinc-400 dark:text-zinc-600 font-mono">{o.ip}</div>}
+                    </td>
                     <td className="px-3 py-2 text-right whitespace-nowrap">
                       <button onClick={() => openDetail(u)} title="Details" className="text-zinc-400 dark:text-zinc-600 hover:text-zinc-700 dark:hover:text-zinc-300 mr-1"><BarChart3 className="w-4 h-4" /></button>
                       {!u.is_admin && (
@@ -225,9 +329,10 @@ export default function UsersAdmin() {
                       )}
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
                 {filtered.length === 0 && (
-                  <tr><td colSpan={5} className="px-3 py-6 text-center text-sm text-zinc-400 dark:text-zinc-600">No users match.</td></tr>
+                  <tr><td colSpan={6} className="px-3 py-6 text-center text-sm text-zinc-400 dark:text-zinc-600">No users match.</td></tr>
                 )}
               </tbody>
             </table>
@@ -257,6 +362,48 @@ export default function UsersAdmin() {
                   {detail.user.name ? `${detail.user.name} · ` : ''}{detail.user.provider} · joined {fmtDate(detail.user.created_at)} · last seen {fmtDate(detail.user.last_sign_in_at)}
                 </DialogDescription>
               </DialogHeader>
+
+              {/* Signals: why this account does or doesn't look real */}
+              {(() => {
+                const a = statusOf(detail.user);
+                const o = origin(detail.user);
+                const u = detail.user;
+                return (
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2">
+                      <StatusBadge status={a.status} />
+                      <span className="text-xs text-zinc-500">{(STATUS_META[a.status] || STATUS_META.real).description}</span>
+                    </div>
+                    {a.flags.length > 0 && (
+                      <ul className="text-xs space-y-1">
+                        {a.flags.map((f) => (
+                          <li key={f.key} className="flex items-center gap-1.5 text-zinc-700 dark:text-zinc-300">
+                            <AlertTriangle className={cn('w-3.5 h-3.5', f.severity === 'high' ? 'text-red-500' : 'text-zinc-400')} />
+                            {f.label}
+                            <span className="text-[10px] uppercase text-zinc-400">{f.severity === 'high' ? 'strong' : 'weak'}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
+                      <dt className="text-zinc-500">Country · first device</dt>
+                      <dd className="text-zinc-800 dark:text-zinc-200">{o.country || 'Unknown country'}{o.device ? ` · ${o.device}` : ''}</dd>
+                      <dt className="text-zinc-500">Signup IP</dt>
+                      <dd className="text-zinc-800 dark:text-zinc-200 font-mono">{o.ip || '—'}</dd>
+                      <dt className="text-zinc-500">Email</dt>
+                      <dd className="text-zinc-800 dark:text-zinc-200">{u.provider === 'email' ? (u.email_confirmed_at ? 'Confirmed' : 'Not confirmed') : `Verified by ${u.provider}`}</dd>
+                      <dt className="text-zinc-500">Sign-ins</dt>
+                      <dd className="text-zinc-800 dark:text-zinc-200 tabular-nums">{u.login_count ?? '—'}</dd>
+                      <dt className="text-zinc-500">Days active</dt>
+                      <dd className="text-zinc-800 dark:text-zinc-200 tabular-nums">{u.active_days ?? '—'}</dd>
+                      <dt className="text-zinc-500">Last active</dt>
+                      <dd className="text-zinc-800 dark:text-zinc-200">{fmtAgo(u.last_active_at)}</dd>
+                      <dt className="text-zinc-500">Own content</dt>
+                      <dd className="text-zinc-800 dark:text-zinc-200 tabular-nums">{u.own_campaigns}c · {u.own_entities}e · {u.own_sessions}s <span className="text-zinc-400">(excl. demo)</span></dd>
+                    </dl>
+                  </div>
+                );
+              })()}
 
               {/* Usage counts (no content is ever shown) */}
               <div>
