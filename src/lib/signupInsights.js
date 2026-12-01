@@ -91,6 +91,21 @@ export function normalizeAdminUser(u) {
   };
 }
 
+/**
+ * Which of a poll's signups haven't been announced yet, and the updated list of
+ * announced ids (newest first, capped). Guards against re-alerting the same
+ * account even if the time marker ever matches it again.
+ * @param {Array<{ id: string }>} signups newest first
+ * @param {Array<string>} alertedIds
+ * @param {number} [cap]
+ */
+export function freshSignups(signups, alertedIds, cap = 100) {
+  const seen = new Set(alertedIds || []);
+  const fresh = (signups || []).filter((s) => s && s.id && !seen.has(s.id));
+  const ids = [...fresh.map((s) => s.id), ...(alertedIds || [])].slice(0, cap);
+  return { fresh, ids };
+}
+
 /** True if the user made anything of their own (outside the auto-created demo). */
 export function isActivated(u) {
   return (u.own_campaigns || 0) + (u.own_entities || 0) + (u.own_sessions || 0) > 0;

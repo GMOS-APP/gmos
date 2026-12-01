@@ -56,17 +56,31 @@ Deno.serve(async (req) => {
       const { data: list } = await admin.auth.admin.listUsers({ page, perPage });
       const authUsers = list?.users || [];
       const ids = authUsers.map((u) => u.id);
-      const { data: profiles } = ids.length
+      const { data: profiles, error: profErr } = ids.length
         ? await admin.from('user_profiles').select('id, plan, is_admin, plan_expires_at, signup_country').in('id', ids)
-        : { data: [] };
+        : { data: [], error: null };
+      // Never silently show everyone as free/non-admin.
+      if (profErr) return json({ error: `Could not load profiles: ${profErr.message}` }, 500);
       // Per-account signals and usage counts (numbers only — never any content),
       // aggregated in SQL so the counts aren't capped by PostgREST's max_rows.
       const { data: insights, error: insightsErr } = ids.length
         ? await admin.rpc('admin_user_insights', { p_user_ids: ids })
         : { data: [], error: null };
-      if (insightsErr) console.error('admin_user_insights failed', insightsErr.message);
       const profMap = new Map((profiles || []).map((p) => [p.id, p]));
       const insMap = new Map((insights || []).map((r) => [r.user_id, r]));
+      if (insightsErr) {
+        // Fallback (e.g. migration not applied yet): plain per-table tallies so
+        // usage counts stay right; the extra signals are simply absent.
+        console.error('admin_user_insights failed', insightsErr.message);
+        const tally = async (table: string) => {
+          const { data } = await admin.from(table).select('created_by').in('created_by', ids);
+          const m = new Map<string, number>();
+          (data || []).forEach((r) => m.set(r.created_by, (m.get(r.created_by) || 0) + 1));
+          return m;
+        };
+        const [c, e, s] = await Promise.all([tally('campaigns'), tally('world_entities'), tally('sessions')]);
+        ids.forEach((id) => insMap.set(id, { campaigns: c.get(id) || 0, entities: e.get(id) || 0, sessions: s.get(id) || 0 }));
+      }
       const users = authUsers.map((u) => {
         const p = profMap.get(u.id) || {};
         const s = insMap.get(u.id) || {};
@@ -90,9 +104,10 @@ Deno.serve(async (req) => {
           campaigns: s.campaigns ?? 0,
           entities: s.entities ?? 0,
           sessions: s.sessions ?? 0,
-          own_campaigns: s.own_campaigns ?? 0,
-          own_entities: s.own_entities ?? 0,
-          own_sessions: s.own_sessions ?? 0,
+          // null (not 0) when unknown, so the client falls back to the totals.
+          own_campaigns: s.own_campaigns ?? null,
+          own_entities: s.own_entities ?? null,
+          own_sessions: s.own_sessions ?? null,
           insights: !insightsErr,
         };
       }).sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''));
@@ -102,8 +117,12 @@ Deno.serve(async (req) => {
     // Lightweight poll for in-app new-signup alerts: accounts whose profile was
     // created after `since` (newest first, capped). Identity fields only.
     if (action === 'recent-signups') {
-      const sinceMs = Date.parse(body.since);
-      const since = Number.isFinite(sinceMs) ? new Date(sinceMs).toISOString() : new Date(Date.now() - 86400000).toISOString();
+      // Pass the marker through unchanged: it's a DB timestamp with microseconds,
+      // and re-serialising it via Date (milliseconds) would make the newest
+      // signup match `> since` again on every poll.
+      const since = typeof body.since === 'string' && body.since.length <= 64 && Number.isFinite(Date.parse(body.since))
+        ? body.since
+        : new Date(Date.now() - 86400000).toISOString();
       const { data: rows, count } = await admin.from('user_profiles')
         .select('id, created_at', { count: 'exact' })
         .gt('created_at', since).order('created_at', { ascending: false }).limit(20);

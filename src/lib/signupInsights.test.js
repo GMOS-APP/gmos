@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  normalizeEmail, emailDomain, parseUserAgent, countryFlag, isActivated, normalizeAdminUser,
+  normalizeEmail, emailDomain, parseUserAgent, countryFlag, isActivated, normalizeAdminUser, freshSignups,
   assessUsers, buildSignupTrend, summarizeSignups,
 } from './signupInsights';
 
@@ -148,5 +148,21 @@ describe('normalizeAdminUser', () => {
   it('keeps real insight fields', () => {
     const n = normalizeAdminUser({ id: 'x', insights: true, campaigns: 2, own_campaigns: 1, login_count: 3, active_days: 2 });
     expect(n).toMatchObject({ own_campaigns: 1, login_count: 3, active_days: 2, insights: true });
+  });
+});
+
+describe('freshSignups', () => {
+  it('announces each signup once, even if a poll returns it again', () => {
+    const first = freshSignups([{ id: 'b' }, { id: 'a' }], []);
+    expect(first.fresh.map((s) => s.id)).toEqual(['b', 'a']);
+    const again = freshSignups([{ id: 'b' }], first.ids);
+    expect(again.fresh).toEqual([]);
+    const next = freshSignups([{ id: 'c' }, { id: 'b' }], again.ids);
+    expect(next.fresh.map((s) => s.id)).toEqual(['c']);
+    expect(next.ids).toEqual(['c', 'b', 'a']);
+  });
+  it('caps the remembered ids', () => {
+    const { ids } = freshSignups([{ id: 'n' }], ['a', 'b', 'c'], 2);
+    expect(ids).toEqual(['n', 'a']);
   });
 });

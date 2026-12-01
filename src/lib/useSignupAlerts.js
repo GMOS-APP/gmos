@@ -5,6 +5,7 @@ import { callAdmin } from '@/lib/adminApi';
 // localStorage (a per-viewer convenience: worst case, a cleared browser just
 // restarts from "now" instead of replaying old signups).
 export const ALERTED_KEY = 'gmos_signups_alerted_at';   // last signup a notification was raised for
+export const ALERTED_IDS_KEY = 'gmos_signups_alerted_ids'; // ids already announced (JSON array)
 export const REVIEWED_KEY = 'gmos_signups_reviewed_at'; // last visit to Admin → Users
 export const DESKTOP_KEY = 'gmos_signup_desktop_alerts'; // '1' = also show OS notifications
 export const REVIEWED_EVENT = 'gmos:signups-reviewed';
@@ -39,20 +40,23 @@ export function markSignupsReviewed() {
 
 /**
  * Polls admin-api for signups newer than the marker in `markerKey` while the tab
- * is visible (every 2 minutes and on focus). Does nothing unless `enabled`.
+ * is visible (every 2 minutes and on focus), or also while hidden if
+ * `pollWhenHidden()` returns true. Does nothing unless `enabled`.
  * @param {string} markerKey
- * @param {{ enabled?: boolean, onResult?: (r: { signups: Array<any>, total: number }) => void }} [opts]
+ * @param {{ enabled?: boolean, onResult?: (r: { signups: Array<any>, total: number }) => void, pollWhenHidden?: () => boolean }} [opts]
  * @returns {{ signups: Array<any>, total: number, refresh: () => void }}
  */
-export function useRecentSignups(markerKey, { enabled = true, onResult } = {}) {
+export function useRecentSignups(markerKey, { enabled = true, onResult, pollWhenHidden } = {}) {
   const [state, setState] = useState({ signups: [], total: 0 });
   const onResultRef = useRef(onResult);
   onResultRef.current = onResult;
+  const pollHiddenRef = useRef(pollWhenHidden);
+  pollHiddenRef.current = pollWhenHidden;
   const inFlight = useRef(false);
 
   const refresh = useCallback(async () => {
     if (!enabled || inFlight.current) return;
-    if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+    if (typeof document !== 'undefined' && document.visibilityState === 'hidden' && !pollHiddenRef.current?.()) return;
     inFlight.current = true;
     try {
       const since = ensureMarker(markerKey);

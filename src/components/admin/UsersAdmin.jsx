@@ -172,7 +172,7 @@ export default function UsersAdmin() {
   const exportCsv = () => {
     const head = ['email', 'name', 'status', 'flags', 'plan', 'expires', 'admin', 'provider', 'email_confirmed',
       'own_campaigns', 'own_entities', 'own_sessions', 'campaigns', 'entities', 'sessions',
-      'sign_ins', 'active_days', 'signup_country', 'signup_ip', 'signup_device', 'joined', 'last_active'];
+      'sign_ins', 'active_days', 'signup_country', 'signup_ip', 'first_seen_device', 'joined', 'last_active'];
     const rows = [head, ...filtered.map((u) => {
       const a = statusOf(u);
       return [
@@ -332,7 +332,7 @@ export default function UsersAdmin() {
                   );
                 })}
                 {filtered.length === 0 && (
-                  <tr><td colSpan={6}className="px-3 py-6 text-center text-sm text-zinc-400 dark:text-zinc-600">No users match.</td></tr>
+                  <tr><td colSpan={6} className="px-3 py-6 text-center text-sm text-zinc-400 dark:text-zinc-600">No users match.</td></tr>
                 )}
               </tbody>
             </table>
@@ -386,7 +386,7 @@ export default function UsersAdmin() {
                       </ul>
                     )}
                     <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
-                      <dt className="text-zinc-500">Signed up from</dt>
+                      <dt className="text-zinc-500">Country · first device</dt>
                       <dd className="text-zinc-800 dark:text-zinc-200">{o.country || 'Unknown country'}{o.device ? ` · ${o.device}` : ''}</dd>
                       <dt className="text-zinc-500">Signup IP</dt>
                       <dd className="text-zinc-800 dark:text-zinc-200 font-mono">{o.ip || '—'}</dd>
