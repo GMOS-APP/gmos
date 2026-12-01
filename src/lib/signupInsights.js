@@ -106,6 +106,16 @@ export function freshSignups(signups, alertedIds, cap = 100) {
   return { fresh, ids };
 }
 
+/**
+ * Whether sign-in counts mean anything. They come from Supabase's auth audit
+ * log, which a project may not store in the database; then every count is 0,
+ * and showing "0 sign-ins" for everyone would be misleading.
+ * @param {Array<{ login_count?: number|null }>} users
+ */
+export function signInsRecorded(users) {
+  return (users || []).some((u) => (u.login_count || 0) > 0);
+}
+
 /** True if the user made anything of their own (outside the auto-created demo). */
 export function isActivated(u) {
   return (u.own_campaigns || 0) + (u.own_entities || 0) + (u.own_sessions || 0) > 0;
