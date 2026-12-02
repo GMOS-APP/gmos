@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { ArrowLeft } from 'lucide-react';
+import AccountMenu from '@/components/layout/AccountMenu';
 
 // Standalone wrapper for the public legal pages (Privacy, Terms). Works both
 // pre-auth (linked from the landing page) and in-app.
@@ -13,9 +14,12 @@ export default function LegalShell({ title, updated, children }) {
           <Link to="/" className="text-lg font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
             GM<span className="text-amber-500">/</span>OS
           </Link>
-          <Link to="/" className="inline-flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300">
-            <ArrowLeft className="w-3.5 h-3.5" /> Home
-          </Link>
+          <div className="flex items-center gap-4">
+            <Link to="/" className="inline-flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300">
+              <ArrowLeft className="w-3.5 h-3.5" /> Home
+            </Link>
+            <AccountMenu compact />
+          </div>
         </div>
       </header>
 

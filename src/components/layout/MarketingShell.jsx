@@ -2,6 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import ThemeToggle from '@/components/ui/ThemeToggle';
 import { track } from '@/lib/analytics';
+import { useAuth } from '@/lib/AuthContext';
+import { loginHref } from '@/lib/postLogin';
+import { createPageUrl } from '@/utils';
+import AccountMenu from '@/components/layout/AccountMenu';
 import '@/components/marketing/marketing.css';
 
 /** @type {Array<{ num: string, label: string, to: any, match: string|null }>} */
@@ -20,11 +24,17 @@ export function Wordmark({ size = 22 }) {
   );
 }
 
-/** The primary call to action: ink block with an accent square. */
-export function CtaButton({ to = '/login', children = 'Get started free', location: where = 'marketing' }) {
+/**
+ * The primary call to action: ink block with an accent square. Signed-in
+ * visitors get "Open GM/OS" instead of the sign-up pitch.
+ * @param {{ to?: string, children?: React.ReactNode, location?: string }} props
+ */
+export function CtaButton({ to = '/login', children = null, location: where = 'marketing' }) {
+  const { isAuthenticated } = useAuth();
+  const signedIn = isAuthenticated && to === '/login';
   return (
-    <Link to={to} className="mk-btn" onClick={() => track('get_started_clicked', { location: where })}>
-      {children} <span className="mk-btn-dot" aria-hidden />
+    <Link to={signedIn ? '/' : to} className="mk-btn" onClick={() => track('get_started_clicked', { location: where, signed_in: signedIn })}>
+      {signedIn ? 'Open GM/OS' : (children || 'Get started free')} <span className="mk-btn-dot" aria-hidden />
     </Link>
   );
 }
@@ -49,6 +59,11 @@ export function SectionTitle({ num, children, id = undefined, className = '' }) 
  */
 export default function MarketingShell({ children, width = 'default' }) {
   const { pathname } = useLocation();
+  const { isAuthenticated } = useAuth();
+  // Signed in, "Pricing" goes to the in-app plans page (the landing page isn't shown to members).
+  const nav = isAuthenticated
+    ? NAV.map((item) => (item.label === 'Pricing' ? { ...item, to: createPageUrl('Upgrade') } : item))
+    : NAV;
   const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => { setMenuOpen(false); }, [pathname]);
 
@@ -64,7 +79,7 @@ export default function MarketingShell({ children, width = 'default' }) {
             <span className="mk-beta">BETA</span>
           </Link>
           <nav className="mk-nav" aria-label="Main">
-            {NAV.map((item) => (
+            {nav.map((item) => (
               <Link key={item.num} to={item.to} aria-current={current(item)}>
                 <span className="mk-nav-num">{item.num}</span> {item.label}
               </Link>
@@ -80,16 +95,18 @@ export default function MarketingShell({ children, width = 'default' }) {
             {menuOpen ? 'Close' : 'Menu'}
           </button>
           <span className="mk-theme"><ThemeToggle className="" /></span>
-          <Link to="/login" className="mk-btn-line mk-header-signin">Sign in →</Link>
+          {isAuthenticated
+            ? <AccountMenu compact />
+            : <Link to={loginHref(pathname)} className="mk-btn-line mk-header-signin">Sign in →</Link>}
         </div>
         <div id="mk-menu" className="mk-menu-panel" data-open={menuOpen}>
           <nav className="mk-wrap" aria-label="Menu">
-            {NAV.map((item) => (
+            {nav.map((item) => (
               <Link key={item.num} to={item.to} aria-current={current(item)} onClick={() => setMenuOpen(false)}>
                 <span className="mk-nav-num">{item.num}</span> {item.label}
               </Link>
             ))}
-            <Link to="/login">Sign in →</Link>
+            {isAuthenticated ? <Link to="/">Open GM/OS →</Link> : <Link to={loginHref(pathname)}>Sign in →</Link>}
           </nav>
         </div>
       </header>

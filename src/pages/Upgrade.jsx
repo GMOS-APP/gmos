@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { ArrowLeft, CreditCard } from 'lucide-react';
@@ -8,7 +8,8 @@ import { Button } from '@/components/ui/button';
 import PricingTiers from '@/components/billing/PricingTiers';
 import CheckoutModal from '@/components/billing/CheckoutModal';
 import ManageSubscriptionSheet from '@/components/billing/ManageSubscriptionSheet';
-import { PLAN_LABELS } from '@/lib/plans';
+import { PLAN_LABELS, PAID_TIERS, LIFETIME_GUARANTEE_DAYS } from '@/lib/plans';
+import { usePlusOffer } from '@/components/billing/UpgradeProvider';
 import { track } from '@/lib/analytics';
 
 export default function Upgrade() {
@@ -20,6 +21,13 @@ export default function Upgrade() {
   const [manageOpen, setManageOpen] = useState(false);
 
   const canceled = params.get('checkout') === 'cancel';
+  const { trialDays } = usePlusOffer();
+
+  // /Upgrade?plan=monthly (e.g. picked on the pricing page before signing in) → checkout.
+  const wanted = params.get('plan');
+  useEffect(() => {
+    if (!isPlus && PAID_TIERS.some((t) => t.id === wanted)) setCheckoutTier(wanted);
+  }, [wanted, isPlus]);
 
   // Checkout opens in a modal (Stripe embedded checkout); billing management in
   // a slide-out. Both stay inside GM/OS.
@@ -43,7 +51,9 @@ export default function Upgrade() {
       <p className="text-sm text-zinc-500 dark:text-zinc-500 mb-8">
         {isPlus
           ? `You're on the ${PLAN_LABELS[plan] || plan} plan — thank you for supporting GM/OS.`
-          : 'Free includes 1 fully-featured campaign. Go unlimited with any paid plan.'}
+          : trialDays
+            ? `Free includes 1 fully-featured campaign. Go unlimited with any paid plan: Monthly and Yearly are free for the first ${trialDays} days.`
+            : 'Free includes 1 fully-featured campaign. Go unlimited with any paid plan.'}
       </p>
 
       {canceled && (
@@ -75,6 +85,7 @@ export default function Upgrade() {
         currentPlan={plan}
         loadingTier={checkoutTier}
         ctaLabel="Upgrade"
+        trialDays={isPlus ? null : trialDays}
       />
 
       <CheckoutModal
@@ -87,7 +98,9 @@ export default function Upgrade() {
       {!isPlus && (
         <p className="mt-6 text-xs text-zinc-500 dark:text-zinc-500 leading-relaxed text-center max-w-xl mx-auto">
           By subscribing, you agree that <strong>monthly and yearly plans renew automatically</strong> at the
-          then-current price until you cancel — cancel anytime from Manage&nbsp;billing. Lifetime is a one-time payment.
+          then-current price until you cancel — cancel anytime from Manage&nbsp;billing.
+          {trialDays ? <> A free trial needs a card; you’re charged when it ends unless you cancel before then.</> : null}{' '}
+          Lifetime is a one-time payment with a {LIFETIME_GUARANTEE_DAYS}-day money-back guarantee.
           Payments are processed securely by Stripe. See our{' '}
           <Link to={createPageUrl('Terms')} className="text-amber-600 dark:text-amber-400 hover:underline">Terms</Link>{' '}
           and{' '}

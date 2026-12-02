@@ -1,23 +1,21 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { LayoutGrid, Shapes, UserCog, HelpCircle, ShieldCheck } from 'lucide-react';
+import { LayoutGrid, Shapes, HelpCircle } from 'lucide-react';
 import ThemeToggle from '@/components/ui/ThemeToggle';
-import { useAuth } from '@/lib/AuthContext';
+import AccountMenu, { PlusPill } from '@/components/layout/AccountMenu';
 import { cn } from '@/lib/utils';
 
 // Slim top navigation for the account-level, full-bleed pages (Account Settings,
 // Entity Types, Upgrade, About) which otherwise have no chrome to navigate from.
+// Account, membership, admin and sign-out are in the account menu on the right.
 const NAV = [
   { page: 'CampaignList', label: 'Campaigns', to: createPageUrl('CampaignList'), Icon: LayoutGrid },
   { page: 'EntityTypes', label: 'Entity Types', to: createPageUrl('EntityTypes'), Icon: Shapes },
-  { page: 'AccountSettings', label: 'Account', to: createPageUrl('AccountSettings'), Icon: UserCog },
   { page: 'Help', label: 'Help', to: createPageUrl('Help'), Icon: HelpCircle },
 ];
 
 export default function AccountTopBar({ currentPageName }) {
-  const { isAdmin } = useAuth();
-
   return (
     <header className="gm-taskbar sticky top-0 z-40 flex items-center gap-1 px-3 h-12 border-b-[1.5px] border-zinc-950 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-950">
       <Link
@@ -48,17 +46,9 @@ export default function AccountTopBar({ currentPageName }) {
         })}
       </nav>
       <div className="ml-auto flex items-center gap-1 flex-shrink-0">
-        {isAdmin && (
-          <Link
-            to="/admin"
-            title="Admin console"
-            aria-label="Admin console"
-            className="p-1.5 rounded-md text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
-          >
-            <ShieldCheck className="w-4 h-4" />
-          </Link>
-        )}
+        <PlusPill source="account_bar" className="hidden sm:inline-flex" />
         <ThemeToggle />
+        <AccountMenu />
       </div>
     </header>
   );

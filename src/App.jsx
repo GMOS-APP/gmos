@@ -3,8 +3,10 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClientInstance } from '@/lib/query-client'
 import NavigationTracker from '@/lib/NavigationTracker'
 import { pagesConfig } from './pages.config'
-import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
-import { Suspense, lazy } from 'react';
+import { BrowserRouter as Router, Route, Routes, useNavigate } from 'react-router-dom';
+import { UpgradeProvider } from '@/components/billing/UpgradeProvider';
+import { consumeNext } from '@/lib/postLogin';
+import { Suspense, lazy, useEffect } from 'react';
 import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import LandingPage from '@/components/layout/LandingPage';
@@ -83,6 +85,19 @@ const AuthenticatedApp = () => {
   );
 };
 
+// After Google sign-in (which always returns to the site root), go on to the
+// page the user started from, e.g. checkout for the plan they picked.
+function PostLoginRedirect() {
+  const { isAuthenticated, isLoadingAuth } = useAuth();
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (isLoadingAuth || !isAuthenticated) return;
+    const next = consumeNext();
+    if (next) navigate(next, { replace: true });
+  }, [isAuthenticated, isLoadingAuth, navigate]);
+  return null;
+}
+
 function App() {
   return (
     <AuthProvider>
@@ -93,6 +108,8 @@ function App() {
             <Router basename={import.meta.env.BASE_URL}>
               <NavigationTracker />
               <SignupAlertWatcher />
+              <PostLoginRedirect />
+              <UpgradeProvider>
               <Suspense fallback={<PageLoader />}>
               <Routes>
                 <Route path="/player-view/public" element={<PublicPlayerView />} />
@@ -110,6 +127,7 @@ function App() {
                 <Route path="/*" element={<AuthenticatedApp />} />
               </Routes>
               </Suspense>
+              </UpgradeProvider>
             </Router>
             <Toaster />
             <Analytics />

@@ -39,10 +39,13 @@ export function monthlyValue(sub) {
   return Math.round(perMonth ?? amount);
 }
 
-/** MRR and subscriber counts. Past-due subscriptions count toward MRR but are flagged. */
+/**
+ * MRR and subscriber counts. Past-due subscriptions count toward MRR but are
+ * flagged; free trials haven't paid yet, so they're counted but not in MRR.
+ */
 export function summarizeSubscriptions(subs = []) {
   const live = subs.filter((s) => ACTIVE_STATUSES.includes(s.status));
-  const mrr = live.reduce((n, s) => n + monthlyValue(s), 0);
+  const mrr = live.filter((s) => s.status !== 'trialing').reduce((n, s) => n + monthlyValue(s), 0);
   const byTier = {};
   live.forEach((s) => { byTier[s.tier] = (byTier[s.tier] || 0) + 1; });
   return {

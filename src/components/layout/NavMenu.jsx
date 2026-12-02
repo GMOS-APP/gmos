@@ -1,26 +1,18 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CAMPAIGN_NAV_ITEMS, navHref } from '@/lib/navItems';
 import { createPageUrl } from '@/utils';
 import { useWindowManager } from '@/lib/WindowManager';
-import { auth } from '@/api/entities';
 import FeedbackButton from '@/components/layout/FeedbackButton';
-import { PanelLeft, UserCog, LayoutGrid, HelpCircle } from 'lucide-react';
+import { PanelLeft, LayoutGrid, HelpCircle } from 'lucide-react';
 
 // Floating navigation dropdown shown when the sidebar is undocked. Includes a
-// "Dock sidebar" action to bring it back to the left, plus the signed-in user
-// and a sign-out action so it stands in fully for the docked sidebar.
+// "Dock sidebar" action to bring it back to the left. Account and sign-out live
+// in the Taskbar's account menu.
 export default function NavMenu({ open, onClose, campaignId, onDock }) {
   const navigate = useNavigate();
   const wm = useWindowManager();
   const ref = useRef(null);
-  const [user, setUser] = useState(null);
-
-  useEffect(() => {
-    if (!open) return;
-    auth.me().then(setUser).catch(() => {});
-  }, [open]);
-
   useEffect(() => {
     if (!open) return undefined;
     const onKey = (e) => { if (e.key === 'Escape') onClose(); };
@@ -62,23 +54,9 @@ export default function NavMenu({ open, onClose, campaignId, onDock }) {
         ))}
       </div>
       <div className="p-1.5 border-t border-zinc-100 dark:border-zinc-800">
-        {user && (
-          <div className="flex items-center gap-2 px-2 py-1.5">
-            <div className="w-6 h-6 rounded-full bg-amber-500/20 flex items-center justify-center flex-shrink-0">
-              <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400">
-                {(user.full_name?.[0] || user.email?.[0] || '?').toUpperCase()}
-              </span>
-            </div>
-            <span className="text-xs text-zinc-600 dark:text-zinc-400 truncate">{user.full_name || user.email}</span>
-          </div>
-        )}
         <button onClick={() => openWin(createPageUrl('Help'))} className={itemClass}>
           <HelpCircle className="w-4 h-4 text-zinc-400 dark:text-zinc-500 flex-shrink-0" />
           <span>Manual</span>
-        </button>
-        <button onClick={() => go(createPageUrl('AccountSettings'))} className={itemClass}>
-          <UserCog className="w-4 h-4 text-zinc-400 dark:text-zinc-500 flex-shrink-0" />
-          <span>Account settings</span>
         </button>
         <FeedbackButton onOpen={onClose} className={itemClass} />
       </div>

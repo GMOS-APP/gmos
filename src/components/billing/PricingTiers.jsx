@@ -7,10 +7,11 @@ import { PAID_TIERS, FREE_TIER, PLUS_BENEFITS, BETA_PRICING_NOTE } from '@/lib/p
 /**
  * Pricing cards. By default monthly / yearly / lifetime; pass showFree to
  * prepend the Free column (used on the marketing landing page).
+ * `trialDays` > 0 labels Monthly/Yearly as free trials.
  * @param {{ onSelect?: (tierId: string) => void, currentPlan?: string,
- *           loadingTier?: string|null, ctaLabel?: string, showFree?: boolean }} props
+ *           loadingTier?: string|null, ctaLabel?: string, showFree?: boolean, trialDays?: number|null }} props
  */
-export default function PricingTiers({ onSelect, currentPlan, loadingTier, ctaLabel = 'Choose', showFree = false }) {
+export default function PricingTiers({ onSelect, currentPlan, loadingTier, ctaLabel = 'Choose', showFree = false, trialDays = null }) {
   const tiers = showFree ? [FREE_TIER, ...PAID_TIERS] : PAID_TIERS;
   return (
     <div className="space-y-5">
@@ -52,6 +53,11 @@ export default function PricingTiers({ onSelect, currentPlan, loadingTier, ctaLa
               </p>
             )}
             <p className="mt-1.5 text-xs text-zinc-500 dark:text-zinc-500 min-h-[2rem]">{tier.blurb}</p>
+            {tier.offer && (tier.id === 'lifetime' || trialDays) && (
+              <p className="mt-1 text-[11px] font-semibold text-amber-600 dark:text-amber-400">
+                {tier.id === 'lifetime' ? tier.offer : `${trialDays} days free, then ${tier.price}${tier.cadence}`}
+              </p>
+            )}
             <Button
               onClick={() => onSelect?.(tier.id)}
               disabled={isCurrent || isLoading || !onSelect}
@@ -62,7 +68,7 @@ export default function PricingTiers({ onSelect, currentPlan, loadingTier, ctaLa
                   : 'bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:hover:bg-zinc-200 dark:text-zinc-900',
               )}
             >
-              {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : isCurrent ? 'Current plan' : ctaLabel}
+              {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : isCurrent ? 'Current plan' : (trialDays && tier.id !== 'lifetime' && tier.id !== 'free' ? 'Start free trial' : ctaLabel)}
             </Button>
           </div>
         );

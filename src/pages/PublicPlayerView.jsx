@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import AccountMenu from '@/components/layout/AccountMenu';
 import { supabase } from '@/api/supabaseClient';
 import { Eye, Loader2, Backpack, Megaphone, CalendarDays, Users as UsersIcon, BookOpen, Dices } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -302,7 +303,10 @@ export default function PublicPlayerView() {
             <span>GM<span className="text-amber-500">/</span>OS</span>
             <span className="font-mono text-[10px] font-medium uppercase tracking-widest text-zinc-500 border border-zinc-300 dark:border-zinc-700 px-1.5 py-0.5 rounded-sm">Player view</span>
           </a>
-          <ThemeToggle />
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <AccountMenu compact />
+          </div>
         </div>
         <div className="max-w-[1500px] mx-auto px-4 sm:px-6 pt-4 pb-6">
           <h1 className="text-3xl sm:text-4xl font-bold">{campaign?.name || 'Campaign'}</h1>

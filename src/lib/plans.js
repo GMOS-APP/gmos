@@ -4,6 +4,12 @@
 
 export const FREE_CAMPAIGN_LIMIT = 1;
 
+// Free trial on the subscriptions (Stripe trial: card at checkout, first charge
+// after the trial; one per customer — create-checkout enforces it) and the
+// money-back window on Lifetime (refunded by hand from the admin console).
+export const TRIAL_DAYS = 14;
+export const LIFETIME_GUARANTEE_DAYS = 14;
+
 // The free entry point — shown as the first pricing column on the landing page.
 export const FREE_TIER = {
   id: 'free',
@@ -14,7 +20,7 @@ export const FREE_TIER = {
 };
 
 // Reassurance shown beneath the pricing grid.
-export const RISK_REVERSAL = 'No credit card to start · cancel anytime · export your data whenever.';
+export const RISK_REVERSAL = `No credit card to start · ${TRIAL_DAYS} days free on Monthly and Yearly · cancel anytime · export your data whenever.`;
 
 // Paid tiers offered at checkout. `id` is passed to the create-checkout function.
 export const PAID_TIERS = [
@@ -25,6 +31,7 @@ export const PAID_TIERS = [
     regularPrice: '$5.99',
     cadence: '/mo',
     blurb: 'Billed monthly. Cancel anytime.',
+    offer: `${TRIAL_DAYS} days free`,
   },
   {
     id: 'yearly',
@@ -35,6 +42,7 @@ export const PAID_TIERS = [
     blurb: 'Best value — save 20% vs monthly.',
     badge: 'Save 20%',
     highlight: true,
+    offer: `${TRIAL_DAYS} days free`,
   },
   {
     id: 'lifetime',
@@ -44,6 +52,7 @@ export const PAID_TIERS = [
     cadence: 'once',
     blurb: 'Pay once, keep it forever. Half price during beta.',
     badge: 'Save $50',
+    offer: `${LIFETIME_GUARANTEE_DAYS}-day money-back guarantee`,
   },
 ];
 
