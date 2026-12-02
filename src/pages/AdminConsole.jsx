@@ -10,21 +10,30 @@ import ChangelogAdmin from '@/components/admin/ChangelogAdmin';
 import FeedbackAdmin from '@/components/admin/FeedbackAdmin';
 import UsersAdmin from '@/components/admin/UsersAdmin';
 import AppearanceAdmin from '@/components/admin/AppearanceAdmin';
+import RevenueAdmin from '@/components/admin/RevenueAdmin';
+import PromosAdmin from '@/components/admin/PromosAdmin';
+import HealthAdmin from '@/components/admin/HealthAdmin';
+import AuditAdmin from '@/components/admin/AuditAdmin';
 import { callAdmin } from '@/lib/adminApi';
-import { Loader2, ShieldAlert, RefreshCw, Sun, Moon, Gauge, Newspaper, Mail, Megaphone, ScrollText, Inbox, Users, Palette, Bell, BellOff } from 'lucide-react';
+import { Loader2, ShieldAlert, RefreshCw, Sun, Moon, Gauge, Newspaper, Mail, Megaphone, ScrollText, Inbox, Users, Palette, Bell, BellOff, DollarSign, TicketPercent, HeartPulse, ClipboardList } from 'lucide-react';
 import { useRecentSignups, REVIEWED_KEY, DESKTOP_KEY, readMarker, writeMarker } from '@/lib/useSignupAlerts';
 import { cn } from '@/lib/utils';
 
-// Sidebar sections — each is its own routed page under /admin.
+// Sidebar sections — each is its own routed page under /admin. `group` starts a
+// labelled block in the desktop sidebar.
 const NAV = [
-  { to: '/admin', end: true, label: 'Overview', Icon: Gauge },
-  { to: '/admin/blog', label: 'Blog', Icon: Newspaper },
+  { to: '/admin', end: true, label: 'Overview', Icon: Gauge, group: 'Business' },
+  { to: '/admin/revenue', label: 'Revenue', Icon: DollarSign },
+  { to: '/admin/users', label: 'Users', Icon: Users },
+  { to: '/admin/promos', label: 'Promo codes', Icon: TicketPercent },
+  { to: '/admin/feedback', label: 'Feedback', Icon: Inbox },
+  { to: '/admin/blog', label: 'Blog', Icon: Newspaper, group: 'Content' },
   { to: '/admin/newsletter', label: 'Newsletter', Icon: Mail },
   { to: '/admin/announcements', label: 'Announcements', Icon: Megaphone },
   { to: '/admin/changelog', label: 'Changelog', Icon: ScrollText },
-  { to: '/admin/feedback', label: 'Feedback', Icon: Inbox },
-  { to: '/admin/users', label: 'Users', Icon: Users },
   { to: '/admin/appearance', label: 'Appearance', Icon: Palette },
+  { to: '/admin/health', label: 'Health', Icon: HeartPulse, group: 'System' },
+  { to: '/admin/audit', label: 'Audit log', Icon: ClipboardList },
 ];
 
 function Center({ children }) {
@@ -132,8 +141,12 @@ export default function AdminConsole() {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col md:flex-row gap-6">
         {/* Sidebar nav (horizontal scroll on mobile, column on desktop) */}
         <nav className="flex md:flex-col gap-1 md:w-52 md:shrink-0 overflow-x-auto -mx-1 px-1 md:mx-0 md:px-0">
-          {NAV.map(({ to, end, label, Icon }) => (
-            <NavLink key={to} to={to} end={end} className={linkClass}>
+          {NAV.map(({ to, end, label, Icon, group }) => (
+            <React.Fragment key={to}>
+            {group && (
+              <p className="hidden md:block px-3 pt-3 pb-1 first:pt-0 text-[10px] font-semibold uppercase tracking-widest text-zinc-400 dark:text-zinc-600">{group}</p>
+            )}
+            <NavLink to={to} end={end} className={linkClass}>
               <Icon className="w-4 h-4 shrink-0" />
               {label}
               {to === '/admin/users' && unreviewed > 0 && (
@@ -143,6 +156,7 @@ export default function AdminConsole() {
                 </span>
               )}
             </NavLink>
+            </React.Fragment>
           ))}
         </nav>
 
@@ -157,6 +171,10 @@ export default function AdminConsole() {
             <Route path="feedback" element={<FeedbackAdmin />} />
             <Route path="users" element={<UsersAdmin />} />
             <Route path="appearance" element={<AppearanceAdmin />} />
+            <Route path="revenue" element={<RevenueAdmin />} />
+            <Route path="promos" element={<PromosAdmin />} />
+            <Route path="health" element={<HealthAdmin />} />
+            <Route path="audit" element={<AuditAdmin />} />
             <Route path="*" element={<Navigate to="/admin" replace />} />
           </Routes>
         </main>
