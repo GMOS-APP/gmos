@@ -135,7 +135,7 @@ export default function Layout({ children, currentPageName }) {
   // Desktop fills it with the window-manager Desktop; mobile fills it with the
   // routed page rendered full-screen.
   const shell = (content) => (
-    <div className="gm-app flex flex-col h-screen overflow-hidden max-w-[1920px] mx-auto">
+    <div className="gm-app flex flex-col h-screen overflow-hidden w-full">
       <style>{`body { overflow: hidden; }`}</style>
 
       <Taskbar
