@@ -4,10 +4,20 @@ module.exports = {
     content: ["./index.html", "./src/**/*.{ts,tsx,js,jsx}"],
   theme: {
   	extend: {
+  		// Spec-sheet geometry (matches the marketing site): near-square corners
+  		// everywhere except pills/dots (rounded-full is untouched).
   		borderRadius: {
+  			sm: '1px',
+  			md: 'calc(var(--radius) - 1px)',
   			lg: 'var(--radius)',
-  			md: 'calc(var(--radius) - 2px)',
-  			sm: 'calc(var(--radius) - 4px)'
+  			xl: 'calc(var(--radius) + 1px)',
+  			'2xl': 'calc(var(--radius) + 3px)',
+  		},
+  		// Archivo for UI text, JetBrains Mono for labels, data and the clock —
+  		// the same pair as the marketing site (loaded in index.html).
+  		fontFamily: {
+  			sans: ['Archivo', 'Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+  			mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
   		},
   		colors: {
   			// TE signal-orange concept — overrides Tailwind's default amber scale
@@ -27,12 +37,13 @@ module.exports = {
   				900: 'rgb(var(--accent-900) / <alpha-value>)',
   				950: 'rgb(var(--accent-950) / <alpha-value>)',
   			},
-  			// Full-TE concept: flatten the cool zinc neutrals into a flat,
-  			// faintly-warm gray (the K.O.II "desk + device" greys).
+  			// Warm paper-and-ink neutrals, shared with the marketing site:
+  			// 100 is the paper ground (#ECEAE4), 300 the hairline rule, 600 the
+  			// muted text, 900/950 the dark card and ground.
   			zinc: {
-  				50: '#f7f7f6', 100: '#efefed', 200: '#e3e2df', 300: '#d0cfca',
-  				400: '#a3a19b', 500: '#73716b', 600: '#56544f', 700: '#413f3a',
-  				800: '#272521', 900: '#1a1815', 950: '#0d0c0a',
+  				50: '#f6f5f1', 100: '#eceae4', 200: '#dedbd4', 300: '#cbc8c1',
+  				400: '#a8a49c', 500: '#7a766f', 600: '#5a5751', 700: '#3a3833',
+  				800: '#2b2925', 900: '#1a1917', 950: '#121110',
   			},
   			background: 'hsl(var(--background))',
   			foreground: 'hsl(var(--foreground))',

@@ -123,7 +123,7 @@ export default function Layout({ children, currentPageName }) {
   // except CampaignList, which is the home and has its own header.
   if (!isCampaignPage || !campaignId) {
     return (
-      <div className="min-h-screen">
+      <div className="gm-app min-h-screen">
         <AnnouncementBanner />
         {currentPageName !== 'CampaignList' && <AccountTopBar currentPageName={currentPageName} />}
         {children}
@@ -135,7 +135,7 @@ export default function Layout({ children, currentPageName }) {
   // Desktop fills it with the window-manager Desktop; mobile fills it with the
   // routed page rendered full-screen.
   const shell = (content) => (
-    <div className="flex flex-col h-screen overflow-hidden max-w-[1920px] mx-auto">
+    <div className="gm-app flex flex-col h-screen overflow-hidden max-w-[1920px] mx-auto">
       <style>{`body { overflow: hidden; }`}</style>
 
       <Taskbar

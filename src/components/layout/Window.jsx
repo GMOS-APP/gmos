@@ -113,6 +113,7 @@ export default function Window({ win, containerRef }) {
     ? { left: 0, top: 0, right: 0, bottom: 0, zIndex: win.z }
     : { left: win.x, top: win.y, width: win.w, height: win.h, zIndex: win.z };
 
+  // Square controls; on the focused (inverted) title bar they read light-on-ink.
   const Ctrl = ({ onClick, title, icon: Icon, hover }) => (
     <button
       onClick={(e) => { e.stopPropagation(); onClick(); }}
@@ -120,8 +121,10 @@ export default function Window({ win, containerRef }) {
       title={title}
       aria-label={title}
       className={cn(
-        'w-4 h-4 rounded-[4px] flex items-center justify-center transition-colors',
-        'bg-zinc-200/80 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400',
+        'w-4 h-4 rounded-sm flex items-center justify-center transition-colors border',
+        focused
+          ? 'border-zinc-600 text-zinc-300 dark:border-zinc-400 dark:text-zinc-700'
+          : 'border-zinc-300 text-zinc-500 dark:border-zinc-700 dark:text-zinc-500',
         hover,
       )}
     >
@@ -134,14 +137,15 @@ export default function Window({ win, containerRef }) {
   return (
     <div
       className={cn(
-        'absolute flex flex-col overflow-hidden rounded-lg border bg-white dark:bg-zinc-950',
+        'absolute flex flex-col overflow-hidden rounded-lg border-[1.5px] bg-white dark:bg-zinc-950',
         // Mount pop — replays on restore-from-minimize since minimized windows unmount.
         'animate-in fade-in zoom-in-95 duration-200',
-        // Focused windows sit visibly "above" the stack.
+        // Focused windows sit visibly "above" the stack: an ink frame with a hard
+        // offset shadow (spec-sheet style) instead of a soft blur.
         focused
-          ? 'border-amber-500/60 dark:border-amber-500/50 shadow-2xl shadow-black/30 dark:shadow-black/60'
-          : 'border-zinc-300 dark:border-zinc-800 shadow-lg shadow-black/10 dark:shadow-black/40',
-        maximized && 'rounded-none',
+          ? 'border-zinc-950 dark:border-zinc-400 shadow-[5px_5px_0_0_rgba(22,21,18,0.85)] dark:shadow-[5px_5px_0_0_rgba(0,0,0,0.75)]'
+          : 'border-zinc-400 dark:border-zinc-700 shadow-[3px_3px_0_0_rgba(22,21,18,0.12)] dark:shadow-[3px_3px_0_0_rgba(0,0,0,0.45)]',
+        maximized && 'rounded-none shadow-none',
       )}
       style={style}
       onPointerDown={() => wm.focusWindow(win.id)}
@@ -151,11 +155,12 @@ export default function Window({ win, containerRef }) {
         onPointerDown={onDragStart}
         onDoubleClick={() => !mobile && wm.toggleMaximize(win.id)}
         className={cn(
-          'flex items-center gap-2 px-2.5 h-9 shrink-0 select-none border-b',
+          'flex items-center gap-2 px-2.5 h-9 shrink-0 select-none border-b-[1.5px]',
           maximized ? 'cursor-default' : 'cursor-grab active:cursor-grabbing',
+          // The focused window's title bar inverts (ink on paper → paper on ink).
           focused
-            ? 'bg-zinc-100 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800'
-            : 'bg-zinc-50 dark:bg-zinc-900/60 border-zinc-200 dark:border-zinc-800/60',
+            ? 'bg-zinc-950 dark:bg-zinc-100 border-zinc-950 dark:border-zinc-400'
+            : 'bg-zinc-100 dark:bg-zinc-900 border-zinc-300 dark:border-zinc-800',
         )}
       >
         <div className="flex items-center gap-1.5">
@@ -172,8 +177,8 @@ export default function Window({ win, containerRef }) {
           )}
         </div>
         <AppIcon className={cn('w-3.5 h-3.5 shrink-0', focused ? 'text-amber-500' : 'text-zinc-400 dark:text-zinc-600')} />
-        <span className={cn('text-xs font-semibold uppercase tracking-widest truncate',
-          focused ? 'text-zinc-700 dark:text-zinc-300' : 'text-zinc-400 dark:text-zinc-600')}>
+        <span className={cn('text-[11px] font-medium uppercase tracking-widest truncate',
+          focused ? 'text-zinc-100 dark:text-zinc-950' : 'text-zinc-500 dark:text-zinc-500')}>
           {titleOf(win.url)}
         </span>
       </div>

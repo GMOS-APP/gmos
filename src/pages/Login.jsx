@@ -2,10 +2,10 @@ import React, { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/lib/AuthContext';
 import AuthPanel from '@/components/layout/AuthPanel';
-import BetaBadge from '@/components/common/BetaBadge';
-import { ArrowLeft } from 'lucide-react';
+import MarketingShell from '@/components/layout/MarketingShell';
 
-// Dedicated sign-in page. The landing page links here instead of an inline form.
+// Dedicated sign-in page, in the marketing site's chrome so the hand-off from
+// the landing page to the app feels like one product.
 export default function Login() {
   const { isAuthenticated, isLoadingAuth } = useAuth();
   const navigate = useNavigate();
@@ -18,19 +18,20 @@ export default function Login() {
   }, [isAuthenticated, isLoadingAuth, navigate]);
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-white dark:bg-zinc-950 px-4 py-10">
-      <Link to="/" className="flex items-center gap-2 mb-8">
-        <span className="text-2xl font-bold tracking-wide text-zinc-900 dark:text-zinc-100">
-          GM<span className="text-amber-500">/OS</span>
-        </span>
-        <BetaBadge />
-      </Link>
-
-      <AuthPanel />
-
-      <Link to="/" className="mt-6 inline-flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300">
-        <ArrowLeft className="w-3.5 h-3.5" /> Back to home
-      </Link>
-    </div>
+    <MarketingShell width="narrow">
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '40px 56px', alignItems: 'center', justifyContent: 'space-between', minHeight: '52vh' }}>
+        <div style={{ flex: '1 1 300px', minWidth: 0 }}>
+          <p className="mk-label mk-muted" style={{ margin: '0 0 18px' }}>Model GM/OS — sign in</p>
+          <p className="mk-h1" style={{ fontSize: 'clamp(48px, 7vw, 88px)' }}>Back to<br />the table.</p>
+          <p className="mk-lede" style={{ marginTop: 20, fontSize: 17 }}>
+            One free campaign with every feature. Your players never need an account.
+          </p>
+        </div>
+        <div style={{ flex: '0 1 384px', minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: 16 }}>
+          <AuthPanel />
+          <Link to="/" className="mk-monolink" style={{ alignSelf: 'flex-start', textDecoration: 'none' }}>← Back to home</Link>
+        </div>
+      </div>
+    </MarketingShell>
   );
 }
