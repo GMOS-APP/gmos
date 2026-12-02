@@ -60,9 +60,12 @@ Deno.serve(async (req) => {
     const subId = profile?.stripe_subscription_id as string | undefined;
 
     // deno-lint-ignore no-explicit-any
-    const cardOf = (pm: any) => (pm?.card
-      ? { brand: pm.card.brand, last4: pm.card.last4, exp_month: pm.card.exp_month, exp_year: pm.card.exp_year }
-      : null);
+    const cardOf = (pm: any) => {
+      if (pm?.card) return { brand: pm.card.brand, last4: pm.card.last4, exp_month: pm.card.exp_month, exp_year: pm.card.exp_year };
+      // Stripe Link wallets carry no card details.
+      if (pm?.type === 'link') return { brand: 'link', last4: null, exp_month: null, exp_year: null };
+      return null;
+    };
 
     if (action === 'status') {
       const out: Record<string, unknown> = {
@@ -96,6 +99,12 @@ Deno.serve(async (req) => {
           const cust = await stripe.customers.retrieve(customerId, { expand: ['invoice_settings.default_payment_method'] });
           // deno-lint-ignore no-explicit-any
           out.card = cardOf((cust as any)?.invoice_settings?.default_payment_method);
+        }
+        if (!out.card) {
+          // Neither the subscription nor the customer names a default: use the
+          // payment method saved at checkout.
+          const pms = await stripe.customers.listPaymentMethods(customerId, { limit: 1 });
+          out.card = cardOf(pms.data[0]);
         }
         const invoices = await stripe.invoices.list({ customer: customerId, limit: 6 });
         out.invoices = invoices.data

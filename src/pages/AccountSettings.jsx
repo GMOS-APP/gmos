@@ -181,7 +181,7 @@ export default function AccountSettings() {
               {(plan === 'monthly' || plan === 'yearly') ? (
                 planExpiresAt && (
                   <p className="text-xs text-zinc-500 dark:text-zinc-500 mt-0.5">
-                    Renews {new Date(planExpiresAt).toLocaleDateString()}
+                    Paid through {new Date(planExpiresAt).toLocaleDateString()}
                   </p>
                 )
               ) : plan === 'lifetime' ? (
