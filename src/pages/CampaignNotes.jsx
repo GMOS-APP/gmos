@@ -28,7 +28,7 @@ function TagChip({ tag, active, onClick }) {
     <button
       onClick={onClick}
       className={cn(
-        'text-[11px] px-2 py-0.5 rounded-full border font-medium transition-all',
+        'text-[11px] px-2 py-0.5 rounded-sm border font-medium transition-all',
         active
           ? `${s.bg} ${s.text} ${s.border}`
           : 'bg-transparent text-zinc-500 border-zinc-300 dark:border-zinc-700 dark:text-zinc-500 hover:border-zinc-400 dark:hover:border-zinc-600'
@@ -303,7 +303,7 @@ export default function CampaignNotes() {
             <span className="mx-1 h-4 w-px bg-zinc-200 dark:bg-zinc-800" />
             <button
               onClick={() => setShowDone(v => !v)}
-              className={cn('text-[11px] px-2 py-0.5 rounded-full border font-medium transition-all',
+              className={cn('text-[11px] px-2 py-0.5 rounded-sm border font-medium transition-all',
                 showDone ? 'bg-transparent text-zinc-500 border-zinc-300 dark:border-zinc-700 dark:text-zinc-500 hover:border-zinc-400 dark:hover:border-zinc-600'
                          : 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20')}
             >

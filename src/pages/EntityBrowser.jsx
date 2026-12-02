@@ -8,7 +8,6 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import EntityCard from '@/components/entity/EntityCard';
 import QueryError from '@/components/common/QueryError';
-import { cn } from '@/lib/utils';
 import { useCampaignEntityTypes } from '@/lib/entityTypes';
 
 export default function EntityBrowser() {
@@ -83,12 +82,8 @@ export default function EntityBrowser() {
             <button
               key={t.value}
               onClick={() => setTypeFilter(t.value)}
-              className={cn(
-                "px-3 py-2 rounded-lg text-xs font-medium transition-colors whitespace-nowrap flex-shrink-0 min-h-[36px]",
-                typeFilter === t.value
-                  ? "dark:bg-amber-500/10 dark:text-amber-400 dark:border dark:border-amber-500/20 bg-amber-100 text-amber-700 border border-amber-300"
-                  : "dark:text-zinc-500 dark:hover:text-zinc-300 dark:hover:bg-zinc-800/50 text-zinc-600 hover:text-zinc-900 hover:bg-zinc-200/50"
-              )}
+              aria-pressed={typeFilter === t.value}
+              className="gm-chip"
             >
               {t.label}
             </button>

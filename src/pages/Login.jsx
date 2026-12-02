@@ -28,7 +28,7 @@ export default function Login() {
           </p>
         </div>
         <div style={{ flex: '0 1 384px', minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: 16 }}>
-          <AuthPanel />
+          <div className="mk-auth"><AuthPanel /></div>
           <Link to="/" className="mk-monolink" style={{ alignSelf: 'flex-start', textDecoration: 'none' }}>← Back to home</Link>
         </div>
       </div>
