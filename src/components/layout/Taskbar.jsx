@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useIsFetching, useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
-import { LayoutGrid, Search, LogOut, HelpCircle, AppWindow } from 'lucide-react';
+import { LayoutGrid, Search, LogOut, HelpCircle, AppWindow, X } from 'lucide-react';
 import { Session, auth } from '@/api/entities';
 import { createPageUrl } from '@/utils';
 import { useWindowManager, titleOf, iconOf } from '@/lib/WindowManager';
@@ -237,12 +237,22 @@ function WindowStrip({ wm }) {
             {/* running indicator, OS-dock style */}
             <span className={cn('absolute left-1/2 -translate-x-1/2 bottom-0 h-0.5 rounded-full transition-all',
               active ? 'w-4 bg-amber-500' : w.minimized ? 'w-0' : 'w-1.5 bg-zinc-400 dark:bg-zinc-600')} />
+            {/* Close: a real 18px hit target (was a bare "×" glyph). Faint until the
+                button is hovered or active, then full strength; red on hover. */}
             <span
               role="button"
               tabIndex={-1}
+              aria-label={`Close ${titleOf(w.url)}`}
+              title="Close"
               onClick={(e) => { e.stopPropagation(); wm.closeWindow(w.id); }}
-              className="opacity-0 group-hover:opacity-100 text-zinc-400 hover:text-red-500 ml-0.5 leading-none"
-            >×</span>
+              className={cn(
+                'ml-0.5 -mr-1 inline-flex items-center justify-center w-[18px] h-[18px] rounded-sm transition-colors',
+                'hover:bg-red-500 hover:text-white',
+                active ? 'opacity-80 hover:opacity-100' : 'opacity-40 group-hover:opacity-100',
+              )}
+            >
+              <X className="w-3 h-3" strokeWidth={2.5} />
+            </span>
           </button>
         );
       })}
