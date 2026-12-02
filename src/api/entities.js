@@ -106,7 +106,15 @@ export const functions = {
     };
     const fnName = FUNCTION_MAP[name] || name;
     const { data, error } = await supabase.functions.invoke(fnName, { body: payload });
-    if (error) throw error;
+    if (error) {
+      // Edge functions reply { error: '…' } on failure; prefer that over the
+      // client's generic "Edge Function returned a non-2xx status code".
+      try {
+        const body = await error.context?.json?.();
+        if (body?.error) error.message = String(body.error);
+      } catch { /* not JSON */ }
+      throw error;
+    }
     return { data };
   },
 };

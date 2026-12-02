@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { ArrowLeft, Loader2, CreditCard } from 'lucide-react';
-import { functions } from '@/api/entities';
+import { ArrowLeft, CreditCard } from 'lucide-react';
 import { useAuth } from '@/lib/AuthContext';
 import { useToast } from '@/components/ui/use-toast';
 import { Button } from '@/components/ui/button';
 import PricingTiers from '@/components/billing/PricingTiers';
+import CheckoutModal from '@/components/billing/CheckoutModal';
+import ManageSubscriptionSheet from '@/components/billing/ManageSubscriptionSheet';
 import { PLAN_LABELS } from '@/lib/plans';
 import { track } from '@/lib/analytics';
 
@@ -15,37 +16,16 @@ export default function Upgrade() {
   const { plan, isPlus } = useAuth();
   const { toast } = useToast();
   const [params] = useSearchParams();
-  const [loadingTier, setLoadingTier] = useState(null);
-  const [billingLoading, setBillingLoading] = useState(false);
+  const [checkoutTier, setCheckoutTier] = useState(null);
+  const [manageOpen, setManageOpen] = useState(false);
 
   const canceled = params.get('checkout') === 'cancel';
 
-  const handleSelect = async (tier) => {
-    setLoadingTier(tier);
+  // Checkout opens in a modal (Stripe embedded checkout); billing management in
+  // a slide-out. Both stay inside GM/OS.
+  const handleSelect = (tier) => {
     track('checkout_started', { tier });
-    try {
-      const { data } = await functions.invoke('createCheckout', { tier });
-      if (data?.url) {
-        window.location.href = data.url;
-        return;
-      }
-      throw new Error('No checkout URL returned');
-    } catch (e) {
-      setLoadingTier(null);
-      toast({ title: 'Could not start checkout', description: e.message || 'Please try again.', variant: 'destructive' });
-    }
-  };
-
-  const openBillingPortal = async () => {
-    setBillingLoading(true);
-    try {
-      const { data } = await functions.invoke('createBillingPortal', {});
-      if (data?.url) { window.location.href = data.url; return; }
-      throw new Error('No portal URL returned');
-    } catch (e) {
-      setBillingLoading(false);
-      toast({ title: 'Could not open billing', description: e.message || 'Please try again.', variant: 'destructive' });
-    }
+    setCheckoutTier(tier);
   };
 
   return (
@@ -80,12 +60,11 @@ export default function Upgrade() {
               : 'Update your card, switch plan, or cancel anytime.'}
           </p>
           <Button
-            onClick={openBillingPortal}
-            disabled={billingLoading}
+            onClick={() => setManageOpen(true)}
             variant="outline"
             className="dark:bg-zinc-950 dark:border-zinc-700 flex-shrink-0"
           >
-            {billingLoading ? <Loader2 className="w-4 h-4 mr-1.5 animate-spin" /> : <CreditCard className="w-4 h-4 mr-1.5" />}
+            <CreditCard className="w-4 h-4 mr-1.5" />
             {plan === 'lifetime' ? 'Billing & receipts' : 'Manage subscription'}
           </Button>
         </div>
@@ -94,9 +73,16 @@ export default function Upgrade() {
       <PricingTiers
         onSelect={isPlus ? undefined : handleSelect}
         currentPlan={plan}
-        loadingTier={loadingTier}
+        loadingTier={checkoutTier}
         ctaLabel="Upgrade"
       />
+
+      <CheckoutModal
+        tier={checkoutTier}
+        onClose={() => setCheckoutTier(null)}
+        onUpgraded={() => toast({ title: 'Welcome to GM/OS+', description: 'Unlimited campaigns are unlocked.' })}
+      />
+      <ManageSubscriptionSheet open={manageOpen} onOpenChange={setManageOpen} />
 
       {!isPlus && (
         <p className="mt-6 text-xs text-zinc-500 dark:text-zinc-500 leading-relaxed text-center max-w-xl mx-auto">

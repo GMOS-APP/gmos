@@ -65,7 +65,11 @@ Deno.serve(async (req) => {
     const { data: { user }, error: authError } = await userClient.auth.getUser();
     if (authError || !user) return Response.json({ error: 'Unauthorized' }, { status: 401, headers: CORS_HEADERS });
 
-    const { tier } = await req.json();
+    const { tier, embedded } = await req.json();
+    // Embedded checkout (a modal inside GM/OS) needs the publishable key, which
+    // must match the secret key's mode; without it we fall back to redirecting.
+    const PUBLISHABLE_KEY = Deno.env.get('STRIPE_PUBLISHABLE_KEY') || '';
+    const useEmbedded = embedded === true && PUBLISHABLE_KEY.startsWith(IS_LIVE ? 'pk_live_' : 'pk_test_');
     if (!['monthly', 'yearly', 'lifetime'].includes(tier)) {
       return Response.json({ error: 'Invalid tier' }, { status: 400, headers: CORS_HEADERS });
     }
@@ -113,10 +117,21 @@ Deno.serve(async (req) => {
         ? { subscription_data: { metadata: { supabase_user_id: user.id, tier } } }
         : {}),
       allow_promotion_codes: true,
-      success_url: `${APP_URL}/AccountSettings?checkout=success`,
-      cancel_url: `${APP_URL}/Upgrade?checkout=cancel`,
+      ...(useEmbedded
+        ? {
+          ui_mode: 'embedded' as const,
+          redirect_on_completion: 'if_required' as const,
+          return_url: `${APP_URL}/AccountSettings?checkout=success`,
+        }
+        : {
+          success_url: `${APP_URL}/AccountSettings?checkout=success`,
+          cancel_url: `${APP_URL}/Upgrade?checkout=cancel`,
+        }),
     });
 
+    if (useEmbedded) {
+      return Response.json({ clientSecret: session.client_secret, publishableKey: PUBLISHABLE_KEY }, { headers: CORS_HEADERS });
+    }
     return Response.json({ url: session.url }, { headers: CORS_HEADERS });
   } catch (error) {
     return Response.json({ error: (error as Error).message }, { status: 500, headers: CORS_HEADERS });
