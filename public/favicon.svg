@@ -1,24 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <!-- GM/OS: a d20 on a dial (ticks like a synth knob), top face in signal orange -->
+  <!-- GM/OS: the signal-orange slash from the wordmark, on an ink key -->
   <rect width="32" height="32" rx="7" fill="#1a1815"/>
-  <circle cx="7.09" cy="24.91" r="1.1" fill="#6b675f"/>
-  <circle cx="3.4" cy="16.0" r="1.1" fill="#6b675f"/>
-  <circle cx="7.09" cy="7.09" r="1.1" fill="#6b675f"/>
-  <circle cx="16.0" cy="3.4" r="1.1" fill="#6b675f"/>
-  <circle cx="24.91" cy="7.09" r="1.1" fill="#6b675f"/>
-  <circle cx="28.6" cy="16.0" r="1.1" fill="#6b675f"/>
-  <circle cx="24.91" cy="24.91" r="1.1" fill="#6b675f"/>
-  <polygon points="16.0,7.86 23.03,11.93 23.03,20.07 16.0,24.14 8.97,20.07 8.97,11.93" fill="#d0cfca" stroke="#d0cfca" stroke-width="1.38" stroke-linejoin="round"/>
-  <g stroke="#1a1815" stroke-width="1.04" stroke-linecap="round">
-  <line x1="16.0" y1="11.93" x2="16.0" y2="7.86"/>
-  <line x1="16.0" y1="11.93" x2="8.97" y2="11.93"/>
-  <line x1="16.0" y1="11.93" x2="23.03" y2="11.93"/>
-  <line x1="20.07" y1="18.96" x2="23.03" y2="11.93"/>
-  <line x1="20.07" y1="18.96" x2="23.03" y2="20.07"/>
-  <line x1="20.07" y1="18.96" x2="16.0" y2="24.14"/>
-  <line x1="11.93" y1="18.96" x2="8.97" y2="11.93"/>
-  <line x1="11.93" y1="18.96" x2="8.97" y2="20.07"/>
-  <line x1="11.93" y1="18.96" x2="16.0" y2="24.14"/>
-  </g>
-  <polygon points="16.0,11.93 20.07,18.96 11.93,18.96" fill="#ff4d1c"/>
+  <polygon points="18,6 22.5,6 14,26 9.5,26" fill="#ff4d1c"/>
 </svg>
