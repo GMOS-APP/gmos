@@ -3,7 +3,10 @@ import { Command as CommandPrimitive } from "cmdk"
 import { Search } from "lucide-react"
 
 import { cn } from "@/lib/utils"
-import { Dialog, DialogContent } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
+
+// DialogTitle is untyped JS; alias it so this file adds nothing to the typecheck backlog.
+const PaletteTitle = /** @type {any} */ (DialogTitle)
 
 const Command = React.forwardRef(({ className, ...props }, ref) => (
   <CommandPrimitive
@@ -25,6 +28,8 @@ const CommandDialog = ({
   return (
     (<Dialog {...props}>
       <DialogContent className="overflow-hidden p-0">
+        {/* Screen-reader title (Radix expects one); shown as the title bar by the GM/OS 98 theme. */}
+        <PaletteTitle className="sr-only">Command palette</PaletteTitle>
         <Command
           shouldFilter={shouldFilter}
           filter={filter}

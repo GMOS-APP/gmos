@@ -37,12 +37,12 @@ export default function NavMenu({ open, onClose, campaignId, onDock }) {
 
   if (!open) return null;
 
-  const itemClass = 'w-full flex items-center gap-2.5 px-2 py-1.5 rounded-md text-sm text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50';
+  const itemClass = 'gm-startmenu-item w-full flex items-center gap-2.5 px-2 py-1.5 rounded-md text-sm text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50';
   const go = (href) => { onClose(); navigate(href); };
   const openWin = (href) => { onClose(); if (wm) wm.openWindow(href); else navigate(href); };
 
   return (
-    <div ref={ref} className="fixed left-2 top-12 sm:top-11 z-50 w-60 max-w-[calc(100vw-1rem)] rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xl overflow-hidden">
+    <div ref={ref} className="gm-startmenu fixed left-2 top-12 sm:top-11 z-50 w-60 max-w-[calc(100vw-1rem)] rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xl overflow-hidden">
       <div className="p-1.5 border-b border-zinc-100 dark:border-zinc-800">
         <button onClick={() => go(createPageUrl('CampaignList'))} className={itemClass} title="Back to all campaigns">
           <LayoutGrid className="w-4 h-4 text-amber-500 flex-shrink-0" />
