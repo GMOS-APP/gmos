@@ -48,12 +48,12 @@ const TIER_BY_PRICE = new Map<string, string>([
 ]);
 
 // The events stripe-webhook acts on; the Health page flags an endpoint missing any.
+// (invoice.payment_failed is deliberately a no-op there, so it isn't required.)
 const REQUIRED_WEBHOOK_EVENTS = [
   'checkout.session.completed',
   'customer.subscription.updated',
   'customer.subscription.deleted',
   'invoice.paid',
-  'invoice.payment_failed',
 ];
 
 // Content tables removed with an account (same order as delete-account).

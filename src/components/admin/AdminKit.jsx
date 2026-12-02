@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 export function SectionTitle({ children, right = null, className = '' }) {
   return (
     <div className={cn('flex flex-wrap items-center gap-2 mb-3', className)}>
-      <h2 className="text-xs font-semibold uppercase tracking-widest text-zinc-500">{children}</h2>
+      <h2 className="text-xs font-semibold uppercase tracking-widest text-zinc-500 flex flex-wrap items-center gap-2">{children}</h2>
       {right && <div className="ml-auto flex items-center gap-2">{right}</div>}
     </div>
   );

@@ -125,7 +125,7 @@ export default function OverviewAdmin() {
                 hint={`${business.subs.active} subscriber${business.subs.active === 1 ? '' : 's'}`} />
             </Link>
             <Link to="/admin/revenue" className="block hover:opacity-90">
-              <StatCard icon={Wallet} label="Net · 30 days" value={formatMoney(business.month.net, 'usd', { compact: true })}
+              <StatCard icon={Wallet} label="Net · 30d" value={formatMoney(business.month.net, 'usd', { compact: true })}
                 hint={`${business.month.lifetimeSales} Lifetime · ${formatMoney(business.month.refunds)} refunded`} />
             </Link>
             <StatCard icon={TrendingUp} label="Paying users" value={conv ? pct(conv.rate) : '…'}

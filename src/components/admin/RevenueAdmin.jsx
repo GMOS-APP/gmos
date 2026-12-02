@@ -9,7 +9,7 @@ import {
 import { SectionTitle, StatCard, ModeBadge, ExtLink, ErrorNote, ConfirmButton, BUTTON, fmtDate } from './AdminKit';
 import { cn } from '@/lib/utils';
 
-const RANGES = [{ days: 30, label: '30 days' }, { days: 90, label: '90 days' }, { days: 365, label: '12 months' }];
+const RANGES = [{ days: 30, label: '30 days', short: '30d' }, { days: 90, label: '90 days', short: '90d' }, { days: 365, label: '12 months', short: '12mo' }];
 const SWATCH = { subscription: 'bg-amber-500', oneTime: 'bg-zinc-400 dark:bg-zinc-500' };
 
 /** @param {{ active?: boolean, payload?: Array<any> }} props */
@@ -96,6 +96,7 @@ export default function RevenueAdmin() {
   const churned = useMemo(() => recentlyCanceled(data?.subscriptions || [], { days: 30 }), [data]);
   const issues = useMemo(() => (data ? reconcile({ profiles: data.profiles, subscriptions: data.subscriptions, charges: data.charges }) : []), [data]);
   const mode = data?.mode;
+  const short = RANGES.find((r) => r.days === days)?.short;
 
   const fix = async (issue) => {
     if (issue.fix === 'sync') await callAdmin({ action: 'billing-sync', userId: issue.userId });
@@ -148,14 +149,14 @@ export default function RevenueAdmin() {
             <StatCard icon={DollarSign} label="MRR" value={formatMoney(subs.mrr, 'usd', { compact: true })} hint={`${formatMoney(subs.arr, 'usd', { compact: true })} a year`} />
             <StatCard icon={Repeat} label="Subscribers" value={subs.active}
               hint={`${subs.byTier.monthly || 0} monthly · ${subs.byTier.yearly || 0} yearly${subs.trialing ? ` · ${subs.trialing} trial` : ''}`} />
-            <StatCard icon={InfinityIcon} label={`Lifetime · ${RANGES.find((r) => r.days === days)?.label}`} value={totals.lifetimeSales}
+            <StatCard icon={InfinityIcon} label={`Lifetime · ${short}`} value={totals.lifetimeSales}
               hint={`${formatMoney(totals.lifetimeRevenue)} kept`} />
-            <StatCard icon={Wallet} label={`Net · ${RANGES.find((r) => r.days === days)?.label}`} value={formatMoney(totals.net, 'usd', { compact: true })}
+            <StatCard icon={Wallet} label={`Net · ${short}`} value={formatMoney(totals.net, 'usd', { compact: true })}
               hint={`${totals.payments} payment${totals.payments === 1 ? '' : 's'} · ${formatMoney(totals.gross)} gross`} />
             <StatCard icon={Clock} label="Cancelling" value={subs.cancelling.length} hint="Ends at period end" tone={subs.cancelling.length ? 'warn' : 'default'} />
             <StatCard icon={AlertTriangle} label="Past due" value={subs.pastDue.length} hint="Card failed, Stripe retrying" tone={subs.pastDue.length ? 'bad' : 'default'} />
-            <StatCard icon={UserMinus} label="Churned · 30 days" value={churned.length} hint="Subscriptions that ended" />
-            <StatCard icon={Undo2} label={`Refunds · ${RANGES.find((r) => r.days === days)?.label}`} value={formatMoney(totals.refunds)}
+            <StatCard icon={UserMinus} label="Churned · 30d" value={churned.length} hint="Subscriptions that ended" />
+            <StatCard icon={Undo2} label={`Refunds · ${short}`} value={formatMoney(totals.refunds)}
               hint={`${totals.failed} failed${totals.disputed ? ` · ${totals.disputed} disputed` : ''}`} tone={totals.disputed ? 'bad' : 'default'} />
           </div>
 
