@@ -28,7 +28,7 @@ export default function RunTab({ session, entities, campaignId }) {
   // mobile tab strip.
   const secondaryTabs = (includeNotes) => (
     <Tabs defaultValue={includeNotes ? 'notes' : 'tools'} className="flex-1 flex flex-col overflow-hidden">
-      <TabsList className="dark:bg-zinc-900 dark:border dark:border-zinc-800 bg-zinc-100 border border-zinc-200 m-2 flex-shrink-0">
+      <TabsList className="m-2 flex-shrink-0">
         {includeNotes && <TabsTrigger value="notes" className="text-xs">Notes</TabsTrigger>}
         <TabsTrigger value="tools" className="text-xs">Tools</TabsTrigger>
         <TabsTrigger value="detailed" className="text-xs">Prep</TabsTrigger>
