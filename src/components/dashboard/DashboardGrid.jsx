@@ -99,11 +99,15 @@ function WidgetItem({ w, editing, onRemove, onMeasure }) {
   useEffect(() => {
     const el = ref.current;
     if (!el || typeof ResizeObserver === 'undefined') return undefined;
-    const report = () => onMeasure(w.id, rowsFor(el.offsetHeight));
+    let alive = true;
+    const report = () => { if (alive) onMeasure(w.id, rowsFor(el.offsetHeight)); };
     report();
     const ro = new ResizeObserver(report);
     ro.observe(el);
-    return () => ro.disconnect();
+    // Web fonts (Archivo / JetBrains Mono) can finish loading after the first
+    // measurement; re-measure once they're ready so widgets never overlap.
+    document.fonts?.ready?.then(report);
+    return () => { alive = false; ro.disconnect(); };
   }, [w.id, editing, onMeasure]);
 
   return (
