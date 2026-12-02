@@ -40,6 +40,7 @@ html.theme-98 .gm-overlay * { border-radius: 0 !important; }
 /* ---- desktop ---- */
 html.theme-98 .gm-desktop { background: var(--r98-teal) !important; }
 html.theme-98 .gm-desktop [data-wallpaper-layer] { display: none !important; }
+html.theme-98 .gm-desktop-empty, html.theme-98 .gm-desktop-empty * { color: #fff !important; }
 
 /* ---- windows ---- */
 html.theme-98 .gm-window {
@@ -115,7 +116,8 @@ html.theme-98 .gm-sidebar a,
 html.theme-98 .gm-sidebar p,
 html.theme-98 .gm-sidebar span { color: #000 !important; }
 html.theme-98 .gm-sidebar a:hover { background: var(--r98-lite) !important; }
-html.theme-98 .gm-sidebar .gm-nav-active { background: var(--r98-navy) !important; }
+html.theme-98 .gm-sidebar .gm-nav-active,
+html.theme-98 .gm-sidebar a.gm-nav-active:hover { background: var(--r98-navy) !important; }
 html.theme-98 .gm-sidebar .gm-nav-active,
 html.theme-98 .gm-sidebar .gm-nav-active span,
 html.theme-98 .gm-sidebar .gm-nav-active svg { color: #fff !important; }

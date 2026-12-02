@@ -130,7 +130,7 @@ export default function Desktop({ dashboardUrl }) {
       <div data-wallpaper-layer className="absolute inset-0 pointer-events-none">{wp.layers}</div>
 
       {visible.length === 0 && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-6 pointer-events-none">
+        <div className="gm-desktop-empty absolute inset-0 flex flex-col items-center justify-center text-center px-6 pointer-events-none">
           <LayoutGrid className="w-8 h-8 text-zinc-400 dark:text-zinc-700 mb-3" />
           <p className="text-sm text-zinc-500 mb-1">
             {hasWindows ? 'All windows minimized' : 'No windows open'}
