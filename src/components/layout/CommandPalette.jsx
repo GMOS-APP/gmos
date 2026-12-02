@@ -253,7 +253,7 @@ export default function CommandPalette({ open, onOpenChange, campaignId, onStart
               }}
             >
               <Monitor className="text-amber-500" />
-              <span>{isRetroSaved() ? 'Return to the present' : 'Party like it’s 1998…'}</span>
+              <span>{isRetroSaved() ? 'Back to the future' : 'Party like it’s 1998…'}</span>
             </AnyItem>
           </AnyGroup>
         )}
