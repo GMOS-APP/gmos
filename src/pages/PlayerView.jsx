@@ -3,15 +3,10 @@ import { usePageParams } from '@/lib/usePageParams';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Campaign, WorldEntity, Session } from '@/api/entities';
 import PlayerEntityModal from '@/components/common/PlayerEntityModal';
-import { Eye, EyeOff, Megaphone, Loader2 } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import RevealedCard from '@/components/player/RevealedCard';
+import { Eye, Megaphone, Loader2 } from 'lucide-react';
 import { useEntityTypes } from '@/lib/entityTypes';
 import { useToast } from '@/components/ui/use-toast';
-
-const VISIBILITY_LABELS = {
-  players_know:    { label: 'Known',    icon: Eye,    color: 'dark:text-emerald-400 text-emerald-600' },
-  players_suspect: { label: 'Rumored',  icon: EyeOff, color: 'dark:text-amber-400 text-amber-600' },
-};
 
 // GM-side editor for the pinned message shown on the player share page.
 function NoticeEditor({ campaignId, campaign }) {
@@ -31,7 +26,7 @@ function NoticeEditor({ campaignId, campaign }) {
 
   const dirty = text.trim() !== (campaign?.player_notice || '');
   return (
-    <div className="mb-6 rounded-xl border dark:border-zinc-800 border-zinc-200 p-3">
+    <div className="mb-6 rounded-sm border dark:border-zinc-800 border-zinc-200 bg-white dark:bg-zinc-900/40 p-3">
       <div className="flex items-center gap-2 mb-2">
         <Megaphone className="w-3.5 h-3.5 text-amber-500" />
         <span className="text-xs font-semibold uppercase tracking-widest dark:text-zinc-500 text-zinc-500">Pinned notice for players</span>
@@ -160,40 +155,9 @@ export default function PlayerView() {
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {filtered.map(entity => {
-            const meta = TYPE_META[entity.entity_type] || {};
-            const Icon = meta.icon || Eye;
-            const vis  = VISIBILITY_LABELS[entity.visibility];
-            const VisIcon = vis?.icon;
-
-            return (
-              <button
-                key={entity.id}
-                onClick={() => setSelected(entity)}
-                className="group text-left flex gap-3 p-3 rounded-xl border dark:border-zinc-800 dark:bg-zinc-900/40 bg-white border-zinc-200 hover:border-amber-500/40 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50"
-              >
-                <div className={cn('w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5', meta.bg)}>
-                  <Icon className={cn('w-4 h-4', meta.accent)} />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2 mb-0.5">
-                    <p className="text-sm font-semibold dark:text-zinc-200 text-zinc-800 truncate group-hover:text-amber-500 dark:group-hover:text-amber-400 transition-colors">
-                      {entity.name}
-                    </p>
-                    {vis && VisIcon && (
-                      <span className={cn('flex items-center gap-0.5 text-[10px] font-medium flex-shrink-0', vis.color)}>
-                        <VisIcon className="w-2.5 h-2.5" />
-                        {vis.label}
-                      </span>
-                    )}
-                  </div>
-                  {entity.summary && (
-                    <p className="text-xs dark:text-zinc-500 text-zinc-500 line-clamp-2 leading-snug">{entity.summary}</p>
-                  )}
-                </div>
-              </button>
-            );
-          })}
+          {filtered.map((entity) => (
+            <RevealedCard key={entity.id} entity={entity} meta={TYPE_META[entity.entity_type]} onOpen={setSelected} />
+          ))}
         </div>
       )}
 
