@@ -112,14 +112,14 @@ function RightPanelContent({ session, entities, campaignId }) {
   return (
     <Tabs defaultValue="combat" className="flex flex-col h-full overflow-hidden">
       <div className="px-3 pt-2 pb-0 flex-shrink-0 border-b dark:border-zinc-800 border-zinc-200">
-        <TabsList className="w-full dark:bg-zinc-900 bg-zinc-100 dark:border dark:border-zinc-800 border border-zinc-200 h-8">
-          <TabsTrigger value="combat" className="flex-1 text-[11px] gap-1 dark:data-[state=active]:bg-zinc-800 data-[state=active]:bg-white h-6">
+        <TabsList className="w-full h-8">
+          <TabsTrigger value="combat" className="flex-1 text-[11px] gap-1 h-6">
             <Swords className="w-3 h-3" /> Combat
           </TabsTrigger>
-          <TabsTrigger value="tools" className="flex-1 text-[11px] dark:data-[state=active]:bg-zinc-800 data-[state=active]:bg-white h-6">
+          <TabsTrigger value="tools" className="flex-1 text-[11px] h-6">
             🎲 Tools
           </TabsTrigger>
-          <TabsTrigger value="party" className="flex-1 text-[11px] gap-1 dark:data-[state=active]:bg-zinc-800 data-[state=active]:bg-white h-6">
+          <TabsTrigger value="party" className="flex-1 text-[11px] gap-1 h-6">
             <Heart className="w-3 h-3" /> Party
           </TabsTrigger>
         </TabsList>
@@ -226,7 +226,7 @@ export default function GMScreen({ session, entities, campaignId, onMinimize }) 
         )}>
           <Tabs defaultValue="prep" className="flex-1 flex flex-col overflow-hidden">
             <div className="px-4 pt-2.5 pb-2 border-b border-zinc-200 dark:border-zinc-800 flex-shrink-0">
-              <TabsList className="bg-zinc-100 border border-zinc-200 dark:bg-zinc-900 dark:border-zinc-800">
+              <TabsList>
                 <TabsTrigger value="prep" className="text-xs">Prep</TabsTrigger>
                 <TabsTrigger value="entities" className="text-xs">
                   Entities

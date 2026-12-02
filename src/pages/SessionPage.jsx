@@ -304,7 +304,7 @@ export default function SessionPage() {
       <div className={activeTab === 'run' ? "flex-1 overflow-hidden flex flex-col min-h-0" : "flex flex-col"}>
         <Tabs defaultValue="prep" value={activeTab} onValueChange={setActiveTab} className={activeTab === 'run' ? "flex-1 flex flex-col overflow-hidden min-h-0" : "flex flex-col"}>
           <div className="px-4 pt-3 pb-3 dark:border-b dark:border-zinc-800/40 border-b border-zinc-200 flex-shrink-0">
-            <TabsList className="dark:bg-zinc-900 dark:border dark:border-zinc-800 bg-zinc-100 border border-zinc-300">
+            <TabsList>
               <TabsTrigger value="prep" className="text-xs gap-1.5">
                 <BookOpen className="w-3.5 h-3.5" /> Prep
               </TabsTrigger>

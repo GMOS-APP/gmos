@@ -196,12 +196,12 @@ export default function RelationshipMap() {
       )}
 
       <Tabs defaultValue="graph" className="flex-1 flex flex-col h-[calc(100%-5rem)]">
-        <TabsList className="dark:bg-zinc-900 dark:border dark:border-zinc-800 bg-zinc-100 border border-zinc-300 mb-4">
-          <TabsTrigger value="graph" className="dark:data-[state=active]:bg-zinc-800 data-[state=active]:bg-white">
+        <TabsList className="mb-4">
+          <TabsTrigger value="graph">
             <Network className="w-4 h-4 mr-2" />
             Graph View
           </TabsTrigger>
-          <TabsTrigger value="timeline" className="data-[state=active]:bg-zinc-800">
+          <TabsTrigger value="timeline">
             <Calendar className="w-4 h-4 mr-2" />
             Timeline
           </TabsTrigger>
