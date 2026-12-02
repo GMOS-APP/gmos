@@ -125,7 +125,7 @@ export default function Desktop({ dashboardUrl }) {
   }, [menu]);
 
   return (
-    <div ref={ref} onContextMenu={onContextMenu} className="relative isolate flex-1 min-h-0 overflow-hidden">
+    <div ref={ref} onContextMenu={onContextMenu} className="gm-desktop relative isolate flex-1 min-h-0 overflow-hidden">
       {/* Wallpaper layers (transparent to right-click via data attr) */}
       <div data-wallpaper-layer className="absolute inset-0 pointer-events-none">{wp.layers}</div>
 

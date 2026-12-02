@@ -70,7 +70,7 @@ export default function Sidebar({ campaign, collapsed, onToggle, onNavClick }) {
   return (
     <aside
       className={cn(
-        "h-full flex flex-col bg-zinc-50 dark:bg-zinc-950 border-r-[1.5px] border-zinc-950 dark:border-zinc-700 transition-all duration-300",
+        "gm-sidebar h-full flex flex-col bg-zinc-50 dark:bg-zinc-950 border-r-[1.5px] border-zinc-950 dark:border-zinc-700 transition-all duration-300",
         collapsed ? "w-16" : "w-60"
       )}
     >
@@ -123,7 +123,7 @@ export default function Sidebar({ campaign, collapsed, onToggle, onNavClick }) {
               className={cn(
                 "relative overflow-hidden flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50",
                 isActive
-                  ? "bg-zinc-950 dark:bg-zinc-100 text-zinc-50 dark:text-zinc-950 font-medium before:absolute before:left-0 before:inset-y-0 before:w-1 before:bg-amber-500"
+                  ? "gm-nav-active bg-zinc-950 dark:bg-zinc-100 text-zinc-50 dark:text-zinc-950 font-medium before:absolute before:left-0 before:inset-y-0 before:w-1 before:bg-amber-500"
                   : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800/50"
               )}
             >
@@ -160,7 +160,7 @@ export default function Sidebar({ campaign, collapsed, onToggle, onNavClick }) {
                   className={cn(
                     "relative overflow-hidden flex items-center gap-3 px-3 py-1.5 rounded-lg text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50",
                     isActive
-                      ? "bg-zinc-950 dark:bg-zinc-100 text-zinc-50 dark:text-zinc-950 font-medium before:absolute before:left-0 before:inset-y-0 before:w-1 before:bg-amber-500"
+                      ? "gm-nav-active bg-zinc-950 dark:bg-zinc-100 text-zinc-50 dark:text-zinc-950 font-medium before:absolute before:left-0 before:inset-y-0 before:w-1 before:bg-amber-500"
                       : "text-zinc-600 dark:text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800/50"
                   )}
                 >

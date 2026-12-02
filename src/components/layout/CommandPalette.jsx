@@ -11,7 +11,13 @@ import {
   CommandDialog, CommandInput, CommandList, CommandEmpty,
   CommandGroup, CommandItem,
 } from '@/components/ui/command';
-import { CalendarDays, Plus, Dices, Compass, HelpCircle, Shapes, ShieldCheck } from 'lucide-react';
+import { CalendarDays, Plus, Dices, Compass, HelpCircle, Shapes, ShieldCheck, Monitor } from 'lucide-react';
+import { RETRO_WORDS, isRetroSaved } from '@/lib/retroTheme';
+
+// The shadcn command primitives are untyped JS; alias the ones used by the
+// GM/OS 98 easter egg so it doesn't add to the typecheck backlog.
+const AnyGroup = /** @type {any} */ (CommandGroup);
+const AnyItem = /** @type {any} */ (CommandItem);
 import { CAMPAIGN_NAV_ITEMS, navHref } from '@/lib/navItems';
 import { useWindowManager } from '@/lib/WindowManager';
 import { useNotifications } from '@/lib/NotificationContext';
@@ -234,6 +240,22 @@ export default function CommandPalette({ open, onOpenChange, campaignId, onStart
               <span>A hollow voice says &ldquo;Deep Delve&rdquo;…</span>
             </CommandItem>
           </CommandGroup>
+        )}
+
+        {RETRO_WORDS.includes(q) && (
+          <AnyGroup heading="???">
+            <AnyItem
+              value="retro-98"
+              onSelect={() => {
+                onOpenChange(false);
+                setQuery('');
+                window.dispatchEvent(new CustomEvent('gmos:easter-egg', { detail: 'retro' }));
+              }}
+            >
+              <Monitor className="text-amber-500" />
+              <span>{isRetroSaved() ? 'Return to the present' : 'Party like it’s 1998…'}</span>
+            </AnyItem>
+          </AnyGroup>
         )}
 
         {(matches('manual') || matches('help') || matches('docs') || matches('guide') ||

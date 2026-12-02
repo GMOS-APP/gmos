@@ -79,7 +79,7 @@ export default function Taskbar({ campaign, currentPageName, startActive, onStar
   };
 
   return (
-    <header className="flex items-center gap-2 h-12 sm:h-10 px-2 border-b-[1.5px] border-zinc-950 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-950 flex-shrink-0 z-30 select-none">
+    <header className="gm-taskbar flex items-center gap-2 h-12 sm:h-10 px-2 border-b-[1.5px] border-zinc-950 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-950 flex-shrink-0 z-30 select-none">
       <button
         data-start-button
         data-tour="start"
@@ -222,8 +222,9 @@ function WindowStrip({ wm }) {
             key={w.id}
             onClick={() => (active ? wm.minimizeWindow(w.id) : wm.focusWindow(w.id))}
             title={titleOf(w.url)}
+            data-active={active}
             className={cn(
-              'group relative flex items-center gap-1.5 h-9 sm:h-7 px-2 rounded-sm text-[11px] font-medium whitespace-nowrap transition-colors max-w-[160px] flex-shrink-0',
+              'gm-taskbtn group relative flex items-center gap-1.5 h-9 sm:h-7 px-2 rounded-sm text-[11px] font-medium whitespace-nowrap transition-colors max-w-[160px] flex-shrink-0',
               // Active window = ink block, like the focused title bar and sidebar item.
               active
                 ? 'bg-zinc-950 text-zinc-50 dark:bg-zinc-100 dark:text-zinc-950'
