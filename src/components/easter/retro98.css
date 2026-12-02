@@ -1,0 +1,191 @@
+/*
+ * GM/OS 98 — hidden retro-desktop theme (easter egg; see src/lib/retroTheme.js).
+ * A homage to late-'90s desktops: teal desktop, grey bevelled chrome, navy
+ * gradient title bars, chunky buttons. Original styling — no third-party logos,
+ * names or sounds. Everything is scoped under html.theme-98, so with the class
+ * off this file does nothing. !important is used because it overrides Tailwind
+ * utilities (including dark: variants) on hook classes.
+ */
+html.theme-98 {
+  --r98-face: #c0c0c0;
+  --r98-hi: #ffffff;
+  --r98-lite: #dfdfdf;
+  --r98-shade: #808080;
+  --r98-dark: #0a0a0a;
+  --r98-navy: #000080;
+  --r98-blue: #1084d0;
+  --r98-teal: #008080;
+  --r98-raised: inset -1px -1px var(--r98-dark), inset 1px 1px var(--r98-lite), inset -2px -2px var(--r98-shade), inset 2px 2px var(--r98-hi);
+  --r98-sunken: inset -1px -1px var(--r98-hi), inset 1px 1px var(--r98-shade), inset -2px -2px var(--r98-lite), inset 2px 2px var(--r98-dark);
+  --r98-font: Tahoma, 'MS Sans Serif', 'Microsoft Sans Serif', Geneva, Verdana, sans-serif;
+}
+
+/* ---- type: one plain UI face, no condensed caps or mono labels ---- */
+html.theme-98 .gm-app,
+html.theme-98 .gm-overlay,
+html.theme-98 [role='dialog'] { font-family: var(--r98-font) !important; }
+html.theme-98 .gm-app h1 {
+  font-stretch: normal; text-transform: none; letter-spacing: 0; font-weight: 700; word-spacing: normal;
+}
+html.theme-98 .uppercase:is(.tracking-wide, .tracking-wider, .tracking-widest) {
+  font-family: var(--r98-font); letter-spacing: 0.02em;
+}
+html.theme-98 ::selection { background: var(--r98-navy); color: #fff; }
+
+/* ---- square everything ---- */
+html.theme-98 .gm-app *,
+html.theme-98 .gm-overlay,
+html.theme-98 .gm-overlay * { border-radius: 0 !important; }
+
+/* ---- desktop ---- */
+html.theme-98 .gm-desktop { background: var(--r98-teal) !important; }
+html.theme-98 .gm-desktop [data-wallpaper-layer] { display: none !important; }
+
+/* ---- windows ---- */
+html.theme-98 .gm-window {
+  background: var(--r98-face) !important;
+  border: 0 !important;
+  box-shadow: var(--r98-raised), 2px 2px 0 rgba(0, 0, 0, 0.25) !important;
+  padding: 3px;
+}
+html.theme-98 .gm-titlebar {
+  height: 22px !important;
+  padding: 0 2px 0 4px !important;
+  border: 0 !important;
+  background: linear-gradient(90deg, var(--r98-navy), var(--r98-blue)) !important;
+  gap: 4px !important;
+}
+html.theme-98 .gm-window:not(.gm-window-focused) .gm-titlebar {
+  background: linear-gradient(90deg, var(--r98-shade), #b5b5b5) !important;
+}
+html.theme-98 .gm-titlebar span {
+  color: #fff !important; font-family: var(--r98-font) !important; font-weight: 700;
+  font-size: 11px !important; letter-spacing: 0 !important; text-transform: none !important;
+}
+html.theme-98 .gm-window:not(.gm-window-focused) .gm-titlebar span { color: var(--r98-lite) !important; }
+html.theme-98 .gm-titlebar svg { color: #fff !important; }
+/* Controls sit on the right, close last. */
+html.theme-98 .gm-titlebar > div:first-child { order: 3; margin-left: auto; gap: 2px !important; }
+html.theme-98 .gm-titlebar > div:first-child > .gm-winctrl:first-child { order: 3; margin-left: 2px; }
+html.theme-98 .gm-winctrl {
+  width: 16px !important; height: 14px !important;
+  background: var(--r98-face) !important; color: #000 !important;
+  border: 0 !important; box-shadow: var(--r98-raised);
+}
+html.theme-98 .gm-winctrl:hover { background: var(--r98-face) !important; color: #000 !important; }
+html.theme-98 .gm-winctrl:active { box-shadow: var(--r98-sunken); }
+html.theme-98 .gm-window-body {
+  margin-top: 2px; background: #fff !important; box-shadow: var(--r98-sunken);
+}
+
+/* ---- taskbar ---- */
+html.theme-98 .gm-taskbar {
+  background: var(--r98-face) !important; color: #000;
+  border: 0 !important; box-shadow: inset 0 1px var(--r98-hi), inset 0 -1px var(--r98-shade);
+}
+html.theme-98 .gm-taskbar [data-start-button] {
+  background: var(--r98-face) !important; color: #000 !important;
+  box-shadow: var(--r98-raised); font-weight: 700; padding: 0 8px;
+}
+html.theme-98 .gm-taskbar [data-start-button]:active { box-shadow: var(--r98-sunken); }
+html.theme-98 .gm-taskbtn {
+  background: var(--r98-face) !important; color: #000 !important;
+  box-shadow: var(--r98-raised); min-width: 130px; justify-content: flex-start; padding: 0 6px !important;
+}
+html.theme-98 .gm-taskbtn[data-active='true'] {
+  box-shadow: var(--r98-sunken); font-weight: 700;
+  background: repeating-conic-gradient(var(--r98-face) 0% 25%, #fff 0% 50%) 0 0 / 2px 2px !important;
+}
+html.theme-98 .gm-taskbtn svg { color: #000 !important; }
+html.theme-98 .gm-taskbtn > span:last-child:hover { background: var(--r98-face) !important; color: #000 !important; }
+html.theme-98 .gm-taskbar [data-tour='tray'] {
+  background: var(--r98-face) !important; border: 0 !important;
+  box-shadow: inset -1px -1px var(--r98-hi), inset 1px 1px var(--r98-shade);
+}
+html.theme-98 .gm-taskbar [data-tour='tray'] button,
+html.theme-98 .gm-taskbar [data-tour='tray'] span { color: #000 !important; background: transparent !important; }
+html.theme-98 .gm-taskbar .text-amber-500 { color: var(--r98-navy) !important; }
+
+/* ---- sidebar ---- */
+html.theme-98 .gm-sidebar {
+  background: var(--r98-face) !important; color: #000;
+  border: 0 !important; box-shadow: inset -1px 0 var(--r98-shade), inset -2px 0 var(--r98-hi);
+}
+html.theme-98 .gm-sidebar a,
+html.theme-98 .gm-sidebar p,
+html.theme-98 .gm-sidebar span { color: #000 !important; }
+html.theme-98 .gm-sidebar a:hover { background: var(--r98-lite) !important; }
+html.theme-98 .gm-sidebar .gm-nav-active { background: var(--r98-navy) !important; }
+html.theme-98 .gm-sidebar .gm-nav-active,
+html.theme-98 .gm-sidebar .gm-nav-active span,
+html.theme-98 .gm-sidebar .gm-nav-active svg { color: #fff !important; }
+html.theme-98 .gm-sidebar .gm-nav-active::before { display: none; }
+
+/* ---- controls inside the app ---- */
+html.theme-98 .gm-app button.bg-amber-500,
+html.theme-98 .gm-app a.bg-amber-500,
+html.theme-98 .gm-app .bg-primary,
+html.theme-98 .gm-overlay button.bg-amber-500,
+html.theme-98 .gm-overlay .bg-primary {
+  background: var(--r98-face) !important; color: #000 !important;
+  border: 0 !important; box-shadow: var(--r98-raised) !important; font-weight: 400;
+}
+html.theme-98 .gm-app button.bg-amber-500:active,
+html.theme-98 .gm-app .bg-primary:active { box-shadow: var(--r98-sunken) !important; }
+html.theme-98 .gm-app input:not([type='checkbox']):not([type='radio']):not([type='range']),
+html.theme-98 .gm-app textarea,
+html.theme-98 .gm-overlay input:not([type='checkbox']):not([type='radio']),
+html.theme-98 .gm-overlay textarea {
+  background: #fff !important; color: #000 !important;
+  border: 0 !important; box-shadow: var(--r98-sunken) !important;
+}
+html.theme-98 [role='tablist'] { background: transparent !important; border: 0 !important; gap: 2px; }
+html.theme-98 [role='tab'] {
+  background: var(--r98-face) !important; color: #000 !important;
+  box-shadow: var(--r98-raised); font-family: var(--r98-font) !important;
+  text-transform: none !important; letter-spacing: 0 !important; font-size: 12px !important;
+}
+html.theme-98 [role='tab'][data-state='active'] { font-weight: 700; box-shadow: var(--r98-sunken); }
+html.theme-98 .gm-chip {
+  font-family: var(--r98-font); text-transform: none; letter-spacing: 0; font-size: 12px;
+  background: var(--r98-face); color: #000; border: 0; box-shadow: var(--r98-raised);
+}
+html.theme-98 .gm-chip[aria-pressed='true'] { background: var(--r98-face); color: #000; font-weight: 700; box-shadow: var(--r98-sunken); }
+
+/* ---- dialogs, menus, palette ---- */
+html.theme-98 .gm-overlay {
+  background: var(--r98-face) !important; color: #000 !important;
+  border: 0 !important; box-shadow: var(--r98-raised), 2px 2px 0 rgba(0, 0, 0, 0.3) !important;
+}
+
+/* ---- scrollbars ---- */
+html.theme-98 ::-webkit-scrollbar { width: 16px; height: 16px; background: var(--r98-lite); }
+html.theme-98 ::-webkit-scrollbar-track {
+  background: repeating-conic-gradient(var(--r98-face) 0% 25%, #fff 0% 50%) 0 0 / 2px 2px;
+}
+html.theme-98 ::-webkit-scrollbar-thumb { background: var(--r98-face); border-radius: 0; box-shadow: var(--r98-raised); }
+
+/* ---- boot splash ---- */
+.r98-boot {
+  position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center;
+  background: #000; cursor: pointer; animation: r98-fade 200ms ease-out;
+}
+.r98-boot-card {
+  width: min(440px, 90vw); background: #c0c0c0; color: #000; padding: 3px;
+  box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #dfdfdf, inset -2px -2px #808080, inset 2px 2px #fff;
+  font-family: Tahoma, 'MS Sans Serif', Geneva, Verdana, sans-serif;
+}
+.r98-boot-title {
+  background: linear-gradient(90deg, #000080, #1084d0); color: #fff; font-weight: 700; font-size: 12px; padding: 3px 6px;
+}
+.r98-boot-body { padding: 22px 18px 18px; }
+.r98-boot-mark { font-size: 40px; font-weight: 900; letter-spacing: -0.02em; line-height: 1; }
+.r98-boot-mark span { color: #ff4d1c; }
+.r98-boot-bar {
+  margin-top: 18px; height: 18px; padding: 2px; display: flex; gap: 2px; background: #fff;
+  box-shadow: inset -1px -1px #fff, inset 1px 1px #808080, inset -2px -2px #dfdfdf, inset 2px 2px #0a0a0a;
+}
+.r98-boot-bar i { width: 10px; background: #000080; animation: r98-block 1.4s steps(1) both; }
+@keyframes r98-block { from { opacity: 0; } to { opacity: 1; } }
+@keyframes r98-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .r98-boot, .r98-boot-bar i { animation: none; } }

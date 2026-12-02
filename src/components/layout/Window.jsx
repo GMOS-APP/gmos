@@ -121,7 +121,7 @@ export default function Window({ win, containerRef }) {
       title={title}
       aria-label={title}
       className={cn(
-        'w-4 h-4 rounded-sm flex items-center justify-center transition-colors border',
+        'gm-winctrl w-4 h-4 rounded-sm flex items-center justify-center transition-colors border',
         focused
           ? 'border-zinc-600 text-zinc-300 dark:border-zinc-400 dark:text-zinc-700'
           : 'border-zinc-300 text-zinc-500 dark:border-zinc-700 dark:text-zinc-500',
@@ -137,7 +137,9 @@ export default function Window({ win, containerRef }) {
   return (
     <div
       className={cn(
-        'absolute flex flex-col overflow-hidden rounded-lg border-[1.5px] bg-white dark:bg-zinc-950',
+        // gm-window* / gm-titlebar / gm-winctrl are hooks for the hidden retro theme.
+        'gm-window absolute flex flex-col overflow-hidden rounded-lg border-[1.5px] bg-white dark:bg-zinc-950',
+        focused && 'gm-window-focused',
         // Mount pop — replays on restore-from-minimize since minimized windows unmount.
         'animate-in fade-in zoom-in-95 duration-200',
         // Focused windows sit visibly "above" the stack: an ink frame and a soft,
@@ -157,7 +159,7 @@ export default function Window({ win, containerRef }) {
         onPointerDown={onDragStart}
         onDoubleClick={() => !mobile && wm.toggleMaximize(win.id)}
         className={cn(
-          'flex items-center gap-2 px-2.5 h-9 shrink-0 select-none border-b-[1.5px]',
+          'gm-titlebar flex items-center gap-2 px-2.5 h-9 shrink-0 select-none border-b-[1.5px]',
           maximized ? 'cursor-default' : 'cursor-grab active:cursor-grabbing',
           // The focused window's title bar inverts (ink on paper → paper on ink).
           focused
@@ -186,7 +188,7 @@ export default function Window({ win, containerRef }) {
       </div>
 
       {/* Body */}
-      <div className="flex-1 min-h-0 overflow-y-auto bg-white dark:bg-zinc-950">
+      <div className="gm-window-body flex-1 min-h-0 overflow-y-auto bg-white dark:bg-zinc-950">
         <WindowContent id={win.id} url={win.url} />
       </div>
 
