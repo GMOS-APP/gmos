@@ -156,10 +156,10 @@ export default function ManageSubscriptionSheet({ open, onOpenChange }) {
               <div className="mt-2 flex items-center justify-between gap-3">
                 <p className="flex items-center gap-2 text-sm text-zinc-800 dark:text-zinc-200">
                   <CreditCard className="w-4 h-4 text-zinc-500" />
-                  {status.card
-                    ? <>{capitalize(status.card.brand)} •••• {status.card.last4}
-                      <span className="text-zinc-500">exp {String(status.card.exp_month).padStart(2, '0')}/{String(status.card.exp_year).slice(-2)}</span></>
-                    : <span className="text-zinc-500">No card on file</span>}
+                  {!status.card && <span className="text-zinc-500">No card on file</span>}
+                  {status.card?.brand === 'link' && 'Stripe Link'}
+                  {status.card?.last4 && <>{capitalize(status.card.brand)} •••• {status.card.last4}
+                    <span className="text-zinc-500">exp {String(status.card.exp_month).padStart(2, '0')}/{String(status.card.exp_year).slice(-2)}</span></>}
                 </p>
                 {!isLifetime && (
                   <Button variant="outline" size="sm" onClick={() => openStripePage('card')} disabled={!!busy}>
