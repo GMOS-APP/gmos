@@ -1,10 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Users, Crown, BookOpen, Layers, Boxes, UserPlus, Sparkles, AlertTriangle } from 'lucide-react';
+import { Users, Crown, BookOpen, Layers, Boxes, UserPlus, Sparkles, AlertTriangle, DollarSign, Wallet, TrendingUp } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { callAdmin, CARD } from '@/lib/adminApi';
 import { assessUsers, buildSignupTrend, summarizeSignups, normalizeAdminUser } from '@/lib/signupInsights';
 import { cn } from '@/lib/utils';
+import { formatMoney, summarizeSubscriptions, revenueTotals, reconcile, conversion, activeUsers } from '@/lib/billingMetrics';
+import { ModeBadge } from './AdminKit';
 
 function StatCard({ icon: Icon, label, value, hint = null }) {
   return (
@@ -81,9 +83,11 @@ const pct = (r) => (r == null ? '—' : `${Math.round(r * 100)}%`);
 export default function OverviewAdmin() {
   const [stats, setStats] = useState(null);
   const [users, setUsers] = useState(null);
+  const [billing, setBilling] = useState(null);
 
   useEffect(() => {
     callAdmin({ action: 'stats' }).then((s) => setStats(s.stats)).catch(() => {});
+    callAdmin({ action: 'billing-overview' }).then(setBilling).catch(() => setBilling({ error: true }));
     loadAllUsers().then(setUsers).catch(() => setUsers([]));
   }, []);
 
@@ -99,14 +103,51 @@ export default function OverviewAdmin() {
     };
   }, [users]);
 
+  const business = useMemo(() => {
+    if (!billing || billing.error) return null;
+    return {
+      subs: summarizeSubscriptions(billing.subscriptions || []),
+      month: revenueTotals(billing.charges || [], { days: 30 }),
+      issues: reconcile({ profiles: billing.profiles, subscriptions: billing.subscriptions, charges: billing.charges }).filter((i) => i.severity === 'high').length,
+    };
+  }, [billing]);
+  const conv = useMemo(() => (users ? conversion(users) : null), [users]);
+  const actives = useMemo(() => (users ? activeUsers(users.filter((u) => !u.is_admin)) : null), [users]);
+
   return (
     <section className="space-y-6">
+      <div>
+        <h2 className="text-xs font-semibold uppercase tracking-widest text-zinc-500 mb-3 flex items-center gap-2">Business <ModeBadge mode={billing?.mode} /></h2>
+        {business ? (
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <Link to="/admin/revenue" className="block hover:opacity-90">
+              <StatCard icon={DollarSign} label="MRR" value={formatMoney(business.subs.mrr, 'usd', { compact: true })}
+                hint={`${business.subs.active} subscriber${business.subs.active === 1 ? '' : 's'}`} />
+            </Link>
+            <Link to="/admin/revenue" className="block hover:opacity-90">
+              <StatCard icon={Wallet} label="Net · 30d" value={formatMoney(business.month.net, 'usd', { compact: true })}
+                hint={`${business.month.lifetimeSales} Lifetime · ${formatMoney(business.month.refunds)} refunded`} />
+            </Link>
+            <StatCard icon={TrendingUp} label="Paying users" value={conv ? pct(conv.rate) : '…'}
+              hint={conv ? `${conv.viaStripe} of ${conv.people} pay · ${conv.paid - conv.viaStripe} given free` : ''} />
+            <Link to="/admin/revenue" className="block hover:opacity-90">
+              <StatCard icon={AlertTriangle} label="Billing issues" value={business.issues}
+                hint={business.issues ? 'Plans that don’t match Stripe' : 'Plans match Stripe'} />
+            </Link>
+          </div>
+        ) : (
+          <p className="text-sm text-zinc-400 dark:text-zinc-600">{billing?.error ? 'Billing data unavailable.' : 'Loading…'}</p>
+        )}
+      </div>
+
       <div>
         <h2 className="text-xs font-semibold uppercase tracking-widest text-zinc-500 mb-3">Overview</h2>
         {stats ? (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-            <StatCard icon={Users} label="Users" value={stats.users} />
-            <StatCard icon={Crown} label="Plus" value={stats.plus} />
+            <StatCard icon={Users} label="Users" value={stats.users}
+              hint={actives ? `${actives.day} today · ${actives.week} this week · ${actives.month} this month` : null} />
+            <StatCard icon={Crown} label="Paid plans" value={stats.plus}
+              hint={stats.byPlan ? `${stats.byPlan.monthly || 0} mo · ${stats.byPlan.yearly || 0} yr · ${stats.byPlan.lifetime || 0} life${stats.comped ? ` · ${stats.comped} free` : ''}` : null} />
             <StatCard icon={BookOpen} label="Campaigns" value={stats.campaigns} />
             <StatCard icon={Layers} label="Sessions" value={stats.sessions} />
             <StatCard icon={Boxes} label="Entities" value={stats.entities} />

@@ -1,4 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { useAuth } from '@/lib/AuthContext';
+import UserAdminPanel from './UserAdminPanel';
 import { Loader2, Trash2, Search, Download, ShieldCheck, ShieldOff, BarChart3, X, AlertTriangle, Info } from 'lucide-react';
 import { callAdmin, INPUT, CARD } from '@/lib/adminApi';
 import {
@@ -39,6 +42,8 @@ function StatusBadge({ status }) {
   );
 }
 
+const isSuspended = (u) => !!u.banned_until && Date.parse(u.banned_until) > Date.now();
+
 const origin = (u) => {
   const ua = parseUserAgent(u.signup_user_agent);
   const country = u.signup_country ? `${countryFlag(u.signup_country)} ${u.signup_country}` : null;
@@ -70,7 +75,9 @@ export default function UsersAdmin() {
 
   const [delTarget, setDelTarget] = useState(null);
   const [delConfirm, setDelConfirm] = useState('');
-  const [detail, setDetail] = useState(null); // { user, counts|null }
+  const [detail, setDetail] = useState(null); // { user, counts|null, notes|null, history|null }
+  const { user: me } = useAuth();
+  const [params, setParams] = useSearchParams();
 
   const load = async (p) => {
     const { users: rows, hasMore: more } = await callAdmin({ action: 'users', page: p });
@@ -84,12 +91,24 @@ export default function UsersAdmin() {
     load(1).catch(() => {}).finally(() => setLoading(false));
   }, []);
 
+  // /admin/users?user=<id> (links from Revenue) opens that user's details.
+  const wanted = params.get('user');
+  useEffect(() => {
+    if (!wanted || loading) return;
+    const u = users.find((x) => x.id === wanted);
+    if (u) openDetail(u);
+    setParams((p) => { p.delete('user'); return p; }, { replace: true });
+  }, [wanted, loading]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const loadMore = async () => {
     setLoadingMore(true);
     try { await load(page + 1); } finally { setLoadingMore(false); }
   };
 
-  const patch = (id, fields) => setUsers((prev) => prev.map((x) => (x.id === id ? { ...x, ...fields } : x)));
+  const patch = (id, fields) => {
+    setUsers((prev) => prev.map((x) => (x.id === id ? { ...x, ...fields } : x)));
+    setDetail((d) => (d && d.user.id === id ? { ...d, user: { ...d.user, ...fields } } : d));
+  };
 
   const setPlan = async (u, plan) => {
     setBusy(u.id);
@@ -123,11 +142,11 @@ export default function UsersAdmin() {
   };
 
   const openDetail = async (u) => {
-    setDetail({ user: u, counts: null });
+    setDetail({ user: u, counts: null, notes: null, history: null });
     try {
-      const { counts } = await callAdmin({ action: 'user-detail', userId: u.id });
-      setDetail((d) => (d && d.user.id === u.id ? { ...d, counts } : d));
-    } catch { setDetail((d) => (d && d.user.id === u.id ? { ...d, counts: {} } : d)); }
+      const { counts, notes, history } = await callAdmin({ action: 'user-detail', userId: u.id });
+      setDetail((d) => (d && d.user.id === u.id ? { ...d, counts, notes: notes || [], history: history || [] } : d));
+    } catch { setDetail((d) => (d && d.user.id === u.id ? { ...d, counts: {}, notes: [], history: [] } : d)); }
   };
 
   const doDelete = async () => {
@@ -156,7 +175,8 @@ export default function UsersAdmin() {
       if (adminFilter === 'nonadmin' && u.is_admin) return false;
       if (planFilter === 'paid' && u.plan === 'free') return false;
       if (planFilter !== 'all' && planFilter !== 'paid' && u.plan !== planFilter) return false;
-      if (statusFilter !== 'all' && assessment.get(u.id)?.status !== statusFilter) return false;
+      if (statusFilter === 'suspended') { if (!isSuspended(u)) return false; }
+      else if (statusFilter !== 'all' && assessment.get(u.id)?.status !== statusFilter) return false;
       return true;
     });
     const own = (u) => u.own_campaigns + u.own_entities + u.own_sessions;
@@ -232,6 +252,7 @@ export default function UsersAdmin() {
           <option value="new">New</option>
           <option value="inactive">Inactive</option>
           <option value="real">Looks real</option>
+          <option value="suspended">Suspended</option>
         </select>
         <select value={adminFilter} onChange={(e) => setAdminFilter(e.target.value)} className={selClass} aria-label="Filter by role">
           <option value="all">Everyone</option>
@@ -283,6 +304,7 @@ export default function UsersAdmin() {
                         <span className="text-zinc-800 dark:text-zinc-200 truncate max-w-[220px]">{u.email}</span>
                         {u.is_admin && <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400 border border-amber-500/30 bg-amber-500/10 rounded px-1">ADMIN</span>}
                         {isNew && <span className="text-[10px] font-bold text-white bg-amber-500 rounded px-1">NEW</span>}
+                        {isSuspended(u) && <span className="text-[10px] font-bold text-red-600 dark:text-red-400 border border-red-500/30 bg-red-500/10 rounded px-1">SUSPENDED</span>}
                       </div>
                       <span className="text-[11px] text-zinc-400 dark:text-zinc-600">
                         {u.name ? `${u.name} · ` : ''}{u.provider}{u.provider === 'email' && !u.email_confirmed_at ? ' (unconfirmed)' : ''} · joined {fmtDate(u.created_at)}
@@ -306,6 +328,7 @@ export default function UsersAdmin() {
                         {u.plan === 'plus' && <option value="plus">plus (legacy)</option>}
                       </select>
                       {u.plan_expires_at && <div className="text-[10px] text-zinc-400 dark:text-zinc-600 mt-0.5">until {fmtDate(u.plan_expires_at)}</div>}
+                      {u.plan !== 'free' && !u.is_admin && <div className="text-[10px] text-zinc-400 dark:text-zinc-600">{u.stripe_customer_id ? 'via Stripe' : 'given by hand'}</div>}
                     </td>
                     <td className="px-3 py-2 text-right tabular-nums text-zinc-600 dark:text-zinc-400 whitespace-nowrap">
                       <div title="Their own campaigns · entities · sessions (the auto-created demo isn't counted)">
@@ -352,7 +375,7 @@ export default function UsersAdmin() {
 
       {/* Detail panel — counts only, never content */}
       <Dialog open={!!detail} onOpenChange={(o) => { if (!o) setDetail(null); }}>
-        <DialogContent className="bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 sm:max-w-lg">
+        <DialogContent className="bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 sm:max-w-2xl max-h-[88vh] overflow-y-auto">
           {detail && (
             <>
               <DialogHeader>
@@ -439,17 +462,22 @@ export default function UsersAdmin() {
                   </button>
                 </div>
 
-                {(detail.user.plan === 'monthly' || detail.user.plan === 'yearly') && (
+                {(detail.user.plan === 'monthly' || detail.user.plan === 'yearly') && !detail.user.stripe_subscription_id && (
                   <div className="flex items-center justify-between gap-3">
                     <div>
                       <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">Plan expiry</p>
-                      <p className="text-xs text-zinc-500">{detail.user.plan} subscription</p>
+                      <p className="text-xs text-zinc-500">{detail.user.plan} plan given by hand (GM/OS doesn’t end it automatically)</p>
                     </div>
                     <input type="date" defaultValue={toDateInput(detail.user.plan_expires_at)}
                       onChange={(e) => setExpiry(detail.user, e.target.value)} disabled={busy === detail.user.id}
                       className={cn('text-xs px-2 py-1.5', INPUT)} />
                   </div>
                 )}
+              </div>
+
+              <div className="border-t border-zinc-200 dark:border-zinc-800 pt-4">
+                <UserAdminPanel user={detail.user} notes={detail.notes} history={detail.history}
+                  isSelf={detail.user.id === me?.id} onPatch={(fields) => patch(detail.user.id, fields)} />
               </div>
 
               <DialogFooter>
@@ -467,7 +495,7 @@ export default function UsersAdmin() {
             <DialogTitle className="text-zinc-900 dark:text-zinc-100">Delete user?</DialogTitle>
             <DialogDescription className="text-zinc-600 dark:text-zinc-400">
               Permanently erases <span className="font-medium">{delTarget?.email}</span> and all their campaigns and data.
-              There is no recovery. Type the email to confirm.
+              Any live Stripe subscription is cancelled first. There is no recovery. Type the email to confirm.
             </DialogDescription>
           </DialogHeader>
           <input value={delConfirm} onChange={(e) => setDelConfirm(e.target.value)} placeholder={delTarget?.email}
