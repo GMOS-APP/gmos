@@ -23,12 +23,27 @@ const ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY')!;
 const STRIPE_SECRET_KEY = Deno.env.get('STRIPE_SECRET_KEY')!;
 const APP_URL = Deno.env.get('APP_URL') || 'https://gmos.app';
 
-// Price IDs aren't secret, so they default to the (sandbox) Prices created for
-// GM/OS; set the STRIPE_PRICE_* secrets to override (e.g. with live-mode IDs).
+// Price IDs aren't secret. The defaults follow the key's mode, so swapping
+// STRIPE_SECRET_KEY between test (sk_test_/rk_test_) and live (sk_live_/rk_live_)
+// switches every price at once and a live key can never point at sandbox prices.
+// The STRIPE_PRICE_* secrets still override when set.
+const IS_LIVE = /^(sk|rk)_live_/.test(STRIPE_SECRET_KEY);
+const TEST_PRICES = {
+  monthly: 'price_1TjUjMGuBN0ONk5zc5QSf2DL',
+  yearly: 'price_1TjqScGuBN0ONk5zZdZnU0Im',
+  lifetime: 'price_1TjUjOGuBN0ONk5zbkrDfsB8',
+};
+// Live Prices in the Hook & Quill LLC account (founding-member rates).
+const LIVE_PRICES = {
+  monthly: 'price_1Ui4IFKEXBWkZdPTIPCyKE83', // $3.99 / month
+  yearly: 'price_1Ui4IcKEXBWkZdPTUpMOnYPS', // $37.99 / year
+  lifetime: 'price_1Ui4JLKEXBWkZdPTqtrZMKXS', // $49.99 once
+};
+const DEFAULT_PRICES = IS_LIVE ? LIVE_PRICES : TEST_PRICES;
 const PRICE_BY_TIER: Record<string, string | undefined> = {
-  monthly: Deno.env.get('STRIPE_PRICE_MONTHLY') || 'price_1TjUjMGuBN0ONk5zc5QSf2DL',
-  yearly: Deno.env.get('STRIPE_PRICE_YEARLY') || 'price_1TjqScGuBN0ONk5zZdZnU0Im',
-  lifetime: Deno.env.get('STRIPE_PRICE_LIFETIME') || 'price_1TjUjOGuBN0ONk5zbkrDfsB8',
+  monthly: Deno.env.get('STRIPE_PRICE_MONTHLY') || DEFAULT_PRICES.monthly,
+  yearly: Deno.env.get('STRIPE_PRICE_YEARLY') || DEFAULT_PRICES.yearly,
+  lifetime: Deno.env.get('STRIPE_PRICE_LIFETIME') || DEFAULT_PRICES.lifetime,
 };
 
 const stripe = new Stripe(STRIPE_SECRET_KEY, {
@@ -65,6 +80,17 @@ Deno.serve(async (req) => {
     const { data: profile } = await admin
       .from('user_profiles').select('stripe_customer_id').eq('id', user.id).maybeSingle();
     let customerId = profile?.stripe_customer_id as string | undefined;
+    // A customer saved under the other mode (e.g. a test-mode customer after
+    // switching to the live key) or since deleted can't be used: start fresh.
+    if (customerId) {
+      try {
+        const existing = await stripe.customers.retrieve(customerId);
+        if ((existing as { deleted?: boolean }).deleted) customerId = undefined;
+      } catch (e) {
+        if ((e as { code?: string }).code === 'resource_missing') customerId = undefined;
+        else throw e;
+      }
+    }
     if (!customerId) {
       const customer = await stripe.customers.create({
         email: user.email,
