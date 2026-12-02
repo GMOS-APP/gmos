@@ -137,7 +137,7 @@ export default function RelationshipMap() {
                 <button
                   key={value}
                   onClick={() => setActiveEntityTypes(s => toggleInSet(s, value))}
-                  className={`px-2.5 py-0.5 rounded-full text-xs font-medium border transition-colors ${
+                  className={`px-2.5 py-0.5 rounded-sm text-xs font-medium border transition-colors ${
                     activeEntityTypes.has(value)
                       ? 'bg-amber-500 border-amber-500 text-zinc-950'
                       : 'dark:border-zinc-700 dark:text-zinc-400 dark:hover:border-zinc-500 border-zinc-300 text-zinc-600 hover:border-zinc-400'
@@ -156,7 +156,7 @@ export default function RelationshipMap() {
                 <button
                   key={value}
                   onClick={() => setActiveRelTypes(s => toggleInSet(s, value))}
-                  className={`px-2.5 py-0.5 rounded-full text-xs font-medium border transition-colors ${
+                  className={`px-2.5 py-0.5 rounded-sm text-xs font-medium border transition-colors ${
                     activeRelTypes.has(value)
                       ? 'bg-amber-500 border-amber-500 text-zinc-950'
                       : 'dark:border-zinc-700 dark:text-zinc-400 dark:hover:border-zinc-500 border-zinc-300 text-zinc-600 hover:border-zinc-400'
@@ -175,7 +175,7 @@ export default function RelationshipMap() {
                 <button
                   key={value}
                   onClick={() => setActiveStatuses(s => toggleInSet(s, value))}
-                  className={`px-2.5 py-0.5 rounded-full text-xs font-medium border transition-colors ${
+                  className={`px-2.5 py-0.5 rounded-sm text-xs font-medium border transition-colors ${
                     activeStatuses.has(value)
                       ? 'bg-amber-500 border-amber-500 text-zinc-950'
                       : 'dark:border-zinc-700 dark:text-zinc-400 dark:hover:border-zinc-500 border-zinc-300 text-zinc-600 hover:border-zinc-400'
@@ -196,7 +196,7 @@ export default function RelationshipMap() {
       )}
 
       <Tabs defaultValue="graph" className="flex-1 flex flex-col h-[calc(100%-5rem)]">
-        <TabsList className="mb-4">
+        <TabsList className="mb-4 self-start">
           <TabsTrigger value="graph">
             <Network className="w-4 h-4 mr-2" />
             Graph View

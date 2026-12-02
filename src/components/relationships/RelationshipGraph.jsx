@@ -129,7 +129,7 @@ export default function RelationshipGraph({ entities, relationships, onEditRelat
   };
 
   return (
-    <div className="relative w-full h-full bg-zinc-950 rounded-xl border border-zinc-800 overflow-hidden">
+    <div className="relative w-full h-full bg-zinc-50 dark:bg-zinc-950 rounded-lg border border-zinc-300 dark:border-zinc-800 overflow-hidden">
       <svg ref={canvasRef} className="w-full h-full">
         {/* Relationships */}
         <g>
@@ -150,20 +150,20 @@ export default function RelationshipGraph({ entities, relationships, onEditRelat
                   y1={source.y}
                   x2={target.x}
                   y2={target.y}
-                  stroke={isHighlighted ? getRelationshipColor(rel.relationship_type) : '#413f3a'}
+                  // Theme-aware via classes; a highlighted link takes its relationship colour.
+                  style={isHighlighted ? { stroke: getRelationshipColor(rel.relationship_type) } : undefined}
                   strokeWidth={isHighlighted ? 2 : 1}
-                  strokeOpacity={isHighlighted ? 0.8 : 0.3}
-                  className="cursor-pointer hover:stroke-amber-500 transition-colors"
+                  strokeOpacity={isHighlighted ? 0.85 : 0.6}
+                  className="cursor-pointer stroke-zinc-400 dark:stroke-zinc-700 hover:stroke-amber-500 transition-colors"
                   onClick={() => onEditRelationship(rel)}
                 />
                 {isHighlighted && (
                   <text
                     x={(source.x + target.x) / 2}
                     y={(source.y + target.y) / 2}
-                    fill="#a3a19b"
                     fontSize="10"
                     textAnchor="middle"
-                    className="pointer-events-none"
+                    className="pointer-events-none fill-zinc-600 dark:fill-zinc-400 font-mono uppercase"
                   >
                     {rel.relationship_type.replace('_', ' ')}
                   </text>
@@ -186,10 +186,10 @@ export default function RelationshipGraph({ entities, relationships, onEditRelat
                   cx={node.x}
                   cy={node.y}
                   r={highlight ? 28 : 24}
-                  fill={highlight ? '#272521' : '#1a1815'}
-                  stroke={highlight ? '#ff4d1c' : '#413f3a'}
                   strokeWidth={highlight ? 2 : 1}
-                  className="cursor-pointer transition-all"
+                  className={highlight
+                    ? 'cursor-pointer transition-all fill-zinc-100 dark:fill-zinc-800 stroke-amber-500'
+                    : 'cursor-pointer transition-all fill-white dark:fill-zinc-900 stroke-zinc-400 dark:stroke-zinc-700'}
                   onClick={() => setSelectedNode(node)}
                   onMouseEnter={() => setHoveredNode(node)}
                   onMouseLeave={() => setHoveredNode(null)}
@@ -208,9 +208,8 @@ export default function RelationshipGraph({ entities, relationships, onEditRelat
                   x={node.x}
                   y={node.y + 40}
                   textAnchor="middle"
-                  fill="#a3a19b"
                   fontSize="11"
-                  className="pointer-events-none select-none"
+                  className="pointer-events-none select-none fill-zinc-700 dark:fill-zinc-400"
                 >
                   {node.name.length > 12 ? node.name.slice(0, 12) + '...' : node.name}
                 </text>
@@ -219,8 +218,7 @@ export default function RelationshipGraph({ entities, relationships, onEditRelat
                     cx={node.x + 18}
                     cy={node.y - 18}
                     r="8"
-                    fill="#ff4d1c"
-                    className="pointer-events-none"
+                    className="pointer-events-none fill-amber-500"
                   />
                 )}
                 {node.connections > 0 && (
@@ -229,10 +227,9 @@ export default function RelationshipGraph({ entities, relationships, onEditRelat
                     y={node.y - 18}
                     textAnchor="middle"
                     dominantBaseline="central"
-                    fill="#1a1815"
                     fontSize="10"
                     fontWeight="bold"
-                    className="pointer-events-none select-none"
+                    className="pointer-events-none select-none fill-zinc-950"
                   >
                     {node.connections}
                   </text>
@@ -245,17 +242,17 @@ export default function RelationshipGraph({ entities, relationships, onEditRelat
 
       {/* Selected Node Info */}
       {selectedNode && (
-        <div className="absolute bottom-4 left-4 right-4 bg-zinc-900/95 border border-zinc-800 rounded-lg p-4 backdrop-blur-sm">
+        <div className="absolute bottom-4 left-4 right-4 bg-white/95 dark:bg-zinc-900/95 border-[1.5px] border-zinc-950 dark:border-zinc-600 rounded-lg p-4">
           <div className="flex items-start justify-between mb-3">
             <div>
-              <h3 className="text-lg font-semibold text-zinc-100">{selectedNode.name}</h3>
-              <Badge variant="outline" className="text-xs border-zinc-700 text-zinc-500 capitalize mt-1">
+              <h3 className="text-lg font-semibold text-zinc-950 dark:text-zinc-100">{selectedNode.name}</h3>
+              <Badge variant="outline" className="text-xs border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-500 capitalize mt-1">
                 {selectedNode.type.replace('_', ' ')}
               </Badge>
             </div>
             <Link
               to={createPageUrl('EntityDetail') + `?id=${selectedNode.id}&campaign_id=${campaignId}`}
-              className="text-xs text-amber-500 hover:text-amber-400"
+              className="text-xs font-medium text-amber-600 dark:text-amber-500 hover:underline"
             >
               View Details →
             </Link>
@@ -272,17 +269,17 @@ export default function RelationshipGraph({ entities, relationships, onEditRelat
                   <div
                     key={rel.id}
                     onClick={() => onEditRelationship(rel)}
-                    className="flex items-center gap-2 text-sm text-zinc-300 hover:text-amber-400 cursor-pointer group"
+                    className="flex items-center gap-2 text-sm text-zinc-800 dark:text-zinc-300 hover:text-amber-600 dark:hover:text-amber-400 cursor-pointer group"
                   >
                     <span 
                       className="w-2 h-2 rounded-full" 
                       style={{ backgroundColor: getRelationshipColor(rel.relationship_type) }}
                     />
-                    <span className="text-zinc-600">{rel.relationship_type.replace('_', ' ')}</span>
+                    <span className="text-zinc-500 dark:text-zinc-600">{rel.relationship_type.replace('_', ' ')}</span>
                     <span className="text-zinc-500">→</span>
-                    <span className="group-hover:text-amber-400">{otherName}</span>
+                    <span className="group-hover:text-amber-600 dark:group-hover:text-amber-400">{otherName}</span>
                     {rel.strength && (
-                      <Badge variant="outline" className="text-[10px] border-zinc-700 text-zinc-600 ml-auto">
+                      <Badge variant="outline" className="text-[10px] border-zinc-300 dark:border-zinc-700 text-zinc-500 dark:text-zinc-600 ml-auto">
                         Strength: {rel.strength}/10
                       </Badge>
                     )}
