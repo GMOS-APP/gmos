@@ -117,6 +117,10 @@ Deno.serve(async (req) => {
         ? { subscription_data: { metadata: { supabase_user_id: user.id, tier } } }
         : {}),
       allow_promotion_codes: true,
+      // Card statements read "<account prefix>* GMOS" for the one-time Lifetime
+      // payment. Subscriptions can't take a per-charge suffix; their descriptor
+      // ("HOOK & QUILL GMOS") is set on the Monthly/Yearly products in Stripe.
+      ...(mode === 'payment' ? { payment_intent_data: { statement_descriptor_suffix: 'GMOS' } } : {}),
       ...(useEmbedded
         ? {
           ui_mode: 'embedded' as const,

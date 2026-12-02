@@ -8,9 +8,9 @@ import { Changelog } from '@/api/entities';
 const STORAGE_KEY = 'gmos_changelog_version';
 
 const TYPE_STYLES = {
-  new:      'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30',
-  improved: 'bg-blue-500/15 text-blue-400 border border-blue-500/30',
-  fixed:    'bg-amber-500/15 text-amber-400 border border-amber-500/30',
+  new:      'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30',
+  improved: 'bg-blue-500/15 text-blue-700 dark:text-blue-400 border border-blue-500/30',
+  fixed:    'bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30',
 };
 
 const TYPE_LABELS = {
@@ -57,9 +57,9 @@ export default function ChangelogDialog() {
 
   return (
     <Dialog open={open} onOpenChange={(v) => { if (!v) dismiss(); }}>
-      <DialogContent className="max-w-md bg-zinc-900 border-zinc-800 text-zinc-100">
+      <DialogContent className="max-w-md bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100">
         <DialogHeader>
-          <DialogTitle className="text-lg font-semibold text-zinc-100">
+          <DialogTitle className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
             {"What's new"}
           </DialogTitle>
         </DialogHeader>
@@ -77,7 +77,7 @@ export default function ChangelogDialog() {
                       <span className={`mt-0.5 shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${TYPE_STYLES[entry.type]}`}>
                         {TYPE_LABELS[entry.type]}
                       </span>
-                      <span className="text-sm text-zinc-300 leading-snug">{entry.text}</span>
+                      <span className="text-sm text-zinc-700 dark:text-zinc-300 leading-snug">{entry.text}</span>
                     </li>
                   ))}
                 </ul>
@@ -87,7 +87,7 @@ export default function ChangelogDialog() {
         </ScrollArea>
 
         <div className="flex justify-end pt-1">
-          <Button onClick={dismiss} className="bg-amber-600 hover:bg-amber-500 text-white">
+          <Button onClick={dismiss} className="bg-amber-500 hover:bg-amber-400 text-zinc-950 font-semibold">
             Got it
           </Button>
         </div>
