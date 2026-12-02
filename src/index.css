@@ -122,6 +122,21 @@
   }
 }
 
+/* Raised overlays (dialogs, menus, popovers, selects, sheets, toasts): an ink
+   frame with a hard offset shadow, the same as the focused window. Lives in
+   the components layer so a caller's own border/shadow utilities still win. */
+@layer components {
+  .gm-overlay {
+    border-width: 1.5px;
+    border-color: #161512;
+    box-shadow: 5px 5px 0 0 rgba(22, 21, 18, 0.85);
+  }
+  .dark .gm-overlay {
+    border-color: #7a766f;
+    box-shadow: 5px 5px 0 0 rgba(0, 0, 0, 0.75);
+  }
+}
+
 /* Flat paper ground — no ambient glow (spec-sheet look). */
 body { background: hsl(var(--background)); }
 
