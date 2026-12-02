@@ -10,9 +10,18 @@ const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const STRIPE_SECRET_KEY = Deno.env.get('STRIPE_SECRET_KEY')!;
 const WEBHOOK_SECRET = Deno.env.get('STRIPE_WEBHOOK_SECRET')!;
 
-// Defaults to the sandbox Prices; override via secrets for live mode.
-const PRICE_MONTHLY = Deno.env.get('STRIPE_PRICE_MONTHLY') || 'price_1TjUjMGuBN0ONk5zc5QSf2DL';
-const PRICE_YEARLY = Deno.env.get('STRIPE_PRICE_YEARLY') || 'price_1TjqScGuBN0ONk5zZdZnU0Im';
+// Recurring Prices by tier: both the sandbox and live IDs (see createCheckout.ts),
+// plus any STRIPE_PRICE_* overrides, so events from either mode map correctly.
+const MONTHLY_PRICES = new Set([
+  'price_1TjUjMGuBN0ONk5zc5QSf2DL', // test
+  'price_1Ui4IFKEXBWkZdPTIPCyKE83', // live
+  Deno.env.get('STRIPE_PRICE_MONTHLY'),
+].filter(Boolean));
+const YEARLY_PRICES = new Set([
+  'price_1TjqScGuBN0ONk5zZdZnU0Im', // test
+  'price_1Ui4IcKEXBWkZdPTUpMOnYPS', // live
+  Deno.env.get('STRIPE_PRICE_YEARLY'),
+].filter(Boolean));
 
 const stripe = new Stripe(STRIPE_SECRET_KEY, {
   apiVersion: '2024-12-18.acacia',
@@ -33,8 +42,8 @@ const periodEnd = (sub: any) =>
 
 // Map an active subscription price back to our tier name.
 function tierFromPriceId(priceId?: string | null): 'monthly' | 'yearly' | null {
-  if (priceId && priceId === PRICE_MONTHLY) return 'monthly';
-  if (priceId && priceId === PRICE_YEARLY) return 'yearly';
+  if (priceId && MONTHLY_PRICES.has(priceId)) return 'monthly';
+  if (priceId && YEARLY_PRICES.has(priceId)) return 'yearly';
   return null;
 }
 

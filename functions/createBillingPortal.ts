@@ -56,6 +56,10 @@ Deno.serve(async (req) => {
 
     return Response.json({ url: session.url }, { headers: CORS_HEADERS });
   } catch (error) {
+    // A customer from the other Stripe mode (or deleted) has no billing account here.
+    if ((error as { code?: string }).code === 'resource_missing') {
+      return Response.json({ error: 'no_customer' }, { status: 400, headers: CORS_HEADERS });
+    }
     return Response.json({ error: (error as Error).message }, { status: 500, headers: CORS_HEADERS });
   }
 });
