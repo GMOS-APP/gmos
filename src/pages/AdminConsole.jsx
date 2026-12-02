@@ -107,7 +107,7 @@ export default function AdminConsole() {
     <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100">
       <header className="border-b border-zinc-200 dark:border-zinc-800 sticky top-0 z-10 bg-zinc-50/90 dark:bg-zinc-950/90 backdrop-blur">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center gap-3">
-          <span className="font-bold tracking-tight">GM<span className="text-amber-500">/OS</span> <span className="text-zinc-500 font-normal">Admin</span></span>
+          <span className="font-extrabold tracking-tight">GM<span className="text-amber-500">/</span>OS <span className="text-zinc-500 font-normal">Admin</span></span>
           <button onClick={() => setRefreshKey((k) => k + 1)} title="Refresh" className="text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300"><RefreshCw className="w-4 h-4" /></button>
           <div className="ml-auto flex items-center gap-3 text-xs text-zinc-500">
             <span className="hidden sm:inline">{user?.email}</span>

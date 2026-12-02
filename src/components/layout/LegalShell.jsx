@@ -11,7 +11,7 @@ export default function LegalShell({ title, updated, children }) {
       <header className="border-b border-zinc-200 dark:border-zinc-800/70">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
           <Link to="/" className="text-lg font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
-            GM<span className="text-amber-500">/OS</span>
+            GM<span className="text-amber-500">/</span>OS
           </Link>
           <Link to="/" className="inline-flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300">
             <ArrowLeft className="w-3.5 h-3.5" /> Home

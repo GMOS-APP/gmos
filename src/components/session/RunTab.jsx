@@ -12,12 +12,8 @@ import ResourceTracker from '@/components/session/ResourceTracker';
 // Small window-chrome title bar to reinforce the "OS workspace" feel.
 function PanelChrome({ title }) {
   return (
-    <div className="flex items-center gap-2 px-3 py-1.5 border-b dark:border-zinc-800 border-zinc-200 bg-zinc-50 dark:bg-zinc-950/40 flex-shrink-0">
-      <span className="flex items-center gap-1.5">
-        <span className="w-2.5 h-2.5 rounded-full bg-red-400/70" />
-        <span className="w-2.5 h-2.5 rounded-full bg-amber-400/70" />
-        <span className="w-2.5 h-2.5 rounded-full bg-emerald-400/70" />
-      </span>
+    <div className="flex items-center gap-2 px-3 py-1.5 border-b-[1.5px] dark:border-zinc-800 border-zinc-300 bg-zinc-100 dark:bg-zinc-900 flex-shrink-0">
+      <span className="w-2 h-2 bg-amber-500 flex-shrink-0" aria-hidden />
       <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">{title}</span>
     </div>
   );

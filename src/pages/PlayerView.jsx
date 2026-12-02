@@ -128,11 +128,8 @@ export default function PlayerView() {
         <div className="flex gap-2 flex-wrap mb-6">
           <button
             onClick={() => setActiveType('all')}
-            className={cn('px-3 py-1 rounded-full text-xs font-medium transition-colors',
-              activeType === 'all'
-                ? 'bg-amber-500 text-zinc-950'
-                : 'dark:bg-zinc-800 dark:text-zinc-400 bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:hover:bg-zinc-700'
-            )}
+            aria-pressed={activeType === 'all'}
+            className="gm-chip"
           >
             All ({visible.length})
           </button>
@@ -144,11 +141,8 @@ export default function PlayerView() {
               <button
                 key={type}
                 onClick={() => setActiveType(type)}
-                className={cn('px-3 py-1 rounded-full text-xs font-medium transition-colors',
-                  activeType === type
-                    ? 'bg-amber-500 text-zinc-950'
-                    : 'dark:bg-zinc-800 dark:text-zinc-400 bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:hover:bg-zinc-700'
-                )}
+                aria-pressed={activeType === type}
+                className="gm-chip"
               >
                 {meta.label} ({count})
               </button>

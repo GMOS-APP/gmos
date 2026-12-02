@@ -328,7 +328,7 @@ export default function PublicPlayerView() {
             {types.length > 1 && (
               <div className="flex gap-2 flex-wrap mb-3">
                 <button onClick={() => setActiveType('all')}
-                  className={cn('px-3 py-1 rounded-full text-xs font-medium transition-colors', activeType === 'all' ? 'bg-amber-500 text-zinc-950' : 'bg-zinc-800 text-zinc-400 hover:bg-zinc-700')}>
+                  className={cn('px-3 py-1.5 rounded-sm border font-mono text-[11px] uppercase tracking-[0.06em] font-medium transition-colors', activeType === 'all' ? 'bg-zinc-100 border-zinc-100 text-zinc-950' : 'border-zinc-700 text-zinc-400 hover:border-zinc-400 hover:text-zinc-200')}>
                   All ({visible.length})
                 </button>
                 {types.map((type) => {
@@ -337,7 +337,7 @@ export default function PublicPlayerView() {
                   const count = visible.filter((e) => e.entity_type === type).length;
                   return (
                     <button key={type} onClick={() => setActiveType(type)}
-                      className={cn('px-3 py-1 rounded-full text-xs font-medium transition-colors', activeType === type ? 'bg-amber-500 text-zinc-950' : 'bg-zinc-800 text-zinc-400 hover:bg-zinc-700')}>
+                      className={cn('px-3 py-1.5 rounded-sm border font-mono text-[11px] uppercase tracking-[0.06em] font-medium transition-colors', activeType === type ? 'bg-zinc-100 border-zinc-100 text-zinc-950' : 'border-zinc-700 text-zinc-400 hover:border-zinc-400 hover:text-zinc-200')}>
                       {meta.label} ({count})
                     </button>
                   );

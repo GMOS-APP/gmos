@@ -57,15 +57,15 @@ export default function SessionTimer({ session }) {
   };
 
   return (
-    <div className="bg-zinc-900/60 border border-zinc-800 rounded-xl p-4">
+    <div className="bg-zinc-950 dark:bg-zinc-900 border-[1.5px] border-zinc-950 dark:border-zinc-700 rounded-lg p-4">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-amber-500/10">
+          <div className="p-2 rounded-sm border border-zinc-700">
             <Clock className="w-5 h-5 text-amber-500" />
           </div>
           <div>
-            <p className="text-xs text-zinc-500 uppercase tracking-wider font-semibold">Session Time</p>
-            <p className="text-2xl font-mono font-bold text-zinc-100">{formatTime(elapsed)}</p>
+            <p className="text-[11px] text-zinc-400 uppercase tracking-widest">Session time</p>
+            <p className="text-3xl font-mono font-bold tabular-nums text-zinc-50">{formatTime(elapsed)}</p>
           </div>
         </div>
         <div>
@@ -90,8 +90,8 @@ export default function SessionTimer({ session }) {
             </Button>
           )}
           {session?.end_time && (
-            <div className="text-xs text-zinc-500">
-              Session Ended
+            <div className="text-[11px] font-mono uppercase tracking-widest text-zinc-400">
+              Session ended
             </div>
           )}
         </div>
