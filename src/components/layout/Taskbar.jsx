@@ -223,12 +223,13 @@ function WindowStrip({ wm }) {
             onClick={() => (active ? wm.minimizeWindow(w.id) : wm.focusWindow(w.id))}
             title={titleOf(w.url)}
             className={cn(
-              'group relative flex items-center gap-1.5 h-9 sm:h-7 px-2 rounded-md text-[11px] font-medium whitespace-nowrap transition-colors max-w-[160px] flex-shrink-0',
+              'group relative flex items-center gap-1.5 h-9 sm:h-7 px-2 rounded-sm text-[11px] font-medium whitespace-nowrap transition-colors max-w-[160px] flex-shrink-0',
+              // Active window = ink block, like the focused title bar and sidebar item.
               active
-                ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
+                ? 'bg-zinc-950 text-zinc-50 dark:bg-zinc-100 dark:text-zinc-950'
                 : w.minimized
-                  ? 'text-zinc-400 dark:text-zinc-600 hover:bg-zinc-100 dark:hover:bg-zinc-800/60'
-                  : 'text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800/60'
+                  ? 'text-zinc-400 dark:text-zinc-600 hover:bg-zinc-200 dark:hover:bg-zinc-800/60'
+                  : 'text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-800/60'
             )}
           >
             <AppIcon className={cn('w-3.5 h-3.5 shrink-0', active ? 'text-amber-500' : w.minimized ? 'text-zinc-400 dark:text-zinc-700' : 'text-zinc-500 dark:text-zinc-500')} />
