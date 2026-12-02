@@ -88,7 +88,14 @@ export default function TrayNotifications() {
                     <div className="flex-1 min-w-0">
                       <p className="text-xs font-medium text-zinc-800 dark:text-zinc-200">{n.title}</p>
                       {n.body && <p className="text-[11px] text-zinc-500 dark:text-zinc-500 mt-0.5">{n.body}</p>}
-                      <p className="text-[10px] font-mono text-zinc-400 dark:text-zinc-600 mt-0.5">{relativeTime(n.ts)}</p>
+                      <p className="flex items-center gap-1.5 min-w-0 text-[10px] font-mono text-zinc-400 dark:text-zinc-600 mt-1">
+                        {n.campaign && (
+                          <span className="truncate max-w-[12rem] uppercase tracking-wider text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-700 rounded-sm px-1 py-px" title={n.campaign}>
+                            {n.campaign}
+                          </span>
+                        )}
+                        <span className="flex-shrink-0">{relativeTime(n.ts)}</span>
+                      </p>
                     </div>
                   </li>
                 ))}

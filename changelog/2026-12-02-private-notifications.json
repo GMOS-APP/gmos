@@ -1,0 +1,6 @@
+{
+  "entries": [
+    { "type": "fixed", "text": "Notifications are now private to each account. If several people sign in on the same browser, nobody sees another account’s notifications." },
+    { "type": "improved", "text": "Session notifications (started, ended, debriefed) now show which campaign they belong to." }
+  ]
+}
