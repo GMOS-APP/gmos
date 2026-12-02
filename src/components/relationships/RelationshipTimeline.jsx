@@ -25,7 +25,7 @@ export default function RelationshipTimeline({ relationships, onEditRelationship
   };
 
   return (
-    <div className="w-full h-full overflow-y-auto bg-zinc-950 rounded-xl border border-zinc-800 p-6">
+    <div className="w-full h-full overflow-y-auto bg-zinc-50 dark:bg-zinc-950 rounded-xl border border-zinc-300 dark:border-zinc-800 p-6">
       {sessions.length === 0 && (
         <div className="flex flex-col items-center justify-center h-full text-zinc-600">
           <Clock className="w-12 h-12 mb-3" />
@@ -37,10 +37,10 @@ export default function RelationshipTimeline({ relationships, onEditRelationship
         {sessions.map(session => (
           <div key={session} className="relative">
             {/* Session header */}
-            <div className="flex items-center gap-3 mb-4 sticky top-0 bg-zinc-950 z-10 pb-2">
-              <div className="flex items-center gap-2 bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-1.5">
+            <div className="flex items-center gap-3 mb-4 sticky top-0 bg-zinc-50 dark:bg-zinc-950 z-10 pb-2">
+              <div className="flex items-center gap-2 bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 rounded-lg px-3 py-1.5">
                 <Clock className="w-4 h-4 text-amber-500" />
-                <span className="text-sm font-semibold text-zinc-200">
+                <span className="text-sm font-semibold text-zinc-900 dark:text-zinc-200">
                   {session === '0' ? 'Pre-Campaign' : `Session ${session}`}
                 </span>
               </div>
@@ -48,23 +48,23 @@ export default function RelationshipTimeline({ relationships, onEditRelationship
             </div>
 
             {/* Relationships in this session */}
-            <div className="space-y-3 pl-8 border-l-2 border-zinc-800">
+            <div className="space-y-3 pl-8 border-l-2 border-zinc-300 dark:border-zinc-800">
               {grouped[session].map(rel => (
                 <div
                   key={rel.id}
-                  className="relative bg-zinc-900/60 border border-zinc-800 rounded-lg p-4 hover:bg-zinc-900 hover:border-amber-500/30 transition-all cursor-pointer group"
+                  className="relative bg-white dark:bg-zinc-900/60 border border-zinc-300 dark:border-zinc-800 rounded-lg p-4 hover:bg-zinc-100 dark:hover:bg-zinc-900 hover:border-amber-500/30 transition-all cursor-pointer group"
                   onClick={() => onEditRelationship(rel)}
                 >
-                  <div className="absolute -left-8 top-4 w-6 h-6 rounded-full bg-zinc-900 border-2 border-amber-500 flex items-center justify-center">
+                  <div className="absolute -left-8 top-4 w-6 h-6 rounded-full bg-white dark:bg-zinc-900 border-2 border-amber-500 flex items-center justify-center">
                     <div className="w-2 h-2 rounded-full bg-amber-500" />
                   </div>
 
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-2">
-                        <span className="text-sm font-medium text-zinc-200">{rel.source_name}</span>
+                        <span className="text-sm font-medium text-zinc-900 dark:text-zinc-200">{rel.source_name}</span>
                         <span className="text-xs text-zinc-600 font-mono">{rel.relationship_type.replace('_', ' ')}</span>
-                        <span className="text-sm font-medium text-zinc-200">{rel.target_name}</span>
+                        <span className="text-sm font-medium text-zinc-900 dark:text-zinc-200">{rel.target_name}</span>
                       </div>
 
                       {rel.description && (
@@ -72,8 +72,8 @@ export default function RelationshipTimeline({ relationships, onEditRelationship
                       )}
 
                       {rel.notes && (
-                        <div className="bg-zinc-950/50 border border-zinc-800 rounded p-2 mb-2">
-                          <p className="text-xs text-zinc-400">{rel.notes}</p>
+                        <div className="bg-zinc-100 dark:bg-zinc-950/50 border border-zinc-300 dark:border-zinc-800 rounded p-2 mb-2">
+                          <p className="text-xs text-zinc-600 dark:text-zinc-400">{rel.notes}</p>
                         </div>
                       )}
 
@@ -82,12 +82,12 @@ export default function RelationshipTimeline({ relationships, onEditRelationship
                           {rel.status}
                         </Badge>
                         {rel.strength && (
-                          <Badge variant="outline" className="text-[10px] border-zinc-700 text-zinc-500">
+                          <Badge variant="outline" className="text-[10px] border-zinc-300 dark:border-zinc-700 text-zinc-500">
                             Strength: {rel.strength}/10
                           </Badge>
                         )}
                         {rel.session_changed && rel.session_changed !== rel.session_established && (
-                          <Badge variant="outline" className="text-[10px] border-zinc-700 text-zinc-500">
+                          <Badge variant="outline" className="text-[10px] border-zinc-300 dark:border-zinc-700 text-zinc-500">
                             Changed: Session {rel.session_changed}
                           </Badge>
                         )}
