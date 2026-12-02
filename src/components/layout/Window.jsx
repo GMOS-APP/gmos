@@ -140,12 +140,14 @@ export default function Window({ win, containerRef }) {
         'absolute flex flex-col overflow-hidden rounded-lg border-[1.5px] bg-white dark:bg-zinc-950',
         // Mount pop — replays on restore-from-minimize since minimized windows unmount.
         'animate-in fade-in zoom-in-95 duration-200',
-        // Focused windows sit visibly "above" the stack: an ink frame with a hard
-        // offset shadow (spec-sheet style) instead of a soft blur.
+        // Focused windows sit visibly "above" the stack: an ink frame and a soft,
+        // low shadow; unfocused windows get a lighter frame and a faint one.
         focused
-          ? 'border-zinc-950 dark:border-zinc-400 shadow-[5px_5px_0_0_rgba(22,21,18,0.85)] dark:shadow-[5px_5px_0_0_rgba(0,0,0,0.75)]'
-          : 'border-zinc-400 dark:border-zinc-700 shadow-[3px_3px_0_0_rgba(22,21,18,0.12)] dark:shadow-[3px_3px_0_0_rgba(0,0,0,0.45)]',
-        maximized && 'rounded-none shadow-none',
+          ? 'border-zinc-950 dark:border-zinc-400 shadow-[0_14px_36px_-10px_rgba(22,21,18,0.35)] dark:shadow-[0_14px_36px_-8px_rgba(0,0,0,0.7)]'
+          : 'border-zinc-400 dark:border-zinc-700 shadow-[0_4px_14px_-6px_rgba(22,21,18,0.18)] dark:shadow-[0_4px_14px_-6px_rgba(0,0,0,0.5)]',
+        // Maximized windows butt against the taskbar and sidebar rules, so drop
+        // the frame to avoid doubled lines.
+        maximized && 'rounded-none shadow-none border-0',
       )}
       style={style}
       onPointerDown={() => wm.focusWindow(win.id)}

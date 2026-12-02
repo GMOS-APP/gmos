@@ -292,3 +292,7 @@
 .mk-index-row:hover { color: var(--mk-accent); }
 @media (max-width: 560px) { .mk-table { font-size: 14px; } }
 @media (max-width: 560px) { .mk-hide-sm { display: none; } }
+
+/* Sign-in card: soft low shadow, like the app's windows and dialogs. */
+.mk-auth > div { box-shadow: 0 16px 40px -12px rgba(22, 21, 18, 0.3) !important; }
+.dark .mk-auth > div { box-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.7) !important; }

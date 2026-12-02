@@ -4,7 +4,6 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Campaign, RandomTable } from '@/api/entities';
 import { Plus, Dices } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
 import RandomTableCard from '@/components/tables/RandomTableCard';
 import RandomTableDialog from '@/components/tables/RandomTableDialog';
 
@@ -75,12 +74,8 @@ export default function RandomTableBrowser() {
           <button
             key={value}
             onClick={() => setCategoryFilter(value)}
-            className={cn(
-              'px-3 py-1 rounded-full text-xs font-medium transition-colors',
-              categoryFilter === value
-                ? 'bg-amber-500 text-zinc-950'
-                : 'dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700 bg-zinc-100 text-zinc-600 hover:bg-zinc-200'
-            )}
+            aria-pressed={categoryFilter === value}
+            className="gm-chip"
           >
             {label}
           </button>

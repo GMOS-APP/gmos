@@ -179,8 +179,8 @@ export default function CampaignList() {
 
       {/* Hero */}
       <div className="text-center mb-10 sm:mb-16 max-w-lg">
-        <h1 className="text-4xl sm:text-5xl font-semibold tracking-widest text-zinc-900 dark:text-zinc-100 mb-3 select-none">
-          GM<span className="text-amber-600 dark:text-amber-400">/OS{isPlus ? '+' : ''}</span>
+        <h1 className="text-6xl sm:text-7xl font-black tracking-[-0.03em] text-zinc-950 dark:text-zinc-100 mb-3 select-none">
+          GM<span className="text-amber-500">/</span>OS{isPlus && <span className="text-amber-500">+</span>}
           <BetaBadge className="ml-2 align-top" />
         </h1>
         <p className="text-zinc-500 dark:text-zinc-500 text-sm tracking-wide">
