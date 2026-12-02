@@ -3,6 +3,19 @@ import { Music, Play, Pause, Square, Volume2 } from 'lucide-react';
 import { useAudioPlayer } from '@/lib/AudioPlayerContext';
 import { cn } from '@/lib/utils';
 
+/**
+ * Tray icon: a music note when nothing is loaded; equalizer bars once a track
+ * is loaded — bouncing while it plays, resting while paused.
+ * @param {{ playing: boolean, className?: string }} props
+ */
+function Visualizer({ playing, className = '' }) {
+  return (
+    <span className={cn('gmos-eq flex items-end gap-[2px] h-3.5', className)} data-playing={playing ? 'true' : 'false'} aria-hidden>
+      {[0, 1, 2, 3].map((i) => <span key={i} className="block w-[2.5px] h-full rounded-[1px] bg-current" />)}
+    </span>
+  );
+}
+
 // System-tray "app": a music button that opens a small YouTube audio player.
 // The actual playback lives in AudioPlayerProvider so it survives navigation.
 export default function TrayAudioPlayer() {
@@ -36,8 +49,8 @@ export default function TrayAudioPlayer() {
       <button
         data-audio-button
         onClick={() => setOpen((o) => !o)}
-        title="Audio"
-        aria-label="Audio player"
+        title={audio.track?.title ? `${audio.playing ? 'Playing' : 'Paused'}: ${audio.track.title}` : 'Audio'}
+        aria-label={audio.playing ? 'Audio player (playing)' : 'Audio player'}
         className={cn(
           'h-10 w-10 sm:h-7 sm:w-7 flex items-center justify-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50',
           audio.playing
@@ -45,7 +58,9 @@ export default function TrayAudioPlayer() {
             : 'text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-700 dark:hover:text-zinc-300'
         )}
       >
-        <Music className={cn('w-4 h-4 sm:w-3.5 sm:h-3.5', audio.playing && 'animate-pulse')} />
+        {audio.hasMedia || audio.playing
+          ? <Visualizer playing={audio.playing} />
+          : <Music className="w-4 h-4 sm:w-3.5 sm:h-3.5" />}
       </button>
 
       {open && (

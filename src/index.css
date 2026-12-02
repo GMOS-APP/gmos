@@ -276,3 +276,25 @@ body { background: hsl(var(--background)); }
 .animate-dice-shake {
   animation: dice-shake 0.3s ease-in-out infinite;
 }
+
+/* Tray audio visualizer — bouncing equalizer bars while music plays (see
+   TrayAudioPlayer). YouTube's audio can't be analysed from the page, so the
+   motion is rhythmic rather than a true spectrum. */
+@keyframes gmos-eq {
+  0%, 100% { transform: scaleY(0.25); }
+  50% { transform: scaleY(1); }
+}
+.gmos-eq > span {
+  transform-origin: bottom;
+  transform: scaleY(0.3);
+}
+.gmos-eq[data-playing='true'] > span { animation: gmos-eq 0.9s ease-in-out infinite; }
+.gmos-eq[data-playing='true'] > span:nth-child(1) { animation-duration: 0.83s; animation-delay: -0.2s; }
+.gmos-eq[data-playing='true'] > span:nth-child(2) { animation-duration: 1.07s; animation-delay: -0.55s; }
+.gmos-eq[data-playing='true'] > span:nth-child(3) { animation-duration: 0.71s; animation-delay: -0.35s; }
+.gmos-eq[data-playing='true'] > span:nth-child(4) { animation-duration: 0.95s; animation-delay: -0.8s; }
+.gmos-eq > span:nth-child(2) { transform: scaleY(0.55); }
+.gmos-eq > span:nth-child(3) { transform: scaleY(0.4); }
+@media (prefers-reduced-motion: reduce) {
+  .gmos-eq[data-playing='true'] > span { animation: none; }
+}
