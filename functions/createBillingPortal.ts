@@ -1,6 +1,11 @@
-// create-billing-portal — opens the Stripe Billing Customer Portal so a paying
-// user can manage/cancel their subscription or view invoices. Returns no_customer
-// for users who never checked out (free).
+// create-billing-portal — the billing backend for a signed-in user.
+//   action 'portal' (default): a Stripe Customer Portal session URL. Optional
+//     flow 'payment_method_update' deep-links straight to updating the card.
+//   action 'status': plan, subscription state, renewal date, card on file and
+//     recent invoices — powers the in-app "Manage subscription" slide-out.
+//   action 'cancel' / 'resume': set or clear cancel_at_period_end on the user's
+//     own subscription. The stripe-webhook keeps user_profiles in sync.
+// Returns no_customer (400) for users who never checked out.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import Stripe from 'npm:stripe@^17';
 
@@ -30,36 +35,109 @@ const stripe = new Stripe(STRIPE_SECRET_KEY, {
 Deno.serve(async (req) => {
   const CORS_HEADERS = cors(req.headers.get('Origin'));
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS_HEADERS });
+  const json = (b: unknown, status = 200) => Response.json(b, { status, headers: CORS_HEADERS });
 
   try {
     const authHeader = req.headers.get('Authorization');
-    if (!authHeader) return Response.json({ error: 'Unauthorized' }, { status: 401, headers: CORS_HEADERS });
+    if (!authHeader) return json({ error: 'Unauthorized' }, 401);
 
     const userClient = createClient(SUPABASE_URL, ANON_KEY, {
       global: { headers: { Authorization: authHeader } },
     });
     const { data: { user }, error: authError } = await userClient.auth.getUser();
-    if (authError || !user) return Response.json({ error: 'Unauthorized' }, { status: 401, headers: CORS_HEADERS });
+    if (authError || !user) return json({ error: 'Unauthorized' }, 401);
+
+    let body: { action?: string; flow?: string } = {};
+    try { body = await req.json(); } catch { /* empty body = portal */ }
+    const action = body.action || 'portal';
 
     const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
     const { data: profile } = await admin
-      .from('user_profiles').select('stripe_customer_id').eq('id', user.id).maybeSingle();
+      .from('user_profiles')
+      .select('plan, plan_expires_at, stripe_customer_id, stripe_subscription_id')
+      .eq('id', user.id).maybeSingle();
     const customerId = profile?.stripe_customer_id as string | undefined;
-    if (!customerId) {
-      return Response.json({ error: 'no_customer' }, { status: 400, headers: CORS_HEADERS });
+    const subId = profile?.stripe_subscription_id as string | undefined;
+
+    // deno-lint-ignore no-explicit-any
+    const cardOf = (pm: any) => (pm?.card
+      ? { brand: pm.card.brand, last4: pm.card.last4, exp_month: pm.card.exp_month, exp_year: pm.card.exp_year }
+      : null);
+
+    if (action === 'status') {
+      const out: Record<string, unknown> = {
+        plan: profile?.plan || 'free',
+        plan_expires_at: profile?.plan_expires_at || null,
+        subscription: null,
+        card: null,
+        invoices: [],
+      };
+      if (!customerId) return json(out);
+      try {
+        // The subscription (monthly/yearly) — only ever the user's own.
+        if (subId) {
+          const sub = await stripe.subscriptions.retrieve(subId, { expand: ['default_payment_method'] });
+          if (sub.customer === customerId) {
+            const item = sub.items.data[0];
+            // deno-lint-ignore no-explicit-any
+            const anyItem = item as any, anySub = sub as any;
+            out.subscription = {
+              status: sub.status,
+              cancel_at_period_end: sub.cancel_at_period_end,
+              current_period_end: anyItem?.current_period_end ?? anySub.current_period_end ?? null,
+              amount: item?.price?.unit_amount ?? null,
+              currency: item?.price?.currency ?? 'usd',
+              interval: item?.price?.recurring?.interval ?? null,
+            };
+            out.card = cardOf(sub.default_payment_method);
+          }
+        }
+        if (!out.card) {
+          const cust = await stripe.customers.retrieve(customerId, { expand: ['invoice_settings.default_payment_method'] });
+          // deno-lint-ignore no-explicit-any
+          out.card = cardOf((cust as any)?.invoice_settings?.default_payment_method);
+        }
+        const invoices = await stripe.invoices.list({ customer: customerId, limit: 6 });
+        out.invoices = invoices.data
+          .filter((i) => i.status !== 'draft')
+          .map((i) => ({
+            id: i.id,
+            number: i.number,
+            created: i.created,
+            amount_paid: i.amount_paid,
+            currency: i.currency,
+            status: i.status,
+            url: i.hosted_invoice_url,
+          }));
+      } catch (e) {
+        // A customer from the other Stripe mode: report the plan without billing details.
+        if ((e as { code?: string }).code !== 'resource_missing') throw e;
+      }
+      return json(out);
     }
+
+    if (action === 'cancel' || action === 'resume') {
+      if (!customerId || !subId) return json({ error: 'no_subscription' }, 400);
+      const sub = await stripe.subscriptions.retrieve(subId);
+      if (sub.customer !== customerId) return json({ error: 'no_subscription' }, 400);
+      const updated = await stripe.subscriptions.update(subId, { cancel_at_period_end: action === 'cancel' });
+      return json({ ok: true, cancel_at_period_end: updated.cancel_at_period_end });
+    }
+
+    if (action !== 'portal') return json({ error: 'Unknown action' }, 400);
+    if (!customerId) return json({ error: 'no_customer' }, 400);
 
     const session = await stripe.billingPortal.sessions.create({
       customer: customerId,
       return_url: `${APP_URL}/AccountSettings`,
+      ...(body.flow === 'payment_method_update'
+        ? { flow_data: { type: 'payment_method_update' as const } }
+        : {}),
     });
-
-    return Response.json({ url: session.url }, { headers: CORS_HEADERS });
+    return json({ url: session.url });
   } catch (error) {
     // A customer from the other Stripe mode (or deleted) has no billing account here.
-    if ((error as { code?: string }).code === 'resource_missing') {
-      return Response.json({ error: 'no_customer' }, { status: 400, headers: CORS_HEADERS });
-    }
-    return Response.json({ error: (error as Error).message }, { status: 500, headers: CORS_HEADERS });
+    if ((error as { code?: string }).code === 'resource_missing') return json({ error: 'no_customer' }, 400);
+    return json({ error: (error as Error).message }, 500);
   }
 });

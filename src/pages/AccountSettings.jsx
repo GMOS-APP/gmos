@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/use-toast';
 import ThemeToggle from '@/components/ui/ThemeToggle';
+import ManageSubscriptionSheet from '@/components/billing/ManageSubscriptionSheet';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter,
 } from '@/components/ui/dialog';
@@ -38,7 +39,7 @@ export default function AccountSettings() {
   const { toast } = useToast();
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const [billingLoading, setBillingLoading] = useState(false);
+  const [manageOpen, setManageOpen] = useState(false);
 
   // Returning from a successful Stripe checkout: the webhook may land a beat
   // after the redirect, so re-pull the plan a few times.
@@ -51,20 +52,11 @@ export default function AccountSettings() {
       if (++tries < 5) setTimeout(tick, 1500);
     };
     tick();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, []);
 
-  const openBillingPortal = async () => {
-    setBillingLoading(true);
-    try {
-      const { data } = await functions.invoke('createBillingPortal', {});
-      if (data?.url) { window.location.href = data.url; return; }
-      throw new Error('No portal URL returned');
-    } catch (e) {
-      setBillingLoading(false);
-      toast({ title: 'Could not open billing', description: e.message || 'Please try again.', variant: 'destructive' });
-    }
-  };
+  // Billing management opens in the in-app slide-out (ManageSubscriptionSheet).
+  const openBillingPortal = () => setManageOpen(true);
 
   const provider = user?.app_metadata?.provider || 'email';
 
@@ -208,11 +200,9 @@ export default function AccountSettings() {
             ) : (
               <Button
                 onClick={openBillingPortal}
-                disabled={billingLoading}
                 variant="outline"
                 className="dark:bg-zinc-950 dark:border-zinc-700 flex-shrink-0"
               >
-                {billingLoading ? <Loader2 className="w-4 h-4 mr-1.5 animate-spin" /> : null}
                 {plan === 'lifetime' ? 'Billing & receipts' : 'Manage subscription'}
               </Button>
             )}
@@ -290,6 +280,8 @@ export default function AccountSettings() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <ManageSubscriptionSheet open={manageOpen} onOpenChange={setManageOpen} />
     </div>
   );
 }
