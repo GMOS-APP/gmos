@@ -184,7 +184,7 @@ export default function Sidebar({ campaign, collapsed, onToggle, onNavClick }) {
               className={cn(
                 'flex items-center gap-3 px-3 py-1.5 mt-1 rounded-lg text-xs transition-colors',
                 isActive
-                  ? 'bg-amber-500/15 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 font-medium'
+                  ? 'bg-zinc-950 text-zinc-50 dark:bg-zinc-100 dark:text-zinc-950 font-medium'
                   : 'text-zinc-500 dark:text-zinc-500 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-zinc-100 dark:hover:bg-zinc-800/50'
               )}
             >

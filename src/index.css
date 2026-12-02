@@ -150,6 +150,44 @@
   .dark .gm-chip { border-color: #3a3833; color: #a8a49c; }
   .dark .gm-chip:hover { border-color: #a8a49c; color: #eceae4; }
   .dark .gm-chip[aria-pressed='true'] { background: #eceae4; border-color: #eceae4; color: #121110; }
+
+  /* Callouts (the campaign hook, next-session banner, import notes, player-view
+     notices): paper with an orange rule on the left — how the marketing site
+     marks things — instead of a pale orange wash. */
+  .gm-callout {
+    background: #eceae4;
+    border: 0;
+    border-left: 3px solid rgb(var(--accent-500));
+    border-radius: 2px;
+  }
+  .dark .gm-callout { background: #1a1917; }
+  .gm-callout-live { border-left-color: #10b981; }
+
+  .scrollbar-none { scrollbar-width: none; }
+  .scrollbar-none::-webkit-scrollbar { display: none; }
+}
+
+/*
+ * Accent washes, neutralised. Orange at low opacity over warm paper reads as
+ * salmon, which doesn't fit the paper-and-ink look. Hover highlights become a
+ * neutral paper tint, and disabled orange buttons go grey instead of peach.
+ * (Prefixed with html so they outrank the generated utility classes.)
+ */
+html .hover\:bg-amber-50:hover,
+html .hover\:bg-amber-500\/5:hover,
+html .hover\:bg-amber-500\/10:hover { background-color: #eceae4; }
+html.dark .dark\:hover\:bg-amber-500\/5:hover,
+html.dark .dark\:hover\:bg-amber-500\/10:hover { background-color: #2b2925; }
+html button.bg-amber-500:disabled,
+html .bg-primary:disabled {
+  background-color: #cbc8c1;
+  color: #5a5751;
+  opacity: 1;
+}
+html.dark button.bg-amber-500:disabled,
+html.dark .bg-primary:disabled {
+  background-color: #2b2925;
+  color: #7a766f;
 }
 
 /* Flat paper ground — no ambient glow (spec-sheet look). */

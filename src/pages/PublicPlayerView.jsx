@@ -294,7 +294,7 @@ export default function PublicPlayerView() {
 
           {/* Previously… */}
           {lastDebriefed?.previous_session_recap && (
-            <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-4">
+            <div className="gm-callout p-4">
               <p className="text-xs font-semibold uppercase tracking-wider text-amber-500 mb-2">Previously…</p>
               <p className="text-sm text-zinc-300 leading-relaxed italic">{lastDebriefed.previous_session_recap}</p>
             </div>

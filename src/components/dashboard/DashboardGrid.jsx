@@ -113,7 +113,7 @@ function WidgetItem({ w, editing, onRemove, onMeasure }) {
       <div ref={ref}>
         {editing ? (
           <div className="rounded-xl ring-2 ring-amber-400/60 dark:ring-amber-500/40 bg-white dark:bg-zinc-900/40 overflow-hidden">
-            <div className="flex items-center justify-between px-2 py-1 bg-amber-50 dark:bg-amber-500/10 cursor-move">
+            <div className="gm-callout flex items-center justify-between px-2 py-1 cursor-move">
               <span className="flex items-center gap-1 text-[11px] font-medium text-amber-700 dark:text-amber-300 truncate">
                 <GripVertical className="w-3.5 h-3.5 flex-shrink-0" /> {w.title}
               </span>

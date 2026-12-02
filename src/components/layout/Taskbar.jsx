@@ -89,7 +89,7 @@ export default function Taskbar({ campaign, currentPageName, startActive, onStar
         className={cn(
           'flex items-center gap-1.5 h-10 sm:h-7 px-2.5 rounded-md text-[15px] font-extrabold tracking-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50',
           startActive
-            ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
+            ? 'bg-zinc-950 text-zinc-50 dark:bg-zinc-100 dark:text-zinc-950'
             : 'text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800/60'
         )}
       >
@@ -142,7 +142,7 @@ export default function Taskbar({ campaign, currentPageName, startActive, onStar
           className={cn(
             'hidden md:flex h-7 w-7 items-center justify-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50',
             windowModeOn
-              ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
+              ? 'bg-zinc-950 text-zinc-50 dark:bg-zinc-100 dark:text-zinc-950'
               : 'text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-700 dark:hover:text-zinc-300'
           )}
         >

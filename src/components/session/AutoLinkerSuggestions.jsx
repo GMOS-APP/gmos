@@ -50,7 +50,7 @@ export default function AutoLinkerSuggestions({ notes, entities, session }) {
   if (!suggestions.length) return null;
 
   return (
-    <div className="mt-3 rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 space-y-2">
+    <div className="gm-callout mt-3 p-3 space-y-2">
       <div className="flex items-center gap-1.5 text-xs text-amber-400 font-semibold">
         <Link2 className="w-3.5 h-3.5" />
         Auto-link suggestions

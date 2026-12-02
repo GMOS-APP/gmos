@@ -117,7 +117,7 @@ export default function PlayerView() {
 
       {/* Last session recap */}
       {lastDebriefed?.previous_session_recap && (
-        <div className="mb-8 rounded-xl border dark:border-amber-500/20 border-amber-200 bg-amber-500/5 p-4">
+        <div className="gm-callout mb-8 p-4">
           <p className="text-xs font-semibold uppercase tracking-wider dark:text-amber-500 text-amber-600 mb-2">Previously…</p>
           <p className="text-sm dark:text-zinc-300 text-zinc-700 leading-relaxed italic">{lastDebriefed.previous_session_recap}</p>
         </div>

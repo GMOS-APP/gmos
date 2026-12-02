@@ -120,7 +120,7 @@ export default function SessionReference({ session, threads = [] }) {
       {/* Strong Start */}
       {session.strong_start && (
         <RefSection icon={Zap} title="Strong Start" color="amber">
-          <div className="bg-amber-500/5 border border-amber-500/20 rounded-lg p-3">
+          <div className="gm-callout p-3">
             <p className="text-xs text-zinc-300 leading-relaxed italic">"{session.strong_start}"</p>
           </div>
         </RefSection>

@@ -37,7 +37,7 @@ export default function AccountTopBar({ currentPageName }) {
               className={cn(
                 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-sm whitespace-nowrap transition-colors',
                 active
-                  ? 'bg-amber-500/15 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 font-medium'
+                  ? 'bg-zinc-950 text-zinc-50 dark:bg-zinc-100 dark:text-zinc-950 font-medium'
                   : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800/50'
               )}
             >
