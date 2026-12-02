@@ -57,7 +57,7 @@ export default function SessionTimer({ session }) {
   };
 
   return (
-    <div className="bg-zinc-950 dark:bg-zinc-900 border-[1.5px] border-zinc-950 dark:border-zinc-700 rounded-lg p-4">
+    <div className="gm-session-timer bg-zinc-950 dark:bg-zinc-900 border-[1.5px] border-zinc-950 dark:border-zinc-700 rounded-lg p-4">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="p-2 rounded-sm border border-zinc-700">

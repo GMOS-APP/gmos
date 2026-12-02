@@ -214,3 +214,28 @@ html.theme-98 .gm-startmenu-item:hover,
 html.theme-98 .gm-startmenu-item:focus-visible { background: var(--r98-navy) !important; color: #fff !important; }
 html.theme-98 .gm-startmenu-item:hover svg,
 html.theme-98 .gm-startmenu-item:focus-visible svg { color: #fff !important; }
+
+/* =====================================================================
+ * Pass 4
+ * ===================================================================== */
+
+/* Tabs keep the plain UI face (the mono rule above is more specific). */
+html.theme-98 .gm-app [role='tab'],
+html.theme-98 .gm-overlay [role='tab'] { font-family: var(--r98-font) !important; }
+
+/* Selected items in the account top bar: a pressed-in button, not a black block. */
+html.theme-98 .gm-taskbar .bg-zinc-950 {
+  background: var(--r98-face) !important; color: #000 !important; box-shadow: var(--r98-sunken); font-weight: 700;
+}
+html.theme-98 .gm-taskbar .bg-zinc-950 svg { color: #000 !important; }
+
+/* Session timer: a sunken LCD readout with green digits. */
+html.theme-98 .gm-session-timer {
+  background: var(--r98-face) !important; border: 0 !important; box-shadow: var(--r98-raised) !important;
+}
+html.theme-98 .gm-session-timer p.font-mono {
+  display: inline-block; background: #000; color: #33ff33 !important; padding: 2px 10px;
+  box-shadow: var(--r98-sunken); text-shadow: 0 0 6px rgba(51, 255, 51, 0.6);
+}
+html.theme-98 .gm-session-timer p:not(.font-mono) { color: #000 !important; }
+html.theme-98 .gm-session-timer svg { color: var(--r98-navy) !important; }
