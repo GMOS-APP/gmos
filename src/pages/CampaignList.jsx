@@ -217,8 +217,8 @@ export default function CampaignList() {
       <div className="w-full max-w-6xl space-y-6">
       <ResumeCard resume={resume} />
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-      <div className="lg:col-span-2 space-y-6 min-w-0">
+      <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_17rem] lg:grid-cols-[minmax(0,1fr)_20rem] gap-6 items-start">
+      <div className="space-y-6 min-w-0">
       {/* Campaign section */}
       <div className="w-full">
 
@@ -273,7 +273,7 @@ export default function CampaignList() {
           <QueryError error={error} onRetry={refetch} title="Couldn't load your campaigns"
             className="border border-dashed border-zinc-300 dark:border-zinc-800 rounded-xl" />
         ) : isLoading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 gap-3">
             {[1, 2].map((i) => (
               <div key={i} className="h-36 rounded-xl bg-zinc-200 dark:bg-zinc-900 animate-pulse" />
             ))}
@@ -304,7 +304,7 @@ export default function CampaignList() {
             </div>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 gap-3">
             <AnimatePresence>
               {campaigns.map((c) => (
                 <motion.div
