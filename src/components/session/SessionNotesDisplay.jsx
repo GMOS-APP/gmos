@@ -121,7 +121,7 @@ export default function SessionNotesDisplay({ session, entities = [], campaignId
 
       {session.strong_start && (
         <Section title="⚡ Strong Start">
-          <div className="p-3.5 rounded-lg bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/25">
+          <div className="gm-callout p-3.5">
             <MDText entityMap={entityMap} campaignId={campaignId} text={session.strong_start} />
           </div>
         </Section>

@@ -124,7 +124,7 @@ export default function DndBeyondImport({ onImport, onCancel, onBulkDone, campai
       </p>
 
       {/* Privacy notice */}
-      <div className="flex items-start gap-3 p-3 rounded-lg border border-amber-500/20 bg-amber-500/5 mb-6">
+      <div className="gm-callout flex items-start gap-3 p-3 mb-6">
         <AlertTriangle className="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5" />
         <p className="text-xs text-amber-300/80 leading-relaxed">
           Each character's privacy must be set to <strong className="text-amber-400">Public</strong> on D&D Beyond.

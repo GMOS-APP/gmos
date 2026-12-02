@@ -81,7 +81,7 @@ function CampaignBrief({ campaign }) {
             </div>
           ))}
           {hook && (
-            <div className="rounded-lg border-l-2 border-amber-500/50 bg-amber-500/5 dark:bg-amber-500/[0.07] pl-3.5 pr-3 py-2.5">
+            <div className="gm-callout pl-3.5 pr-3 py-2.5">
               <div className="flex items-center gap-1.5 mb-1">
                 <Sparkles className="w-3.5 h-3.5 text-amber-500" />
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">The Hook</h3>
@@ -190,19 +190,19 @@ export default function CampaignDashboard() {
   // routes it to the Tools section of the Add menu.
   const sessionBanner = currentSession && (
     <div className={cn(
-      'rounded-xl border p-4 flex flex-wrap items-center gap-4 h-full',
+      'p-4 flex flex-wrap items-center gap-4 h-full',
       inProgressSession
-        ? 'bg-emerald-50 dark:bg-emerald-500/5 border-emerald-300 dark:border-emerald-500/20'
-        : 'bg-amber-50 dark:bg-amber-500/5 border-amber-300 dark:border-amber-500/20',
+        ? 'gm-callout gm-callout-live'
+        : 'gm-callout',
     )}>
-      <div className={cn('p-2.5 rounded-lg', inProgressSession ? 'bg-emerald-100 dark:bg-emerald-500/10' : 'bg-amber-100 dark:bg-amber-500/10')}>
+      <div className="p-2.5 rounded-sm border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950">
         {inProgressSession
           ? <Activity className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
           : <CalendarDays className="w-5 h-5 text-amber-600 dark:text-amber-400" />}
       </div>
       <div className="flex-1 min-w-0">
-        <p className={cn('text-sm font-semibold', inProgressSession ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300')}>
-          {inProgressSession ? '🎲 Session In Progress' : '📅 Next Session Ready'}
+        <p className={cn('text-[11px] font-medium uppercase tracking-widest', inProgressSession ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400')}>
+          {inProgressSession ? 'Session in progress' : 'Next session ready'}
         </p>
         <p className="text-xs text-zinc-700 dark:text-zinc-400 mt-0.5 truncate">
           Session #{currentSession.session_number}{currentSession.title ? ` — ${currentSession.title}` : ''}

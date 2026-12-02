@@ -44,7 +44,7 @@ export default function TrayTools({ campaignId }) {
             className={cn(
               'h-7 w-7 flex items-center justify-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50',
               active === id
-                ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
+                ? 'bg-zinc-950 text-zinc-50 dark:bg-zinc-100 dark:text-zinc-950'
                 : 'text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-700 dark:hover:text-zinc-300'
             )}
           >

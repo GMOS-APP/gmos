@@ -28,7 +28,7 @@ export default function TokenMenu({ token, onChange, onRemove, onClose }) {
   const numOrNull = (v) => (v === '' ? null : Math.max(0, parseInt(v, 10) || 0));
 
   return (
-    <div className="mb-3 rounded-lg border border-amber-500/40 bg-amber-500/5 dark:bg-amber-500/[0.04] p-2.5 space-y-2">
+    <div className="gm-callout mb-3 p-2.5 space-y-2">
       <div className="flex flex-wrap items-center gap-2">
         <input
           value={token.label || ''}
