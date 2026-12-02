@@ -19,7 +19,8 @@ export default function SignupAlertWatcher() {
   const navigate = useNavigate();
 
   const onResult = useCallback(({ signups, total }) => {
-    if (!signups.length) return;
+    // A poll that started before an account switch must not land in the next account's tray.
+    if (!isAdmin || !signups.length) return;
     // Advance the marker to the newest signup's exact DB timestamp (newest first).
     writeMarker(ALERTED_KEY, signups[0].created_at);
     const { fresh, ids } = freshSignups(signups, readIds());
@@ -37,7 +38,7 @@ export default function SignupAlertWatcher() {
         n.onclick = () => { window.focus(); navigate('/admin/users'); n.close(); };
       } catch { /* some browsers only allow notifications from a service worker */ }
     }
-  }, [notifications, navigate]);
+  }, [isAdmin, notifications, navigate]);
 
   // Keep polling in a background tab when desktop alerts are on — that's when they matter.
   useRecentSignups(ALERTED_KEY, { enabled: isAdmin, onResult, pollWhenHidden: desktopAlertsEnabled });
