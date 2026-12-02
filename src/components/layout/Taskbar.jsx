@@ -79,7 +79,7 @@ export default function Taskbar({ campaign, currentPageName, startActive, onStar
   };
 
   return (
-    <header className="flex items-center gap-2 h-12 sm:h-10 px-2 border-b border-zinc-200 dark:border-zinc-800/70 bg-white dark:bg-zinc-950 flex-shrink-0 z-30 select-none">
+    <header className="flex items-center gap-2 h-12 sm:h-10 px-2 border-b-[1.5px] border-zinc-950 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-950 flex-shrink-0 z-30 select-none">
       <button
         data-start-button
         data-tour="start"
@@ -87,14 +87,14 @@ export default function Taskbar({ campaign, currentPageName, startActive, onStar
         aria-label="Toggle menu"
         title="Toggle menu"
         className={cn(
-          'flex items-center gap-1.5 h-10 sm:h-7 px-2.5 rounded-md text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50',
+          'flex items-center gap-1.5 h-10 sm:h-7 px-2.5 rounded-md text-[15px] font-extrabold tracking-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50',
           startActive
             ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
             : 'text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800/60'
         )}
       >
         <LayoutGrid className="w-4 h-4 text-amber-500" />
-        <span>GM<span className="text-amber-500">/OS</span></span>
+        <span>GM<span className="text-amber-500">/</span>OS</span>
       </button>
       <BetaBadge className="hidden sm:inline-flex flex-shrink-0" />
 
@@ -116,7 +116,7 @@ export default function Taskbar({ campaign, currentPageName, startActive, onStar
         : <span className="flex-1 min-w-0 px-1 text-sm font-semibold text-zinc-700 dark:text-zinc-300 truncate">{titleOf(`/${currentPageName}`)}</span>}
 
       {/* System tray */}
-      <div data-tour="tray" className="ml-auto flex items-center gap-0.5 pl-1 pr-1 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/60">
+      <div data-tour="tray" className="ml-auto flex items-center gap-0.5 pl-1 pr-1 rounded-sm border border-zinc-950/80 dark:border-zinc-700 bg-white dark:bg-zinc-900">
         <button
           data-tour="search"
           onClick={onSearch}

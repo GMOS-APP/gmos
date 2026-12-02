@@ -33,16 +33,16 @@ export default function AuthPanel({ id }) {
   };
 
   return (
-    <div id={id} className="w-full max-w-sm rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 backdrop-blur p-6 shadow-xl">
-      <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 mb-1">Sign in to GM/OS</p>
-      <p className="text-xs text-zinc-500 dark:text-zinc-500 mb-5">Free to start. No card required.</p>
+    <div id={id} className="w-full max-w-sm border-[1.5px] border-zinc-950 dark:border-zinc-500 bg-white dark:bg-zinc-900 p-6 shadow-[5px_5px_0_0_rgba(22,21,18,0.85)] dark:shadow-[5px_5px_0_0_rgba(0,0,0,0.75)]">
+      <p className="text-[26px] leading-none font-extrabold uppercase tracking-tight [font-stretch:72%] text-zinc-950 dark:text-zinc-100 mb-2">Sign in to GM/OS</p>
+      <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-zinc-600 dark:text-zinc-400 mb-6">Free to start · no card required</p>
 
       <Button
         type="button"
         onClick={handleGoogleSignIn}
         disabled={googleLoading}
         variant="outline"
-        className="w-full bg-white dark:bg-zinc-900 border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2"
+        className="w-full h-12 rounded-none border-[1.5px] bg-white dark:bg-zinc-900 border-zinc-950 dark:border-zinc-400 text-zinc-950 dark:text-zinc-100 font-semibold hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2"
       >
         {googleLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <GoogleIcon />}
         Continue with Google
@@ -50,7 +50,7 @@ export default function AuthPanel({ id }) {
 
       {error && <p className="mt-4 text-sm text-red-500 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">{error}</p>}
 
-      <p className="mt-4 text-center text-[11px] text-zinc-400 dark:text-zinc-600">More sign-in options coming soon.</p>
+      <p className="mt-4 text-center font-mono text-[11px] text-zinc-500 dark:text-zinc-500">More sign-in options coming soon.</p>
     </div>
   );
 }

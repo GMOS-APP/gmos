@@ -17,8 +17,8 @@
     --accent-800: 156 40 16;
     --accent-900: 126 37 17;
     --accent-950: 69 18 6;
-    --background: 30 6% 95%;
-    --foreground: 0 0% 9%;
+    --background: 45 13% 91%;
+    --foreground: 40 8% 8%;
     --card: 0 0% 100%;
     --card-foreground: 0 0% 9%;
     --popover: 0 0% 100%;
@@ -33,15 +33,15 @@
     --accent-foreground: 13 85% 30%;
     --destructive: 0 84% 55%;
     --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 88%;
-    --input: 0 0% 88%;
+    --border: 40 6% 78%;
+    --input: 40 6% 78%;
     --ring: 13 96% 42%;
     --chart-1: 13 96% 50%;
     --chart-2: 173 58% 39%;
     --chart-3: 197 37% 36%;
     --chart-4: 43 74% 56%;
     --chart-5: 27 87% 55%;
-    --radius: 0.375rem;
+    --radius: 3px;
     --success: 142 76% 36%;
     --success-foreground: 0 0% 100%;
     --warning: 13 96% 42%;
@@ -61,7 +61,7 @@
 
   .dark {
     --background: 30 6% 7%;
-    --foreground: 0 0% 93%;
+    --foreground: 45 13% 91%;
     --card: 30 5% 10%;
     --card-foreground: 0 0% 93%;
     --popover: 30 5% 10%;
@@ -76,15 +76,15 @@
     --accent-foreground: 0 0% 93%;
     --destructive: 0 72% 58%;
     --destructive-foreground: 0 0% 98%;
-    --border: 30 5% 18%;
-    --input: 30 5% 18%;
+    --border: 34 6% 19%;
+    --input: 34 6% 19%;
     --ring: 13 96% 50%;
     --chart-1: 13 96% 50%;
     --chart-2: 173 58% 45%;
     --chart-3: 197 37% 55%;
     --chart-4: 43 74% 66%;
     --chart-5: 27 87% 67%;
-    --radius: 0.375rem;
+    --radius: 3px;
     --success: 142 70% 45%;
     --success-foreground: 30 6% 7%;
     --warning: 13 96% 50%;
@@ -110,7 +110,7 @@
 
   html {
     font-size: 18px;
-    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    font-family: 'Archivo', 'Inter', ui-sans-serif, system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -118,21 +118,34 @@
   body {
     @apply bg-background text-foreground;
     font-size: 18px;
-    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    font-family: 'Archivo', 'Inter', ui-sans-serif, system-ui, sans-serif;
   }
 }
 
-/* Ambient background gradients */
-body {
-  background:
-    radial-gradient(ellipse 80% 40% at 50% -5%, hsl(13 85% 90% / 0.15) 0%, transparent 70%),
-    hsl(var(--background));
-}
+/* Flat paper ground — no ambient glow (spec-sheet look). */
+body { background: hsl(var(--background)); }
 
-.dark body {
-  background:
-    radial-gradient(ellipse 80% 40% at 50% -5%, hsl(13 70% 12% / 0.20) 0%, transparent 70%),
-    hsl(var(--background));
+/*
+ * App-wide type system (shared with the marketing site). The app has no single
+ * heading or label component, so these two rules carry the look everywhere:
+ *  - page and entity titles (h1) set in condensed Archivo, uppercase;
+ *  - the many small uppercase, letter-spaced section labels set in mono.
+ * Headings are scoped to .gm-app (the app shell); labels apply everywhere
+ * except the marketing pages (.mk), so menus and dialogs rendered in portals
+ * outside the shell match too.
+ */
+.gm-app h1 {
+  font-stretch: 72%;
+  font-weight: 850;
+  letter-spacing: -0.02em;
+  line-height: 0.95;
+  text-transform: uppercase;
+  word-spacing: 0.06em;
+}
+.uppercase:is(.tracking-wide, .tracking-wider, .tracking-widest):not(.mk *) {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 500;
+  letter-spacing: 0.1em;
 }
 
 /* Custom scrollbar */
@@ -144,11 +157,11 @@ body {
   background: hsl(var(--background));
 }
 ::-webkit-scrollbar-thumb {
-  background: hsl(0 0% 75%);
-  border-radius: 3px;
+  background: #cbc8c1;
+  border-radius: 0;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: hsl(0 0% 60%);
+  background: #a8a49c;
 }
 .dark ::-webkit-scrollbar-thumb {
   background: hsl(30 5% 28%);
