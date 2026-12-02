@@ -1,10 +1,26 @@
 import React from 'react';
-import { useParams, Link } from 'react-router-dom';
-import MarketingShell, { MarketingCTA } from '@/components/layout/MarketingShell';
+import { useParams } from 'react-router-dom';
+import MarketingShell, { MarketingCTA, SectionTitle } from '@/components/layout/MarketingShell';
+import { PageHead, IndexList, Faq } from '@/components/marketing/PageParts';
 import PageNotFound from '@/lib/PageNotFound';
 import { useSeo } from '@/lib/useSeo';
 import { getComparison, COMPARISONS, PRICING_BLURB, SITE, comparisonFaq } from '@/lib/seoPages';
-import { Check, ArrowRight } from 'lucide-react';
+
+/** @param {{ title: string, items: string[], mark: string, muted?: boolean }} props */
+function TradeOffs({ title, items, mark, muted = false }) {
+  return (
+    <div>
+      <h3 className="mk-h3">{title}</h3>
+      <ul style={{ listStyle: 'none', margin: '14px 0 0', padding: 0 }}>
+        {items.map((w) => (
+          <li key={w} className={muted ? 'mk-body' : undefined} style={{ display: 'grid', gridTemplateColumns: '20px 1fr', gap: 6, padding: '10px 0', borderTop: '1px solid var(--mk-rule)', fontSize: 15, lineHeight: 1.5 }}>
+            <span className={muted ? 'mk-muted' : 'mk-accent'} aria-hidden>{mark}</span>{w}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 // Renders a single "GM/OS vs <competitor>" / "<competitor> alternative" page from
 // the shared seoPages data. Public, pre-auth, and prerendered for SEO at build.
@@ -37,98 +53,64 @@ export default function ComparisonPage() {
   if (!data) return <PageNotFound />;
 
   return (
-    <MarketingShell width="max-w-4xl">
-      <nav className="text-xs text-zinc-400 dark:text-zinc-600 mb-4">
-        <Link to="/compare" className="hover:underline">Compare</Link>
-        <span className="mx-1.5">/</span>
-        <span>{data.competitor} alternative</span>
-      </nav>
+    <MarketingShell>
+      <PageHead
+        crumbs={[{ label: 'Compare', to: '/compare' }, { label: `${data.competitor} alternative` }]}
+        title={data.h1}
+        lede={data.intro}
+        cta="Try GM/OS free"
+        note="NO CREDIT CARD REQUIRED"
+        ctaLocation={`compare:${data.slug}`}
+      />
 
-      <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100 leading-tight">{data.h1}</h1>
-      <p className="mt-5 text-lg text-zinc-600 dark:text-zinc-400 leading-relaxed">{data.intro}</p>
-      <div className="mt-7 flex flex-wrap items-center gap-3">
-        <Link to="/login" className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-semibold transition-colors">
-          Try GM/OS free <ArrowRight className="w-4 h-4" />
-        </Link>
-        <span className="text-xs text-zinc-500 dark:text-zinc-500">No credit card required.</span>
-      </div>
-
-      {/* Comparison table */}
-      <h2 className="mt-14 text-xl font-bold text-zinc-900 dark:text-zinc-100">GM/OS vs {data.competitor} at a glance</h2>
-      <div className="mt-4 overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-800/70">
-        <table className="w-full text-sm border-collapse min-w-[36rem]">
-          <thead>
-            <tr className="bg-zinc-50 dark:bg-zinc-900/60 text-left">
-              <th className="px-4 py-3 font-semibold text-zinc-500 dark:text-zinc-400 w-1/3">Feature</th>
-              <th className="px-4 py-3 font-semibold text-amber-600 dark:text-amber-400">GM/OS</th>
-              <th className="px-4 py-3 font-semibold text-zinc-700 dark:text-zinc-300">{data.competitor}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {data.rows.map((r) => (
-              <tr key={r.feature} className="border-t border-zinc-100 dark:border-zinc-800/60">
-                <td className="px-4 py-3 text-zinc-700 dark:text-zinc-300 font-medium">{r.feature}</td>
-                <td className="px-4 py-3 text-zinc-600 dark:text-zinc-400">{r.gmos}</td>
-                <td className="px-4 py-3 text-zinc-500 dark:text-zinc-500">{r.competitor}</td>
+      <section style={{ marginTop: 64 }}>
+        <SectionTitle num="01">At a glance</SectionTitle>
+        <div className="mk-table-wrap">
+          <table className="mk-table" style={{ minWidth: 560 }}>
+            <thead>
+              <tr>
+                <th scope="col" style={{ width: '34%' }}>Spec</th>
+                <th scope="col" className="mk-th-us">GM/OS</th>
+                <th scope="col">{data.competitor}</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      {/* Wins / honest trade-offs */}
-      <div className="mt-12 grid gap-6 sm:grid-cols-2">
-        <div className="rounded-xl border border-emerald-300/50 dark:border-emerald-500/20 bg-emerald-50/40 dark:bg-emerald-500/5 p-5">
-          <h3 className="font-semibold text-zinc-900 dark:text-zinc-100 mb-3">Where GM/OS wins</h3>
-          <ul className="space-y-2.5">
-            {data.gmosWins.map((w) => (
-              <li key={w} className="flex items-start gap-2 text-sm text-zinc-700 dark:text-zinc-300">
-                <Check className="w-4 h-4 text-emerald-500 flex-shrink-0 mt-0.5" /> {w}
-              </li>
-            ))}
-          </ul>
+            </thead>
+            <tbody>
+              {data.rows.map((r) => (
+                <tr key={r.feature}>
+                  <td>{r.feature}</td>
+                  <td>{r.gmos}</td>
+                  <td className="mk-td-them">{r.competitor}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
-        <div className="rounded-xl border border-zinc-200 dark:border-zinc-800/70 bg-white dark:bg-zinc-900/40 p-5">
-          <h3 className="font-semibold text-zinc-900 dark:text-zinc-100 mb-3">Where {data.competitor} wins</h3>
-          <ul className="space-y-2.5">
-            {data.competitorWins.map((w) => (
-              <li key={w} className="flex items-start gap-2 text-sm text-zinc-600 dark:text-zinc-400">
-                <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-zinc-400 dark:bg-zinc-600 flex-shrink-0" /> {w}
-              </li>
-            ))}
-          </ul>
+      </section>
+
+      <section style={{ marginTop: 64 }}>
+        <SectionTitle num="02">Honest trade-offs</SectionTitle>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 380px), 1fr))', gap: 40 }}>
+          <TradeOffs title="Where GM/OS wins" items={data.gmosWins} mark="●" />
+          <TradeOffs title={`Where ${data.competitor} wins`} items={data.competitorWins} mark="○" muted />
         </div>
-      </div>
+        <div style={{ marginTop: 40, padding: '24px 0', borderTop: '1.5px solid var(--mk-line)', borderBottom: '1.5px solid var(--mk-line)' }}>
+          <h3 className="mk-h3">Which should you pick?</h3>
+          <p className="mk-body" style={{ margin: '8px 0 0', fontSize: 17, lineHeight: 1.6 }}>{data.bestFor}</p>
+          <p className="mk-mono mk-muted" style={{ margin: '12px 0 0', fontSize: 12, lineHeight: 1.6 }}>{PRICING_BLURB}</p>
+        </div>
+      </section>
 
-      <div className="mt-8 rounded-xl border border-zinc-200 dark:border-zinc-800/70 p-5">
-        <h3 className="font-semibold text-zinc-900 dark:text-zinc-100 mb-1.5">Which should you pick?</h3>
-        <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">{data.bestFor}</p>
-        <p className="mt-3 text-sm text-zinc-500 dark:text-zinc-500 leading-relaxed">{PRICING_BLURB}</p>
-      </div>
+      <section style={{ marginTop: 64 }}>
+        <SectionTitle num="03">Questions</SectionTitle>
+        <Faq items={faq} />
+      </section>
 
-      {/* FAQ */}
-      <h2 className="mt-14 text-xl font-bold text-zinc-900 dark:text-zinc-100 mb-4">FAQ</h2>
-      <div className="space-y-2">
-        {faq.map(({ q, a }) => (
-          <details key={q} className="group rounded-lg border border-zinc-200 dark:border-zinc-800/60 bg-white dark:bg-zinc-900/40 px-4 py-3">
-            <summary className="flex items-center justify-between cursor-pointer list-none text-sm font-medium text-zinc-800 dark:text-zinc-200">
-              {q}
-              <span className="ml-3 text-zinc-400 transition-transform group-open:rotate-45">+</span>
-            </summary>
-            <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">{a}</p>
-          </details>
-        ))}
-      </div>
-
-      {/* Other comparisons */}
-      <h2 className="mt-14 text-sm font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-600 mb-3">Compare with other tools</h2>
-      <div className="flex flex-wrap gap-2">
-        {COMPARISONS.filter((c) => c.slug !== data.slug).map((c) => (
-          <Link key={c.slug} to={`/compare/${c.slug}`} className="text-sm px-3 py-1.5 rounded-full border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:border-amber-500/40 hover:text-amber-600 dark:hover:text-amber-400 transition-colors">
-            {c.competitor} alternative
-          </Link>
-        ))}
-      </div>
+      <section style={{ marginTop: 64 }}>
+        <SectionTitle num="04">Other comparisons</SectionTitle>
+        <IndexList
+          items={COMPARISONS.filter((c) => c.slug !== data.slug).map((c) => ({ to: `/compare/${c.slug}`, title: `GM/OS vs ${c.competitor}` }))}
+        />
+      </section>
 
       <MarketingCTA />
     </MarketingShell>

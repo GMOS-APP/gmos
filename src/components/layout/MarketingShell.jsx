@@ -1,59 +1,143 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
-import BetaBadge from '@/components/common/BetaBadge';
+import React, { useEffect, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import ThemeToggle from '@/components/ui/ThemeToggle';
 import { track } from '@/lib/analytics';
+import '@/components/marketing/marketing.css';
 
-// Public marketing chrome (header + footer) for the blog and other pre-auth pages.
-export default function MarketingShell({ children, width = 'max-w-3xl' }) {
+/** @type {Array<{ num: string, label: string, to: any, match: string|null }>} */
+const NAV = [
+  { num: '01', label: 'Features', to: '/features', match: '/features' },
+  { num: '02', label: 'Compare', to: '/compare', match: '/compare' },
+  { num: '03', label: 'Pricing', to: { pathname: '/', hash: '#pricing' }, match: null },
+  { num: '04', label: 'Field notes', to: '/blog', match: '/blog' },
+];
+
+export function Wordmark({ size = 22 }) {
   return (
-    <div className="min-h-screen flex flex-col bg-white dark:bg-zinc-950 text-zinc-800 dark:text-zinc-200">
-      <header className="sticky top-0 z-20 flex items-center gap-3 px-4 sm:px-6 h-14 border-b border-zinc-200/70 dark:border-zinc-800/60 bg-white/80 dark:bg-zinc-950/80 backdrop-blur">
-        <Link to="/" className="flex items-center gap-2">
-          <span className="text-lg font-bold tracking-wide text-zinc-900 dark:text-zinc-100">
-            GM<span className="text-amber-500">/OS</span>
-          </span>
-          <BetaBadge />
-        </Link>
-        <nav className="ml-auto flex items-center gap-4 text-sm">
-          <Link to="/features" className="hidden sm:inline font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors">Features</Link>
-          <Link to="/compare" className="hidden sm:inline font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors">Compare</Link>
-          <Link to="/blog" className="font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors">Blog</Link>
-          <ThemeToggle />
-          <Link to="/login" className="font-medium px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 transition-colors">Sign in</Link>
-        </nav>
+    <span className="mk-wordmark-text" style={{ fontSize: size }}>
+      GM<span className="mk-accent">/</span>OS
+    </span>
+  );
+}
+
+/** The primary call to action: ink block with an accent square. */
+export function CtaButton({ to = '/login', children = 'Get started free', location: where = 'marketing' }) {
+  return (
+    <Link to={to} className="mk-btn" onClick={() => track('get_started_clicked', { location: where })}>
+      {children} <span className="mk-btn-dot" aria-hidden />
+    </Link>
+  );
+}
+
+/**
+ * Numbered section heading, e.g. "01  IN USE".
+ * @param {{ num?: string, children: React.ReactNode, id?: string, className?: string }} props
+ */
+export function SectionTitle({ num, children, id = undefined, className = '' }) {
+  return (
+    <h2 id={id} className={`mk-h2 ${className}`}>
+      {num && <span className="mk-h2-num">{num}</span>}
+      {children}
+    </h2>
+  );
+}
+
+/**
+ * Public marketing chrome for the landing page, features, compare and the blog.
+ * `width` wraps children in the standard column; pass null for full-bleed pages
+ * that lay out their own sections (the landing page and the blog index).
+ */
+export default function MarketingShell({ children, width = 'default' }) {
+  const { pathname } = useLocation();
+  const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => { setMenuOpen(false); }, [pathname]);
+
+  /** @returns {'page' | undefined} */
+  const current = (item) => (item.match && pathname.startsWith(item.match) ? 'page' : undefined);
+
+  return (
+    <div className="mk">
+      <header className="mk-header">
+        <div className="mk-wrap mk-header-row">
+          <Link to="/" className="mk-wordmark" aria-label="GM/OS home">
+            <Wordmark />
+            <span className="mk-beta">BETA</span>
+          </Link>
+          <nav className="mk-nav" aria-label="Main">
+            {NAV.map((item) => (
+              <Link key={item.num} to={item.to} aria-current={current(item)}>
+                <span className="mk-nav-num">{item.num}</span> {item.label}
+              </Link>
+            ))}
+          </nav>
+          <button
+            type="button"
+            className="mk-btn-line mk-menu-btn"
+            aria-expanded={menuOpen}
+            aria-controls="mk-menu"
+            onClick={() => setMenuOpen((v) => !v)}
+          >
+            {menuOpen ? 'Close' : 'Menu'}
+          </button>
+          <span className="mk-theme"><ThemeToggle className="" /></span>
+          <Link to="/login" className="mk-btn-line mk-header-signin">Sign in →</Link>
+        </div>
+        <div id="mk-menu" className="mk-menu-panel" data-open={menuOpen}>
+          <nav className="mk-wrap" aria-label="Menu">
+            {NAV.map((item) => (
+              <Link key={item.num} to={item.to} aria-current={current(item)} onClick={() => setMenuOpen(false)}>
+                <span className="mk-nav-num">{item.num}</span> {item.label}
+              </Link>
+            ))}
+            <Link to="/login">Sign in →</Link>
+          </nav>
+        </div>
       </header>
 
-      <main className={`flex-1 w-full ${width} mx-auto px-4 sm:px-6 py-10`}>{children}</main>
+      <main className="flex-1">
+        {width === null ? children : (
+          <div className={`mk-wrap ${width === 'narrow' ? 'mk-wrap-narrow' : ''}`} style={{ paddingTop: 56, paddingBottom: 72 }}>
+            {children}
+          </div>
+        )}
+      </main>
 
-      <footer className="mt-auto px-4 sm:px-6 py-6 border-t border-zinc-200/70 dark:border-zinc-800/60">
-        <div className="max-w-3xl mx-auto flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-zinc-400 dark:text-zinc-600">
-          <Link to="/" className="hover:text-zinc-600 dark:hover:text-zinc-400 hover:underline">Home</Link>
-          <Link to="/features" className="hover:text-zinc-600 dark:hover:text-zinc-400 hover:underline">Features</Link>
-          <Link to="/compare" className="hover:text-zinc-600 dark:hover:text-zinc-400 hover:underline">Compare</Link>
-          <Link to="/blog" className="hover:text-zinc-600 dark:hover:text-zinc-400 hover:underline">Blog</Link>
-          <Link to="/PrivacyPolicy" className="hover:text-zinc-600 dark:hover:text-zinc-400 hover:underline">Privacy</Link>
-          <Link to="/Terms" className="hover:text-zinc-600 dark:hover:text-zinc-400 hover:underline">Terms</Link>
-          <span className="ml-auto">© {new Date().getFullYear()} GM/OS</span>
+      <footer className="mk-section" style={{ overflow: 'hidden' }}>
+        <div className="mk-wrap" style={{ paddingTop: 48, paddingBottom: 32 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 32, flexWrap: 'wrap' }}>
+            <p aria-hidden style={{ margin: 0, fontWeight: 900, fontStretch: '62%', fontSize: 'clamp(88px, 16vw, 232px)', lineHeight: 0.8, letterSpacing: '-0.04em' }}>
+              GM<span className="mk-accent">/</span>OS
+            </p>
+            <CtaButton location="footer_cta" />
+          </div>
+          <nav aria-label="Footer" className="mk-label" style={{ marginTop: 36, paddingTop: 16, borderTop: '1px solid var(--mk-rule)', display: 'flex', gap: '4px 24px', flexWrap: 'wrap', fontSize: 11, letterSpacing: '0.08em' }}>
+            <Link to="/features" className="mk-monolink" style={{ textDecoration: 'none' }}>Features</Link>
+            <Link to="/compare" className="mk-monolink" style={{ textDecoration: 'none' }}>Compare</Link>
+            <Link to="/blog" className="mk-monolink" style={{ textDecoration: 'none' }}>Field notes</Link>
+            <Link to="/Help" className="mk-monolink" style={{ textDecoration: 'none' }}>User manual</Link>
+            <Link to="/PrivacyPolicy" className="mk-monolink" style={{ textDecoration: 'none' }}>Privacy</Link>
+            <Link to="/Terms" className="mk-monolink" style={{ textDecoration: 'none' }}>Terms</Link>
+            <span className="mk-muted" style={{ marginLeft: 'auto', minHeight: 44, display: 'inline-flex', alignItems: 'center' }}>© {new Date().getFullYear()} GM/OS</span>
+          </nav>
+          <p className="mk-muted" style={{ margin: '18px 0 0', fontSize: 12, lineHeight: 1.6, maxWidth: 760 }}>
+            Includes the Lazy GM&apos;s Resource Document (CC BY 4.0, Michael E. Shea / SlyFlourish.com), the D&amp;D SRD 5.1
+            (CC BY 4.0, Wizards of the Coast), and Open5e content.
+          </p>
         </div>
       </footer>
     </div>
   );
 }
 
-// Shared call-to-action band used at the foot of every SEO landing page.
+// Closing call to action for the feature and comparison pages.
 export function MarketingCTA({ heading = 'Ready to run your best sessions?', sub = 'Start free — one campaign, every feature, no credit card.' }) {
   return (
-    <div className="mt-14 rounded-2xl border border-amber-500/30 bg-amber-50/50 dark:bg-amber-500/[0.06] px-6 py-10 text-center">
-      <h2 className="text-2xl font-bold text-zinc-900 dark:text-zinc-100 mb-2">{heading}</h2>
-      <p className="text-sm text-zinc-500 dark:text-zinc-400 mb-6">{sub}</p>
-      <Link
-        to="/login"
-        onClick={() => track('get_started_clicked', { location: 'marketing_cta' })}
-        className="inline-flex items-center px-6 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-semibold transition-colors"
-      >
-        Get started free
-      </Link>
-    </div>
+    <section style={{ marginTop: 72, paddingTop: 40, borderTop: '1.5px solid var(--mk-line)', display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'flex-end', justifyContent: 'space-between' }}>
+      <div style={{ maxWidth: 560 }}>
+        <h2 className="mk-h2" style={{ marginBottom: 12 }}>{heading}</h2>
+        <p className="mk-lede" style={{ fontSize: 17 }}>{sub}</p>
+      </div>
+      <CtaButton location="marketing_cta" />
+    </section>
   );
 }
