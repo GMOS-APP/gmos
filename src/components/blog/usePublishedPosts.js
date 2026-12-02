@@ -26,3 +26,23 @@ export function usePublishedPosts() {
     return buildFieldNotes(posts);
   }, [posts]);
 }
+
+/**
+ * The newest `limit` published posts — title, slug and date only — for small
+ * lists such as the welcome screen's GM tips. `posts` is null while loading.
+ */
+export function useLatestPosts(limit = 3) {
+  const [posts, setPosts] = useState(null);
+  useEffect(() => {
+    let active = true;
+    supabase
+      .from('blog_posts')
+      .select('slug, title, published_at')
+      .eq('published', true)
+      .order('published_at', { ascending: false })
+      .limit(limit)
+      .then(({ data }) => { if (active) setPosts(data || []); });
+    return () => { active = false; };
+  }, [limit]);
+  return posts;
+}
