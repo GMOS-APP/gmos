@@ -121,6 +121,7 @@ export default function Taskbar({ campaign, currentPageName, startActive, onStar
           onClick={onSearch}
           title={`Search (${MOD_LABEL}K)`}
           aria-label="Search"
+          data-tray-anim="search"
           className="h-10 w-10 sm:h-7 sm:w-7 flex items-center justify-center rounded-md text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-700 dark:hover:text-zinc-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50"
         >
           <Search className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
@@ -129,6 +130,7 @@ export default function Taskbar({ campaign, currentPageName, startActive, onStar
           onClick={() => open(createPageUrl('Help'))}
           title="Manual"
           aria-label="Manual"
+          data-tray-anim="help"
           className="h-10 w-10 sm:h-7 sm:w-7 flex items-center justify-center rounded-md text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-700 dark:hover:text-zinc-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50"
         >
           <HelpCircle className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
@@ -137,6 +139,7 @@ export default function Taskbar({ campaign, currentPageName, startActive, onStar
           onClick={toggleWindowMode}
           title={windowModeOn ? 'Window mode: on (click for full-screen pages)' : 'Window mode: off (click for floating windows)'}
           aria-label="Toggle desktop window mode"
+          data-tray-anim="pop"
           aria-pressed={windowModeOn}
           className={cn(
             'hidden md:flex h-7 w-7 items-center justify-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50',
@@ -164,7 +167,9 @@ export default function Taskbar({ campaign, currentPageName, startActive, onStar
           title={now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
           className="hidden md:inline px-2 font-mono text-[11px] tabular-nums text-zinc-600 dark:text-zinc-400 cursor-default"
         >
-          {time}
+          {time.split(':').map((part, i) => (
+            <React.Fragment key={i}>{i > 0 && <span className="tray-colon">:</span>}{part}</React.Fragment>
+          ))}
         </span>
       </div>
       <PlusPill source="taskbar" className="hidden sm:inline-flex flex-shrink-0" />

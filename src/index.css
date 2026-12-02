@@ -298,3 +298,48 @@ body { background: hsl(var(--background)); }
 @media (prefers-reduced-motion: reduce) {
   .gmos-eq[data-playing='true'] > span { animation: none; }
 }
+
+/* System-tray icon motion. Each tray button names its animation with
+   data-tray-anim; it plays once on hover (pointer devices only) or keyboard
+   focus. All of it is off under prefers-reduced-motion. */
+[data-tray-anim] > svg { transition: transform 0.12s ease; }
+[data-tray-anim]:active > svg { transform: scale(0.85); }
+@media (hover: hover) {
+  [data-tray-anim='search']:hover > svg { animation: tray-search 0.55s ease-in-out; }
+  [data-tray-anim='help']:hover > svg { animation: tray-wobble 0.6s ease-in-out; }
+  [data-tray-anim='pop']:hover > svg { animation: tray-pop 0.4s ease-out; }
+  [data-tray-anim='dice']:hover > svg { animation: tray-roll 0.6s cubic-bezier(0.3, 0.7, 0.4, 1.2); }
+  [data-tray-anim='timer']:hover > svg { animation: tray-alarm 0.6s ease-in-out; }
+  [data-tray-anim='wand']:hover > svg { animation: tray-wave 0.6s ease-in-out; transform-origin: 20% 80%; }
+  [data-tray-anim='nudge']:hover > svg { animation: tray-nudge 0.45s ease-in-out; }
+  [data-tray-anim='music']:hover > svg { animation: tray-hop 0.5s ease-out; }
+  [data-tray-anim='bell']:hover > svg { animation: tray-ring 0.8s ease-in-out; transform-origin: 50% 10%; }
+  [data-tray-anim='theme']:hover > svg { animation: tray-tilt 0.6s ease-in-out; }
+}
+[data-tray-anim]:focus-visible > svg { animation: tray-pop 0.4s ease-out; }
+/* A new notification rings the bell by itself. */
+[data-tray-anim='bell'][data-ringing='true'] > svg { animation: tray-ring 1s ease-in-out; transform-origin: 50% 10%; }
+/* The sun/moon spins in when the theme changes (wins over the hover tilt). */
+[data-tray-anim] > svg.tray-swap, .tray-swap { animation: tray-swap 0.45s cubic-bezier(0.3, 0.7, 0.4, 1.2); }
+/* Taskbar clock: blinking colon. */
+.tray-colon { animation: tray-blink 2s steps(1, end) infinite; }
+
+@keyframes tray-search { 0%, 100% { transform: none; } 35% { transform: translate(-1px, -1px) rotate(-14deg) scale(1.12); } 70% { transform: translate(1px, 0) rotate(6deg); } }
+@keyframes tray-wobble { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-14deg); } 40% { transform: rotate(10deg); } 60% { transform: rotate(-6deg); } 80% { transform: rotate(3deg); } }
+@keyframes tray-pop { 0%, 100% { transform: scale(1); } 45% { transform: scale(1.22); } 75% { transform: scale(0.94); } }
+@keyframes tray-roll { 0% { transform: rotate(0); } 80% { transform: rotate(380deg) scale(1.1); } 100% { transform: rotate(360deg); } }
+@keyframes tray-alarm { 0%, 100% { transform: rotate(0); } 12% { transform: rotate(-12deg); } 24% { transform: rotate(12deg); } 36% { transform: rotate(-10deg); } 48% { transform: rotate(10deg); } 60% { transform: rotate(-5deg); } 72% { transform: rotate(4deg); } }
+@keyframes tray-wave { 0%, 100% { transform: rotate(0); } 35% { transform: rotate(-24deg); } 65% { transform: rotate(10deg); } }
+@keyframes tray-nudge { 0%, 100% { transform: translateX(0); } 40% { transform: translateX(2.5px); } 70% { transform: translateX(-1px); } }
+@keyframes tray-hop { 0%, 100% { transform: translateY(0); } 35% { transform: translateY(-3px) rotate(-6deg); } 65% { transform: translateY(0.5px); } }
+@keyframes tray-ring { 0%, 100% { transform: rotate(0); } 10% { transform: rotate(18deg); } 20% { transform: rotate(-16deg); } 30% { transform: rotate(13deg); } 40% { transform: rotate(-10deg); } 50% { transform: rotate(7deg); } 60% { transform: rotate(-4deg); } 70% { transform: rotate(2deg); } }
+@keyframes tray-tilt { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-30deg) scale(1.1); } }
+@keyframes tray-swap { from { transform: rotate(-120deg) scale(0.4); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes tray-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-tray-anim] > svg,
+  [data-tray-anim][data-ringing='true'] > svg,
+  .tray-swap,
+  .tray-colon { animation: none !important; }
+}
