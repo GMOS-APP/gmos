@@ -19,7 +19,7 @@ export default function AccountTopBar({ currentPageName }) {
   const { isAdmin } = useAuth();
 
   return (
-    <header className="sticky top-0 z-40 flex items-center gap-1 px-3 h-12 border-b-[1.5px] border-zinc-950 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-950">
+    <header className="gm-taskbar sticky top-0 z-40 flex items-center gap-1 px-3 h-12 border-b-[1.5px] border-zinc-950 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-950">
       <Link
         to={createPageUrl('CampaignList')}
         className="text-[15px] font-extrabold tracking-tight text-zinc-950 dark:text-zinc-100 px-2 flex-shrink-0"

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import DeepDelve from './DeepDelve';
 import { applySavedRetro, isRetroSaved, setRetro } from '@/lib/retroTheme';
 import './retro98.css';
+import './retro98-elements.css';
 
 // Re-apply the hidden retro theme before the first paint of the app.
 applySavedRetro();

@@ -17,6 +17,18 @@
     --accent-800: 156 40 16;
     --accent-900: 126 37 17;
     --accent-950: 69 18 6;
+    /* Neutral ramp (Tailwind zinc-*): paper ground 100, rule 300, muted 600, ink 950. */
+    --zinc-50: 246 245 241;
+    --zinc-100: 236 234 228;
+    --zinc-200: 222 219 212;
+    --zinc-300: 203 200 193;
+    --zinc-400: 168 164 156;
+    --zinc-500: 122 118 111;
+    --zinc-600: 90 87 81;
+    --zinc-700: 58 56 51;
+    --zinc-800: 43 41 37;
+    --zinc-900: 26 25 23;
+    --zinc-950: 18 17 16;
     --background: 45 13% 91%;
     --foreground: 40 8% 8%;
     --card: 0 0% 100%;

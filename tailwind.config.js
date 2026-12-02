@@ -40,11 +40,10 @@ module.exports = {
   			// Warm paper-and-ink neutrals, shared with the marketing site:
   			// 100 is the paper ground (#ECEAE4), 300 the hairline rule, 600 the
   			// muted text, 900/950 the dark card and ground.
-  			zinc: {
-  				50: '#f6f5f1', 100: '#eceae4', 200: '#dedbd4', 300: '#cbc8c1',
-  				400: '#a8a49c', 500: '#7a766f', 600: '#5a5751', 700: '#3a3833',
-  				800: '#2b2925', 900: '#1a1917', 950: '#121110',
-  			},
+  			// Values live in index.css (--zinc-*) so a theme (the hidden GM/OS 98
+  			// easter egg) can remap every neutral at once.
+  			zinc: Object.fromEntries([50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950]
+  				.map((k) => [k, `rgb(var(--zinc-${k}) / <alpha-value>)`])),
   			background: 'hsl(var(--background))',
   			foreground: 'hsl(var(--foreground))',
   			card: {
