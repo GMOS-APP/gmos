@@ -39,6 +39,17 @@ export default function ChangelogDialog() {
     if (unseen.length > 0) { setUnseenVersions(unseen); setOpen(true); }
   }, [releases, currentVersion]);
 
+  // Other screens (the welcome screen's "See all") can open the full history.
+  useEffect(() => {
+    const onOpen = () => {
+      if (!releases.length) return;
+      setUnseenVersions(releases.slice(0, 10));
+      setOpen(true);
+    };
+    window.addEventListener('gmos:open-changelog', onOpen);
+    return () => window.removeEventListener('gmos:open-changelog', onOpen);
+  }, [releases]);
+
   const dismiss = () => {
     try { localStorage.setItem(STORAGE_KEY, currentVersion); } catch { /* ignore */ }
     setOpen(false);
