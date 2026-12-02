@@ -3,7 +3,8 @@ import { Link, useLocation } from 'react-router-dom';
 import MarketingShell, { CtaButton, SectionTitle } from '@/components/layout/MarketingShell';
 import Shot from '@/components/marketing/Shot';
 import FieldNotesBand from '@/components/marketing/FieldNotesBand';
-import { FREE_TIER, PAID_TIERS, BETA_PRICING_NOTE, RISK_REVERSAL } from '@/lib/plans';
+import { FREE_TIER, PAID_TIERS, BETA_PRICING_NOTE, RISK_REVERSAL, TRIAL_DAYS, LIFETIME_GUARANTEE_DAYS } from '@/lib/plans';
+import { loginHref } from '@/lib/postLogin';
 import { createPageUrl } from '@/utils';
 import { track } from '@/lib/analytics';
 import { useSeo } from '@/lib/useSeo';
@@ -12,6 +13,7 @@ const FAQ = [
   { q: 'Is the free plan really free?', a: 'Yes. Free gives you one fully-featured campaign — every feature, no limits within it, and no credit card to start.' },
   { q: 'Which game systems does it support?', a: "It's built around D&D 5e and the Lazy GM prep method, but the world, notes, maps, and player-view tools are system-agnostic — they work for most tabletop RPGs." },
   { q: 'Do my players need an account?', a: 'No. The Player View is a private share link — your players just open it in a browser. Only you (the GM) need an account.' },
+  { q: 'Is there a free trial?', a: `Yes. Monthly and Yearly start with ${TRIAL_DAYS} days free (one trial per customer). We take a card at checkout and only charge it when the trial ends; cancel before then and you pay nothing. Lifetime has a ${LIFETIME_GUARANTEE_DAYS}-day money-back guarantee.` },
   { q: 'Can I cancel anytime?', a: 'Yes. Manage or cancel your plan from your account in a click. Monthly and yearly plans stay active until the end of the period you paid for.' },
   { q: 'Is my data mine to keep?', a: 'Always. You can export a complete backup of any campaign to a file at any time, and import it back whenever you like.' },
   { q: "What's the difference between the plans?", a: 'Every plan has all the features. Free covers one campaign; any paid plan removes the campaign limit. Lifetime is a one-time payment for unlimited campaigns forever.' },
@@ -182,13 +184,14 @@ export default function LandingPage() {
               {[FREE_TIER, ...PAID_TIERS].map((t) => (
                 <Link
                   key={t.id}
-                  to="/login"
+                  to={t.id === 'free' ? '/login' : loginHref(`${createPageUrl('Upgrade')}?plan=${t.id}`)}
                   onClick={() => track('pricing_cta_clicked', { tier: t.id })}
                   className={`mk-price ${t.id === 'lifetime' ? 'mk-price-hot' : ''}`}
                 >
                   <span className="mk-label">{t.name}</span>
                   <p className="mk-price-amount">{t.price}</p>
                   <p style={{ margin: 0, fontSize: 14 }}>{PRICE_NOTES[t.id] || t.blurb}</p>
+                  {t.offer && <p style={{ margin: '6px 0 0', fontSize: 12, fontWeight: 700 }} className={t.id === 'lifetime' ? undefined : 'mk-accent'}>{t.offer}</p>}
                   {t.regularPrice && <p className="mk-price-was" style={{ margin: '6px 0 0' }}><s>{t.regularPrice}</s> after beta</p>}
                 </Link>
               ))}
@@ -197,7 +200,8 @@ export default function LandingPage() {
               Founding-member rates · every plan, every feature. {BETA_PRICING_NOTE}
             </p>
             <p className="mk-muted" style={{ margin: '10px 0 0', fontSize: 12, lineHeight: 1.6 }}>
-              {RISK_REVERSAL} Monthly and yearly plans renew automatically until you cancel; lifetime is a one-time payment.
+              {RISK_REVERSAL} Monthly and yearly plans renew automatically until you cancel (a free trial needs a card and
+              is charged when it ends unless you cancel first); lifetime is a one-time payment with a {LIFETIME_GUARANTEE_DAYS}-day money-back guarantee.
               Payments via Stripe. See our <Link to={createPageUrl('Terms')}>Terms</Link> and{' '}
               <Link to={createPageUrl('PrivacyPolicy')}>Privacy Policy</Link>.
             </p>

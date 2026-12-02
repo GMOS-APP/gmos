@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import AccountMenu from '@/components/layout/AccountMenu';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import useDocumentTitle from '@/lib/useDocumentTitle';
@@ -521,9 +522,12 @@ export default function Help() {
           <Link to="/" className="text-lg font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
             GM<span className="text-amber-500">/</span>OS
           </Link>
-          <Link to="/" className="inline-flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300">
-            <ArrowLeft className="h-3.5 w-3.5" /> Back to app
-          </Link>
+          <div className="flex items-center gap-4">
+            <Link to="/" className="inline-flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300">
+              <ArrowLeft className="h-3.5 w-3.5" /> Back to app
+            </Link>
+            <AccountMenu compact />
+          </div>
         </div>
       </header>
 

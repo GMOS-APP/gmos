@@ -46,10 +46,28 @@ const PRICE_BY_TIER: Record<string, string | undefined> = {
   lifetime: Deno.env.get('STRIPE_PRICE_LIFETIME') || DEFAULT_PRICES.lifetime,
 };
 
+// Monthly and Yearly start with a free trial (card taken at checkout, first charge
+// when it ends). One trial per customer: anyone who has ever had a subscription
+// in this Stripe account pays from day one. Keep in step with TRIAL_DAYS in src/lib/plans.js.
+const TRIAL_DAYS = 14;
+
 const stripe = new Stripe(STRIPE_SECRET_KEY, {
   apiVersion: '2024-12-18.acacia',
   httpClient: Stripe.createFetchHttpClient(),
 });
+
+// True if this customer has never had a subscription (any status) in this Stripe account.
+async function trialEligible(customerId?: string | null): Promise<boolean> {
+  if (!customerId) return true;
+  try {
+    const subs = await stripe.subscriptions.list({ customer: customerId, status: 'all', limit: 1 });
+    return subs.data.length === 0;
+  } catch (e) {
+    // A customer from the other mode or since deleted: treat as new.
+    if ((e as { code?: string }).code === 'resource_missing') return true;
+    throw e;
+  }
+}
 
 Deno.serve(async (req) => {
   const CORS_HEADERS = cors(req.headers.get('Origin'));
@@ -65,7 +83,18 @@ Deno.serve(async (req) => {
     const { data: { user }, error: authError } = await userClient.auth.getUser();
     if (authError || !user) return Response.json({ error: 'Unauthorized' }, { status: 401, headers: CORS_HEADERS });
 
-    const { tier, embedded } = await req.json();
+    const body = await req.json().catch(() => ({}));
+    const { tier, embedded } = body;
+
+    // 'offer': what the app should advertise to this user (trial or not).
+    if (body.action === 'offer') {
+      const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+      const { data: profile } = await admin
+        .from('user_profiles').select('plan, stripe_customer_id').eq('id', user.id).maybeSingle();
+      const eligible = (profile?.plan || 'free') === 'free' && await trialEligible(profile?.stripe_customer_id);
+      return Response.json({ trialDays: eligible ? TRIAL_DAYS : 0 }, { headers: CORS_HEADERS });
+    }
+
     // Embedded checkout (a modal inside GM/OS) needs the publishable key, which
     // must match the secret key's mode; without it we fall back to redirecting.
     const PUBLISHABLE_KEY = Deno.env.get('STRIPE_PUBLISHABLE_KEY') || '';
@@ -107,6 +136,7 @@ Deno.serve(async (req) => {
     }
 
     const mode = tier === 'lifetime' ? 'payment' : 'subscription';
+    const trial = mode === 'subscription' && await trialEligible(customerId);
     const session = await stripe.checkout.sessions.create({
       customer: customerId,
       mode,
@@ -114,7 +144,16 @@ Deno.serve(async (req) => {
       client_reference_id: user.id,
       metadata: { supabase_user_id: user.id, tier },
       ...(mode === 'subscription'
-        ? { subscription_data: { metadata: { supabase_user_id: user.id, tier } } }
+        ? {
+          subscription_data: {
+            metadata: { supabase_user_id: user.id, tier },
+            ...(trial
+              ? { trial_period_days: TRIAL_DAYS, trial_settings: { end_behavior: { missing_payment_method: 'cancel' as const } } }
+              : {}),
+          },
+          // Always take a card, so the plan carries on after the trial.
+          payment_method_collection: 'always' as const,
+        }
         : {}),
       allow_promotion_codes: true,
       // Card statements read "<account prefix>* GMOS" for the one-time Lifetime
@@ -134,9 +173,9 @@ Deno.serve(async (req) => {
     });
 
     if (useEmbedded) {
-      return Response.json({ clientSecret: session.client_secret, publishableKey: PUBLISHABLE_KEY }, { headers: CORS_HEADERS });
+      return Response.json({ clientSecret: session.client_secret, publishableKey: PUBLISHABLE_KEY, trialDays: trial ? TRIAL_DAYS : 0 }, { headers: CORS_HEADERS });
     }
-    return Response.json({ url: session.url }, { headers: CORS_HEADERS });
+    return Response.json({ url: session.url, trialDays: trial ? TRIAL_DAYS : 0 }, { headers: CORS_HEADERS });
   } catch (error) {
     return Response.json({ error: (error as Error).message }, { status: 500, headers: CORS_HEADERS });
   }

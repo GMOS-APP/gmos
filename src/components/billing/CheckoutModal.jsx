@@ -4,7 +4,7 @@ import * as dialogUI from '@/components/ui/dialog';
 import { functions } from '@/api/entities';
 import { useAuth } from '@/lib/AuthContext';
 import { loadStripeJs } from '@/lib/stripeJs';
-import { PAID_TIERS } from '@/lib/plans';
+import { PAID_TIERS, LIFETIME_GUARANTEE_DAYS } from '@/lib/plans';
 import { track } from '@/lib/analytics';
 
 // shadcn primitives are untyped JS; any-typed aliases keep the typecheck ratchet flat.
@@ -23,6 +23,7 @@ export default function CheckoutModal({ tier, onClose, onUpgraded }) {
   const mountRef = useRef(null);
   const [phase, setPhase] = useState('loading'); // loading | ready | done | error
   const [error, setError] = useState('');
+  const [trialDays, setTrialDays] = useState(0);
   const open = !!tier;
   // AuthContext and the parent recreate these each render; keep the latest in refs.
   const refreshRef = useRef(refreshProfile);
@@ -38,10 +39,12 @@ export default function CheckoutModal({ tier, onClose, onUpgraded }) {
     let cancelled = false;
     setPhase('loading');
     setError('');
+    setTrialDays(0);
     (async () => {
       try {
         const { data } = await functions.invoke('createCheckout', { tier, embedded: true });
         if (cancelled) return;
+        setTrialDays(Number(data?.trialDays) || 0);
         if (data?.url) { window.location.href = data.url; return; } // fallback: hosted page
         if (!data?.clientSecret || !data?.publishableKey) throw new Error('Checkout is unavailable right now.');
         const StripeCtor = await loadStripeJs();
@@ -81,8 +84,14 @@ export default function CheckoutModal({ tier, onClose, onUpgraded }) {
     <Dialog open={open} onOpenChange={(v) => { if (!v) onClose(); }}>
       <DialogContent className="sm:max-w-2xl max-h-[92vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Upgrade to GM/OS+ · {label}</DialogTitle>
-          <DialogDescription>Secure payment by Stripe. You can cancel anytime from Manage subscription.</DialogDescription>
+          <DialogTitle>{trialDays ? `Start your ${trialDays}-day free trial · ${label}` : `Upgrade to GM/OS+ · ${label}`}</DialogTitle>
+          <DialogDescription>
+            {trialDays
+              ? `Nothing is charged today. Your first payment is in ${trialDays} days; cancel before then from Manage subscription and you won’t pay.`
+              : tier === 'lifetime'
+                ? `Secure payment by Stripe. ${LIFETIME_GUARANTEE_DAYS}-day money-back guarantee.`
+                : 'Secure payment by Stripe. You can cancel anytime from Manage subscription.'}
+          </DialogDescription>
         </DialogHeader>
 
         {phase === 'loading' && (
@@ -99,7 +108,7 @@ export default function CheckoutModal({ tier, onClose, onUpgraded }) {
               ? <CheckCircle2 className="w-8 h-8 text-emerald-500" />
               : <Loader2 className="w-6 h-6 animate-spin text-zinc-500" />}
             <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
-              {activated ? 'You’re on GM/OS+ — thank you!' : 'Payment received. Activating your plan…'}
+              {activated ? 'You’re on GM/OS+ — thank you!' : trialDays ? 'Trial started. Activating your plan…' : 'Payment received. Activating your plan…'}
             </p>
             {!activated && <p className="text-xs text-zinc-500">This usually takes a few seconds.</p>}
           </div>

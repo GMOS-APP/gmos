@@ -1,18 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { auth } from '@/api/entities';
 import ThemeToggle from '@/components/ui/ThemeToggle';
 import {
   ChevronLeft,
   HelpCircle,
-  UserCog,
-  LogOut,
   LayoutGrid,
   Shapes,
-  ShieldCheck,
 } from 'lucide-react';
-import { useAuth } from '@/lib/AuthContext';
 import { CAMPAIGN_NAV_ITEMS, navHref } from '@/lib/navItems';
 import { useEntityTypes } from '@/lib/entityTypes';
 import FeedbackButton from '@/components/layout/FeedbackButton';
@@ -43,14 +38,8 @@ const iconBtn = 'p-1.5 rounded-md text-zinc-500 hover:text-zinc-700 dark:text-zi
 export default function Sidebar({ campaign, collapsed, onToggle, onNavClick }) {
   const location = useLocation();
   const wm = useWindowManager();
-  const [user, setUser] = useState(null);
   const { types } = useEntityTypes(campaign);
   const entityGroups = buildEntityGroups(types);
-  const { isAdmin } = useAuth();
-
-  useEffect(() => {
-    auth.me().then(setUser).catch(() => {});
-  }, []);
 
   // Active state follows the focused window (the manager's source of truth),
   // not the top-level route which only reflects the entry page.
@@ -209,49 +198,9 @@ export default function Sidebar({ campaign, collapsed, onToggle, onNavClick }) {
           >
             <HelpCircle className="w-4 h-4" />
           </Link>
-          {isAdmin && (
-            <Link
-              to="/admin"
-              onClick={onNavClick}
-              title="Admin console"
-              aria-label="Admin console"
-              className={iconBtn}
-            >
-              <ShieldCheck className="w-4 h-4" />
-            </Link>
-          )}
-          <Link
-            to={createPageUrl('AccountSettings')}
-            onClick={onNavClick}
-            title="Account settings"
-            aria-label="Account settings"
-            className={iconBtn}
-          >
-            <UserCog className="w-4 h-4" />
-          </Link>
           <FeedbackButton onOpen={onNavClick} iconOnly className={iconBtn} />
           <ThemeToggle />
         </div>
-        {/* Sign out — mobile drawer only (desktop has it in the system tray). */}
-        <button
-          onClick={() => { sessionStorage.removeItem('gmos_booted'); auth.logout(); }}
-          className="md:hidden w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-zinc-600 dark:text-zinc-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-500/10 transition-colors"
-        >
-          <LogOut className="w-4 h-4 flex-shrink-0" />
-          <span>Sign out</span>
-        </button>
-        {user && !collapsed && (
-          <div className="flex items-center gap-2 px-2 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800/50">
-            <div className="w-6 h-6 rounded-full bg-amber-500/20 flex items-center justify-center flex-shrink-0">
-              <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400">
-                {user.full_name?.[0]?.toUpperCase() || user.email?.[0]?.toUpperCase()}
-              </span>
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-xs font-medium text-zinc-900 dark:text-zinc-200 truncate">{user.full_name || user.email}</p>
-            </div>
-          </div>
-        )}
       </div>
     </aside>
   );

@@ -1,4 +1,5 @@
 import React from 'react';
+import { usePlusOffer } from '@/components/billing/UpgradeProvider';
 import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { Sparkles } from 'lucide-react';
@@ -14,6 +15,7 @@ import { FREE_CAMPAIGN_LIMIT } from '@/lib/plans';
  */
 export default function UpgradeModal({ open, onOpenChange }) {
   const navigate = useNavigate();
+  const { trialDays } = usePlusOffer();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 sm:max-w-md">
@@ -23,7 +25,7 @@ export default function UpgradeModal({ open, onOpenChange }) {
           </DialogTitle>
           <DialogDescription className="text-zinc-500 dark:text-zinc-400">
             The Free plan includes {FREE_CAMPAIGN_LIMIT} fully-featured campaign. Upgrade for
-            unlimited campaigns — from $3.99/mo, or $49.99 once for lifetime access.
+            unlimited campaigns — from $3.99/mo{trialDays ? ` with the first ${trialDays} days free` : ''}, or $49.99 once for lifetime access.
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>

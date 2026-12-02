@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { rememberNext, consumeNext } from '@/lib/postLogin';
 import { useAuth } from '@/lib/AuthContext';
 import AuthPanel from '@/components/layout/AuthPanel';
 import MarketingShell from '@/components/layout/MarketingShell';
@@ -9,12 +10,15 @@ import MarketingShell from '@/components/layout/MarketingShell';
 export default function Login() {
   const { isAuthenticated, isLoadingAuth } = useAuth();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
 
   useEffect(() => { document.title = 'Sign in — GM/OS'; }, []);
+  // Remember where to go after sign-in (Google returns to the site root).
+  useEffect(() => { rememberNext(params.get('next')); }, [params]);
 
-  // Already signed in → bounce into the app.
+  // Already signed in → straight on to where they were going.
   useEffect(() => {
-    if (!isLoadingAuth && isAuthenticated) navigate('/', { replace: true });
+    if (!isLoadingAuth && isAuthenticated) navigate(consumeNext() || '/', { replace: true });
   }, [isAuthenticated, isLoadingAuth, navigate]);
 
   return (

@@ -39,7 +39,7 @@ export default function AccountSettings() {
   const { toast } = useToast();
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const [manageOpen, setManageOpen] = useState(false);
+  const [manageOpen, setManageOpen] = useState(() => params.get('manage') === '1');
 
   // Returning from a successful Stripe checkout: the webhook may land a beat
   // after the redirect, so re-pull the plan a few times.

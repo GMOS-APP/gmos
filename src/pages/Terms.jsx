@@ -5,7 +5,7 @@ import LegalShell, { H2, P, UL } from '@/components/layout/LegalShell';
 
 export default function Terms() {
   return (
-    <LegalShell title="Terms of Service" updated="July 13, 2026">
+    <LegalShell title="Terms of Service" updated="December 2, 2026">
       <P>
         These Terms govern your use of GM/OS, operated by <strong>Hook &amp; Quill LLC</strong> (Pennsylvania, USA)
         (“we”, “us”). By creating an account or using the service, you agree to these Terms. Our{' '}
@@ -62,9 +62,17 @@ export default function Terms() {
         until the end of the period you have already paid for and is not renewed afterward.
       </P>
       <P>
-        <strong>Refunds.</strong> Except where required by law, payments are non-refundable, including for partial
-        subscription periods after a cancellation. If you believe you were charged in error, contact us and we will
-        review it in good faith.
+        <strong>Free trials.</strong> Monthly and yearly subscriptions may start with a free trial (currently 14 days),
+        limited to one trial per customer. A payment card is required to start a trial. You will not be charged during
+        the trial; when it ends, the subscription starts and your card is charged the plan price unless you cancel
+        before the trial ends. If you cancel during the trial, you will not be charged and your paid access ends when
+        the trial does. We may change or end trial offers at any time; changes don’t affect a trial already started.
+      </P>
+      <P>
+        <strong>Refunds.</strong> A lifetime licence comes with a <strong>14-day money-back guarantee</strong>: if you
+        ask within 14 days of purchase, we will refund it in full and your account returns to the free plan. Otherwise,
+        except where required by law, payments are non-refundable, including for partial subscription periods after a
+        cancellation. If you believe you were charged in error, contact us and we will review it in good faith.
       </P>
       <P>
         <strong>Price changes.</strong> We may change our prices. Changes apply to future billing periods, and we will

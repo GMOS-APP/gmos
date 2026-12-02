@@ -48,6 +48,12 @@ describe('summarizeSubscriptions', () => {
     expect(s.pastDue.map((x) => x.id)).toEqual(['sub_3']);
     expect(s.cancelling.map((x) => x.id)).toEqual(['sub_2']);
   });
+  it('counts free trials as subscribers but not in MRR', () => {
+    const s = summarizeSubscriptions([sub(), sub({ id: 'sub_t', status: 'trialing' })]);
+    expect(s.active).toBe(2);
+    expect(s.trialing).toBe(1);
+    expect(s.mrr).toBe(399);
+  });
 });
 
 describe('recentlyCanceled', () => {
