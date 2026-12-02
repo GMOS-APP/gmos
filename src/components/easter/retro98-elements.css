@@ -172,3 +172,45 @@ html.theme-98 .mk {
   --zinc-400: 168 164 156; --zinc-500: 122 118 111; --zinc-600: 90 87 81; --zinc-700: 58 56 51;
   --zinc-800: 43 41 37; --zinc-900: 26 25 23; --zinc-950: 18 17 16;
 }
+
+/* =====================================================================
+ * Pass 3
+ * ===================================================================== */
+
+/* Untitled dialogs (the command palette) get their hidden title shown as
+   the navy title bar. */
+html.theme-98 [role='dialog'].gm-overlay h2.sr-only {
+  width: auto; height: 22px; clip: auto; overflow: hidden; white-space: nowrap; margin: 0;
+}
+html.theme-98 [role='dialog'].gm-overlay:has(> h2.sr-only) { padding-top: 26px !important; }
+
+/* No heavy dimming behind dialogs; a light veil at most. */
+html.theme-98 .gm-dialog-overlay { background: rgba(0, 0, 0, 0.18) !important; }
+
+/* Full pages outside the desktop look like a maximised app window: grey face. */
+html.theme-98 .gm-app.min-h-screen { background: var(--r98-face) !important; }
+
+/* Monospace text in a period face. */
+html.theme-98 .gm-app .font-mono,
+html.theme-98 .gm-overlay .font-mono,
+html.theme-98 .gm-app textarea.font-mono { font-family: 'Lucida Console', 'Courier New', Courier, monospace !important; }
+
+/* Start menu: raised grey panel with a navy band down the left edge. */
+html.theme-98 .gm-startmenu {
+  background: var(--r98-face) !important; color: #000; border: 0 !important;
+  box-shadow: var(--r98-raised), 2px 2px 0 rgba(0, 0, 0, 0.3) !important;
+  padding: 3px 3px 3px 30px !important; position: fixed;
+}
+html.theme-98 .gm-startmenu::before {
+  content: 'GM/OS 98'; position: absolute; left: 3px; top: 3px; bottom: 3px; width: 24px;
+  background: linear-gradient(0deg, var(--r98-navy), var(--r98-blue));
+  color: #c0c0c0; font: 700 15px var(--r98-font); letter-spacing: 0.04em;
+  writing-mode: vertical-rl; transform: rotate(180deg); display: flex; align-items: center; padding-top: 8px;
+}
+html.theme-98 .gm-startmenu > div { border-color: var(--r98-shade) !important; padding: 2px !important; }
+html.theme-98 .gm-startmenu-item { color: #000 !important; padding-top: 6px !important; padding-bottom: 6px !important; }
+html.theme-98 .gm-startmenu-item svg { color: #000 !important; }
+html.theme-98 .gm-startmenu-item:hover,
+html.theme-98 .gm-startmenu-item:focus-visible { background: var(--r98-navy) !important; color: #fff !important; }
+html.theme-98 .gm-startmenu-item:hover svg,
+html.theme-98 .gm-startmenu-item:focus-visible svg { color: #fff !important; }
