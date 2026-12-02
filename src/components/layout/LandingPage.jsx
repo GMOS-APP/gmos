@@ -19,19 +19,19 @@ const FAQ = [
 
 // Fig. 1 callouts: positions are percentages of the workspace screenshot.
 const CALLOUTS = [
-  { n: 1, x: 3.3, y: 2.3, term: 'Start', text: 'every page, one click away.' },
-  { n: 2, x: 10.1, y: 2.3, term: 'Mode', text: 'Prep, Run or Debrief.' },
-  { n: 3, x: 12.6, y: 50, term: 'Campaign', text: 'world, maps, sessions.' },
-  { n: 4, x: 33, y: 13.3, term: 'Windows', text: 'drag, resize, snap.' },
-  { n: 5, x: 61, y: 31.1, term: 'Focus', text: "the window you're using.", hot: true },
-  { n: 6, x: 77.2, y: 2.3, term: '⌘K', text: 'search, create, roll.' },
+  { n: 1, x: 2.9, y: 2.2, term: 'Start', text: 'every page, one click away.' },
+  { n: 2, x: 9.4, y: 2.2, term: 'Mode', text: 'Prep, Run or Debrief.' },
+  { n: 3, x: 12.1, y: 50, term: 'Campaign', text: 'world, maps, sessions.' },
+  { n: 4, x: 30.6, y: 19.5, term: 'Windows', text: 'drag, resize, snap.' },
+  { n: 5, x: 60.6, y: 32.4, term: 'Focus', text: "the window you're using.", hot: true },
+  { n: 6, x: 78.3, y: 2.2, term: '⌘K', text: 'search, create, roll.' },
 ];
 
 const FIGURES = [
-  { name: 'session-prep', fig: 2, position: '30% 40%', title: 'Guided session prep.', body: "The Lazy GM's eight steps, from recap and strong start to rewards — saved to the session.", to: '/features/session-prep' },
-  { name: 'relationship-map', fig: 3, position: '35% 50%', title: 'Relationship map.', body: 'Allies, rivals, faction ties and threads as a graph. Click a node to open it.', to: '/features/relationship-map' },
+  { name: 'session-prep', fig: 2, position: '25% 40%', title: 'Guided session prep.', body: "The Lazy GM's eight steps, from recap and strong start to rewards — saved to the session.", to: '/features/session-prep' },
+  { name: 'relationship-map', fig: 3, position: '28% 50%', title: 'Relationship map.', body: 'Allies, rivals, faction ties and threads as a graph. Click a node to open it.', to: '/features/relationship-map' },
   { name: 'npc-tracker', fig: 4, position: '22% 30%', title: 'Every NPC, linked.', body: 'Twelve entity types with their own fields. Mark anything GM-only.', to: '/features/npc-tracker' },
-  { name: 'world', fig: 5, position: '50% 30%', title: 'Your world, in one place.', body: 'NPCs, locations, factions, lore — searchable and filterable by type.', to: '/features' },
+  { name: 'world', fig: 5, position: '55% 30%', title: 'Your world, in one place.', body: 'NPCs, locations, factions, lore — searchable and filterable by type.', to: '/features' },
 ];
 
 const COMPARE_ROWS = [

@@ -7,11 +7,11 @@ import React from 'react';
  * showcase campaign, so they never show a real user's data.
  */
 export const SHOTS = {
-  workspace: { w: 1475, h: 744, dark: true, alt: 'The GM/OS desktop: a taskbar across the top, the campaign sidebar, and the Session, Relationship Map and Dashboard windows open and overlapping' },
-  'session-prep': { w: 1475, h: 744, dark: true, alt: 'Session prep for "Under the Ninth Bell": the recap and a strong-start intro, filled in' },
-  'relationship-map': { w: 1475, h: 744, dark: true, alt: 'Relationship map: the NPCs, factions, locations and threads of Harrowmere as a connected graph' },
-  'npc-tracker': { w: 1475, h: 744, dark: true, alt: 'The NPC page for Mayor Odile Varr: key facts, race and class, appearance, traits and motives' },
-  world: { w: 1475, h: 744, dark: true, alt: 'The world browser: NPCs, locations, factions and threads of Harrowmere as cards, with player visibility on each' },
+  workspace: { w: 1568, h: 744, dark: true, alt: 'The GM/OS desktop: a taskbar across the top, the campaign sidebar, and the Session, Relationship Map and Dashboard windows open and overlapping' },
+  'session-prep': { w: 1568, h: 744, dark: true, alt: 'Session prep for "Under the Ninth Bell": the recap and a strong-start intro, filled in' },
+  'relationship-map': { w: 1568, h: 744, dark: true, alt: 'Relationship map: the NPCs, factions, locations and threads of Harrowmere as a connected graph' },
+  'npc-tracker': { w: 1568, h: 744, dark: true, alt: 'The NPC page for Mayor Odile Varr: key facts, race and class, appearance, traits and motives' },
+  world: { w: 1568, h: 744, dark: true, alt: 'The world browser: NPCs, locations, factions and threads of Harrowmere as cards, with player visibility on each' },
 };
 
 export const hasShot = (name) => Boolean(SHOTS[name]);
