@@ -26,12 +26,13 @@ export function NotificationProvider({ children }) {
     saveNotifications(storage(), state.uid, state.items);
   }, [state]);
 
-  const notify = useCallback(({ title, body = '', type = 'info' }) => {
+  // `campaign` (optional): the campaign name, shown as a tag in the tray.
+  const notify = useCallback(({ title, body = '', type = 'info', campaign = '' }) => {
     if (!title) return;
     setState((prev) => (prev.uid ? {
       uid: prev.uid,
       items: [
-        { id: `${Date.now()}-${counter++}`, title, body, type, ts: Date.now(), read: false },
+        { id: `${Date.now()}-${counter++}`, title, body, type, campaign, ts: Date.now(), read: false },
         ...prev.items,
       ].slice(0, MAX_NOTIFICATIONS),
     } : prev));
