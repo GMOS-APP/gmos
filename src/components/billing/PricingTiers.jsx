@@ -15,9 +15,9 @@ export default function PricingTiers({ onSelect, currentPlan, loadingTier, ctaLa
   return (
     <div className="space-y-5">
       {/* Founding-member / beta lock-in banner */}
-      <div className="mx-auto max-w-2xl flex items-center justify-center gap-2.5 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-2.5">
+      <div className="gm-callout mx-auto max-w-2xl flex items-center gap-2.5 px-4 py-2.5">
         <Lock className="w-4 h-4 text-amber-500 flex-shrink-0" />
-        <p className="text-xs text-amber-700 dark:text-amber-300 text-center">
+        <p className="text-xs text-zinc-700 dark:text-zinc-300">
           <span className="font-semibold">Founding-member beta pricing.</span> {BETA_PRICING_NOTE}
         </p>
       </div>

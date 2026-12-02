@@ -98,7 +98,7 @@ export default function About() {
         {/* Hero */}
         <div className="text-center">
           <h1 className="text-4xl sm:text-5xl font-semibold tracking-widest dark:text-zinc-100 text-zinc-900 mb-3 select-none">
-            GM<span className="text-amber-600 dark:text-amber-400">/OS</span>
+            GM<span className="text-amber-500">/</span>OS
           </h1>
           <p className="dark:text-zinc-500 text-zinc-500 text-sm tracking-wide">
             The operating system for Game Masters.

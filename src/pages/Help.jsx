@@ -519,7 +519,7 @@ export default function Help() {
       <header className="sticky top-0 z-20 border-b border-zinc-200 dark:border-zinc-800/70 bg-white/90 dark:bg-zinc-950/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
           <Link to="/" className="text-lg font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
-            GM<span className="text-amber-500">/OS</span>
+            GM<span className="text-amber-500">/</span>OS
           </Link>
           <Link to="/" className="inline-flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300">
             <ArrowLeft className="h-3.5 w-3.5" /> Back to app
