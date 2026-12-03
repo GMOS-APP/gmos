@@ -70,11 +70,13 @@ export const PLAN_LABELS = {
 
 // What every paid tier unlocks (the honest pitch: Free is fully featured on one
 // campaign; paying lifts the campaign cap and supports development).
+// Battle Map, Player View sharing and D&D Beyond import are NOT plan-gated (Free
+// has them too), so they're listed as "on every campaign", never as Plus-only.
 export const PLUS_BENEFITS = [
   'Unlimited campaigns',
-  'Everything in Free — every feature, no limits',
-  'Battle Map, Player View sharing & D&D Beyond import',
-  'Full campaign export & backup',
+  'Every feature on all of them: Battle Map, Player View sharing, D&D Beyond import',
+  'Same app as Free, nothing held back: paying lifts the one-campaign limit',
+  'Full export & backup for every campaign',
   'Support an independent developer',
 ];
 
