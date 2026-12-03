@@ -159,6 +159,14 @@
 }
 .mk-callout-hot { background: var(--mk-accent); color: var(--mk-on-accent); }
 @media (max-width: 720px) { .mk-callout { display: none; } }
+/* Legend item 7: D20 beside its note. */
+.mk-legend-d20 { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding-bottom: 0 !important; }
+.mk-legend-d20 > span { padding-bottom: 14px; }
+/* Founding-member sticker on the Lifetime price while the beta rate lasts. */
+.mk-sticker { position: absolute; top: -16px; right: -12px; width: 84px; height: 84px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: var(--mk-ground); color: var(--mk-ink); border: 2px solid var(--mk-ink); box-shadow: inset 0 0 0 4px var(--mk-ground), inset 0 0 0 5px var(--mk-accent); transform: rotate(-10deg); font: 700 8.5px/1.1 var(--mk-mono); letter-spacing: 0.08em; text-transform: uppercase; text-align: center; z-index: 1; }
+@media (max-width: 420px) { .mk-sticker { width: 70px; height: 70px; top: -12px; right: -6px; } }
+.mk-d20-notes { flex: none; }
+@media (max-width: 640px) { .mk-d20-notes { display: none; } }
 .mk-legend { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); border-left: 1.5px solid var(--mk-line); font-size: 14px; line-height: 1.45; }
 .mk-legend li { padding: 14px 16px; border-right: 1.5px solid var(--mk-line); border-bottom: 1.5px solid var(--mk-line); }
 @media (max-width: 720px) { .mk-legend { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
