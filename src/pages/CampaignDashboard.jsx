@@ -25,6 +25,7 @@ import RecentEntities from '@/components/dashboard/RecentEntities';
 import DiceRoller from '@/components/session/DiceRoller';
 import LinkTile from '@/components/dashboard/LinkTile';
 import DashboardGrid from '@/components/dashboard/DashboardGrid';
+import { formatPlayDate } from '@/lib/playDate';
 
 // Derived from the single source so colors/icons/labels can't drift.
 const STATUS_COLORS = {
@@ -149,6 +150,11 @@ export default function CampaignDashboard() {
   const sessionHref = sessionTarget
     ? createPageUrl('SessionPage') + `?id=${campaignId}&session_id=${sessionTarget.id}`
     : createPageUrl('SessionBrowser') + `?campaign_id=${campaignId}`;
+  // One label for every "go to the session" button, matching the home screen.
+  const sessionCta = inProgressSession ? 'Join Session'
+    : upcomingSession ? 'Prep Session'
+    : sessionTarget ? 'Open Session'
+    : 'Plan a Session';
 
   async function toggleSharing() {
     if (!campaign || togglingShare) return;
@@ -206,7 +212,7 @@ export default function CampaignDashboard() {
         </p>
         <p className="text-xs text-zinc-700 dark:text-zinc-400 mt-0.5 truncate">
           Session #{currentSession.session_number}{currentSession.title ? ` — ${currentSession.title}` : ''}
-          {currentSession.date ? ` · ${new Date(currentSession.date).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}` : ''}
+          {currentSession.date ? ` · ${formatPlayDate(currentSession.date, { weekday: 'short', month: 'short', day: 'numeric' })}` : ''}
         </p>
         {currentSession.strong_start && (
           <p className="text-xs text-zinc-700 dark:text-zinc-500 mt-1 line-clamp-1 italic">"{currentSession.strong_start}"</p>
@@ -217,7 +223,7 @@ export default function CampaignDashboard() {
           inProgressSession
             ? 'border-emerald-300 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-500/10'
             : 'border-amber-300 dark:border-amber-500/30 text-amber-700 dark:text-amber-400 hover:bg-amber-100 dark:hover:bg-amber-500/10')}>
-          {inProgressSession ? 'Join Session' : 'View Session'} →
+          {sessionCta} →
         </Button>
       </Link>
     </div>
@@ -300,7 +306,7 @@ export default function CampaignDashboard() {
       <div className="space-y-2">
         <Link to={sessionHref} className="block">
           <Button variant="outline" size="sm" className="w-full justify-start dark:border-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200 dark:hover:border-zinc-700 border-zinc-300 text-zinc-700 hover:text-zinc-900 hover:border-zinc-400 text-xs">
-            <CalendarDays className="w-3.5 h-3.5 mr-2 text-amber-400" /> Go to Session
+            <CalendarDays className="w-3.5 h-3.5 mr-2 text-amber-400" /> {sessionCta}
           </Button>
         </Link>
         <Link to={createPageUrl('RelationshipMap') + `?campaign_id=${campaignId}`} className="block">
@@ -371,7 +377,7 @@ export default function CampaignDashboard() {
               <div className="w-7 h-7 rounded-lg bg-zinc-200 dark:bg-zinc-800 flex items-center justify-center text-[11px] font-bold text-zinc-700 dark:text-zinc-500 flex-shrink-0">{s.session_number}</div>
               <div className="flex-1 min-w-0">
                 <p className="text-xs text-zinc-700 dark:text-zinc-300 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors truncate">{s.title || `Session ${s.session_number}`}</p>
-                {s.date && <p className="text-[10px] text-zinc-600 dark:text-zinc-600 mt-0.5">{new Date(s.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</p>}
+                {s.date && <p className="text-[10px] text-zinc-600 dark:text-zinc-600 mt-0.5">{formatPlayDate(s.date)}</p>}
               </div>
               <span className={cn('text-[10px] px-1.5 py-0.5 rounded-md font-medium capitalize', STATUS_COLORS[s.status] || 'text-zinc-500 bg-zinc-800')}>{s.status}</span>
             </Link>
@@ -422,7 +428,7 @@ export default function CampaignDashboard() {
             <Link to={sessionHref}>
               <Button size="sm" className="bg-amber-500 hover:bg-amber-400 text-zinc-950 font-semibold">
                 <ArrowRight className="w-4 h-4 mr-1.5" />
-                {inProgressSession ? 'Continue Session' : 'Go to Session'}
+                {sessionCta}
               </Button>
             </Link>
           </div>

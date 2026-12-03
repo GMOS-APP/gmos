@@ -111,10 +111,10 @@ export default function PrepTab({ entities, formData, setFormData, campaignId })
         />
       </section>
 
-      {/* Intro */}
+      {/* Strong Start */}
       <section className="space-y-2">
-        <h3 className="text-xs font-semibold uppercase tracking-widest text-amber-500/80">Intro</h3>
-        <p className="text-xs text-zinc-600">Draft a sensory-rich opening scene with a specific inciting incident to snap the players into character without delay.</p>
+        <h3 className="text-xs font-semibold uppercase tracking-widest text-amber-500/80">Strong Start</h3>
+        <p className="text-xs text-zinc-600">How the session opens. Draft a sensory-rich opening scene with a specific inciting incident to snap the players into character without delay.</p>
         <Textarea
           {...fieldProps('strong_start', 5, 'Read-aloud opening scene. Something is already in motion when the players arrive — a knock at the door, a sudden change in weather, an NPC who needs them right now...')}
         />

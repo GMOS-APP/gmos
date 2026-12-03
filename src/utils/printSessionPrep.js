@@ -1,3 +1,5 @@
+import { formatPlayDate } from '@/lib/playDate';
+
 // HTML-escape user-controlled content before it's written into the print window.
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -44,7 +46,7 @@ export function printSessionPrep(session, formData, entities) {
 </head>
 <body>
   <h1>Session ${esc(session?.session_number || '?')}: ${esc(formData.title || 'Untitled')}</h1>
-  <div class="meta">${session?.date ? esc(new Date(session.date).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })) : ''}</div>
+  <div class="meta">${session?.date ? esc(formatPlayDate(session.date, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })) : ''}</div>
 
   ${formData.previous_session_recap ? section('Previously On…', formData.previous_session_recap) : ''}
 

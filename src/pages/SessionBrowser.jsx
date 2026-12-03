@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
 import NewSessionDialog from '@/components/session/NewSessionDialog';
+import { formatPlayDate } from '@/lib/playDate';
 
 const STATUS_CONFIG = {
   planned:     { label: 'Planned',     icon: Clock,        color: 'dark:text-zinc-400 dark:bg-zinc-800 text-zinc-600 bg-zinc-200' },
@@ -45,7 +46,7 @@ function SessionRow({ s, campaignId }) {
         <div className="flex items-center gap-3 mt-0.5">
           {s.date && (
             <p className="text-xs dark:text-zinc-600 text-zinc-500">
-              {new Date(s.date).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}
+              {formatPlayDate(s.date, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}
             </p>
           )}
           {s.session_goals?.length > 0 && (

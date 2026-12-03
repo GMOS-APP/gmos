@@ -6,6 +6,7 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { CalendarDays, Scroll, ChevronDown, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { formatPlayDate } from '@/lib/playDate';
 
 const STATUS_COLORS = {
   planned:    'dark:bg-zinc-800 dark:text-zinc-400 bg-zinc-100 text-zinc-600',
@@ -46,7 +47,7 @@ function SessionNode({ session, events, campaignId }) {
           </span>
           {session.date && (
             <span className="text-xs dark:text-zinc-600 text-zinc-400 ml-auto">
-              {new Date(session.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+              {formatPlayDate(session.date, { month: 'short', day: 'numeric', year: 'numeric' })}
             </span>
           )}
         </button>

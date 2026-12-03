@@ -21,6 +21,7 @@ const AnyItem = /** @type {any} */ (CommandItem);
 import { CAMPAIGN_NAV_ITEMS, navHref } from '@/lib/navItems';
 import { useWindowManager } from '@/lib/WindowManager';
 import { useNotifications } from '@/lib/NotificationContext';
+import { formatPlayDate } from '@/lib/playDate';
 
 // Inline dice: "2d6+3", "d20", "roll 1d8-1".
 const DICE_RE = /^\s*(?:roll\s+)?(\d*)\s*d\s*(\d+)\s*([+-]\s*\d+)?\s*$/i;
@@ -87,7 +88,7 @@ export default function CommandPalette({ open, onOpenChange, campaignId, onStart
           id: s.id,
           label: s.title || `Session #${s.session_number}`,
           sub: s.date
-            ? new Date(s.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+            ? formatPlayDate(s.date, { month: 'short', day: 'numeric', year: 'numeric' })
             : `Session #${s.session_number}`,
           type: 'session',
           href: createPageUrl('SessionPage') + `?id=${campaignId}&session_id=${s.id}`,

@@ -3,6 +3,7 @@ import AccountMenu from '@/components/layout/AccountMenu';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import useDocumentTitle from '@/lib/useDocumentTitle';
+import { useWindowManager } from '@/lib/WindowManager';
 import {
   ArrowLeft, Search, Rocket, FolderOpen, Monitor, Command, Boxes, Network,
   Map as MapIcon, CalendarClock, Dices, Share2, UserCog, Sparkles, X,
@@ -502,7 +503,10 @@ function Block({ block }) {
 }
 
 export default function Help() {
-  useDocumentTitle('User manual');
+  // Inside the campaign desktop the manual is a window: no site header, and the
+  // contents links scroll the window rather than the page.
+  const inWindow = !!useWindowManager();
+  useDocumentTitle(inWindow ? undefined : 'User manual');
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
 
@@ -515,9 +519,9 @@ export default function Help() {
   }, [q]);
 
   return (
-    <div className="min-h-screen bg-white dark:bg-zinc-950 text-zinc-800 dark:text-zinc-200">
-      {/* Header */}
-      <header className="sticky top-0 z-20 border-b border-zinc-200 dark:border-zinc-800/70 bg-white/90 dark:bg-zinc-950/90 backdrop-blur">
+    <div className={inWindow ? 'min-h-full bg-white dark:bg-zinc-950 text-zinc-800 dark:text-zinc-200' : 'min-h-screen bg-white dark:bg-zinc-950 text-zinc-800 dark:text-zinc-200'}>
+      {/* Header (full page only) */}
+      {!inWindow && <header className="sticky top-0 z-20 border-b border-zinc-200 dark:border-zinc-800/70 bg-white/90 dark:bg-zinc-950/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
           <Link to="/" className="text-lg font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
             GM<span className="text-amber-500">/</span>OS
@@ -529,9 +533,9 @@ export default function Help() {
             <AccountMenu compact />
           </div>
         </div>
-      </header>
+      </header>}
 
-      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-12">
+      <div className={inWindow ? 'mx-auto max-w-6xl px-4 py-6 sm:px-6' : 'mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-12'}>
         {/* Title + search */}
         <div className="mb-8">
           <p className="text-xs font-semibold uppercase tracking-widest text-amber-500">User manual</p>
@@ -560,9 +564,14 @@ export default function Help() {
         <div className="lg:grid lg:grid-cols-[200px_1fr] lg:gap-10">
           {/* Table of contents */}
           <nav className="mb-8 lg:mb-0">
-            <div className="lg:sticky lg:top-20 space-y-0.5">
+            <div className={inWindow ? 'lg:sticky lg:top-4 space-y-0.5' : 'lg:sticky lg:top-20 space-y-0.5'}>
               {SECTIONS.map((s) => (
                 <a key={s.id} href={`#${s.id}`}
+                  onClick={(e) => {
+                    // Scroll within whatever contains the manual (page or window), without touching the URL.
+                    const el = e.currentTarget.ownerDocument.getElementById(s.id);
+                    if (el) { e.preventDefault(); el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+                  }}
                   className="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-900 hover:text-zinc-900 dark:hover:text-zinc-100">
                   <s.Icon className="h-4 w-4 flex-shrink-0 text-amber-500" />
                   <span>{s.title}</span>
@@ -577,7 +586,7 @@ export default function Help() {
               <p className="text-sm text-zinc-500">No results for “{query}”. Try a different word.</p>
             )}
             {sections.map((s) => (
-              <section key={s.id} id={s.id} className="scroll-mt-24">
+              <section key={s.id} id={s.id} className={inWindow ? 'scroll-mt-4' : 'scroll-mt-24'}>
                 <div className="flex items-center gap-2.5 border-b border-zinc-200 dark:border-zinc-800 pb-2">
                   <s.Icon className="h-5 w-5 text-amber-500" />
                   <h2 className="text-xl font-bold text-zinc-900 dark:text-zinc-100">{s.title}</h2>

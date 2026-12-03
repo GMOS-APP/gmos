@@ -184,7 +184,8 @@ export default function SessionPage() {
     if (session) {
       setFormData({
         title: session.title || '',
-        date: session.date || '',
+        // sessions.date is a timestamp; date inputs only show a plain YYYY-MM-DD value.
+        date: (session.date || '').slice(0, 10),
         previous_session_recap: session.previous_session_recap || buildRecap(previousSession),
         strong_start: session.strong_start || '',
         planned_encounters: session.planned_encounters || [],
