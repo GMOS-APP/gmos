@@ -48,12 +48,27 @@ const SECTIONS = [
         ],
       },
       {
+        q: 'The home screen',
+        body: [
+          { type: 'p', text: 'After you sign in you land on the home screen:' },
+          { type: 'list', items: [
+            'Continue where you left off — a card for the campaign you touched last.',
+            'Campaigns — your campaigns, with Import and New Campaign.',
+            'Recent activity — what changed lately across your campaigns.',
+            'Get started — a checklist you can hide.',
+            'What\'s new — the latest releases.',
+            'GM tips — new posts from the blog.',
+          ] },
+        ],
+      },
+      {
         q: 'The guided tour & demo campaign',
         body: [
-          { type: 'p', text: 'The first time you open a campaign you are offered a short interactive tour. It points out the Start button, the mode badge, the command palette, the system tray and the session flow.' },
+          { type: 'p', text: 'The first time you open a campaign, a "New here? Take a 30-second tour" card appears. Take the tour or dismiss it. The tour points out the Start button, the mode badge, the command palette, the system tray and the session flow.' },
           { type: 'list', items: [
-            'Re-launch the tour any time from the command palette — open it and type "tour".',
-            'The demo campaign is a real, fully editable campaign. Explore it, or delete it when you are ready. Import → Reset Demo Campaign rebuilds it from scratch, which discards your changes to it.',
+            `Re-launch the tour any time: open the command palette (${MOD} K) and type "tour", or press ? and choose "Take the interactive tour".`,
+            'The demo campaign is a real, fully editable campaign. Explore it, or delete it when you are ready. On the campaign list, Import → Reset Demo Campaign rebuilds it from scratch (it asks first, and discards your changes to it).',
+            'The demo does not count toward the free plan\'s one-campaign limit.',
           ] },
         ],
       },
@@ -68,13 +83,14 @@ const SECTIONS = [
         body: [
           { type: 'p', text: 'On the campaign list, click New Campaign and fill in the dialog:' },
           { type: 'list', items: [
+            'Game system — D&D 5e (the default), Pathfinder 2e, Call of Cthulhu 7e, Blades in the Dark, Vampire: The Masquerade V5, Daggerheart, or Custom / Other.',
             'Campaign name (required).',
             'Background — what led to now; the history that sets the stage.',
             'Setting — where & when; the world, region and tone.',
             'Hook — the call to adventure that draws the party in.',
-            'Game system — defaults to D&D 5e.',
           ] },
-          { type: 'p', text: 'Everything except the name is optional and can be edited later in Settings. The Background, Setting and Hook also feed your session prep.' },
+          { type: 'p', text: 'Everything except the name is optional and can be edited later in Settings. Click Create and you land on the new campaign\'s dashboard.' },
+          { type: 'tip', text: 'The free plan includes one campaign of your own. The demo does not count toward it. GM/OS+ removes the limit.' },
         ],
       },
       {
@@ -107,9 +123,10 @@ const SECTIONS = [
           { type: 'p', text: 'The bar across the top is always present on a campaign:' },
           { type: 'list', items: [
             'Start button (GM/OS) — toggles the sidebar between docked (left) and a floating Start menu; opens the drawer on mobile.',
-            'Mode badge — shows PREP, RUN or DEBRIEF for the campaign; click it to jump straight to the active session.',
+            'Mode badge — PREP, RUN or DEBRIEF, worked out from your sessions: RUN while a session is in progress, DEBRIEF while a played session is waiting for its debrief, otherwise PREP. Click it to open that session (the live one, the one awaiting debrief, or the next planned one).',
             'Window strip (desktop) — one button per open window; click to focus or minimise, hover to close.',
-            'System tray — search, background audio, notifications, theme toggle and the clock.',
+            'System tray — search, Manual, window mode, quick tools, background audio, notifications, theme toggle and the clock.',
+            'Account menu — the avatar at the far right. See Account & your data.',
           ] },
         ],
       },
@@ -141,6 +158,10 @@ const SECTIONS = [
         q: 'Tray apps & wallpaper',
         body: [
           { type: 'list', items: [
+            'Search — opens the command palette.',
+            'Manual — opens this manual.',
+            'Window mode — the window icon switches between floating windows and full-screen pages (desktop only).',
+            'Quick tools (desktop) — Dice, Countdown, Names and Tables each open a small window from the tray. On phones one Tools icon opens them in a sheet.',
             'Background audio — paste a YouTube link to play ambient music; it keeps playing as you navigate.',
             'Notifications — the bell shows session and system messages; a badge counts unread.',
             'Theme — toggle light / dark anywhere you see the sun/moon icon.',
@@ -176,7 +197,13 @@ const SECTIONS = [
             ['?', 'Show the keyboard-shortcuts help'],
             ['Esc', 'Close the open palette, menu, dialog or drawer'],
           ] },
-          { type: 'tip', text: 'Shortcuts are suppressed while you are typing in a text field (except the palette toggle). You can turn shortcuts off per device in Settings.' },
+          { type: 'tip', text: 'Shortcuts only work on campaign pages, not on the campaign list or account pages. They are suppressed while you are typing in a text field (except the palette toggle). You can turn shortcuts off per device in Settings.' },
+        ],
+      },
+      {
+        q: 'Open this manual',
+        body: [
+          { type: 'p', text: `On a campaign desktop the manual opens as a window. Use the Manual button in the tray, the Manual icon in the sidebar, the ? shortcuts overlay ("Open the full user manual"), or the command palette (${MOD} K, then type "manual"). Outside a campaign it opens as a full page.` },
         ],
       },
       {
@@ -214,7 +241,7 @@ const SECTIONS = [
       {
         q: 'Create & edit an entity',
         body: [
-          { type: 'p', text: 'Open All Entities (or a type from the sidebar) and choose Add Entity, then "Create from scratch". The editor has consistent sections:' },
+          { type: 'p', text: 'Open All Entities (or a type from the sidebar) and choose Add Entity (or "Add your first entry" on an empty list), then "Create from scratch". The editor has consistent sections:' },
           { type: 'list', items: [
             'Name, type, status and visibility at the top, plus an optional image URL.',
             'Summary — a one-line description for quick scanning.',
@@ -294,7 +321,8 @@ const SECTIONS = [
       {
         q: 'Sessions overview',
         body: [
-          { type: 'p', text: 'Open Sessions to see your sessions as a list or calendar and create a new one. Each session has three tabs that follow the natural flow of play: Prep, Run and Debrief.' },
+          { type: 'p', text: 'Open Sessions to see your sessions as a list or calendar and create a new one. Each session has three tabs that follow the natural flow of play: Prep, Run and Debrief. A session opens on the tab that fits it: Run while it is in progress, Debrief once it is played, otherwise Prep.' },
+          { type: 'p', text: 'New Session offers three ways to start: Lazy RPG Prep (an 8-step guided prep), Quick Wizard (4 steps: goals, opening, scenes) or Manual (a blank session).' },
         ],
       },
       {
@@ -302,12 +330,14 @@ const SECTIONS = [
         body: [
           { type: 'p', text: 'The Prep tab walks you through a focused, low-effort prep checklist:' },
           { type: 'list', items: [
+            'Play date — when you are running it.',
             'Recap — the cliffhanger and key beats from last time (auto-filled from the previous debrief when available).',
-            'Strong start — a sensory opening scene to drop players straight into the action.',
-            'Scenes, secrets & clues — a handful of possible scenes and ~10 discoverable secrets.',
-            'Locations, NPCs, encounters/creatures and threads — link the relevant entities so stat blocks and notes are ready.',
+            'Strong Start — a sensory opening scene to drop players straight into the action.',
+            'Events — world events that happen whether or not the players act.',
+            'Locations, NPCs, Encounters & Creatures, and Threads — link the relevant entities so stat blocks and notes are ready, and add notes for each.',
             'Rewards — physical loot and narrative boons.',
           ] },
+          { type: 'p', text: 'The Lazy RPG Prep wizard also collects goals, scenes and ~10 secrets & clues when you create the session and saves them with it.' },
           { type: 'list', items: [
             'Import Markdown — paste prep from Obsidian or any markdown notes; section headers map to the right fields.',
             'Export Markdown — download your prep as a .md file.',
@@ -413,9 +443,19 @@ const SECTIONS = [
           { type: 'list', items: [
             'Display name — set how you appear.',
             'Email & sign-in — managed by Google for Google accounts; email users can change their password (min 8 characters).',
-            'Plan — your current plan (free today).',
+            'Plan — your current plan, with billing and membership management for GM/OS+ members.',
             'Theme — light / dark, also available from the tray.',
           ] },
+        ],
+      },
+      {
+        q: 'Plans & the account menu',
+        body: [
+          { type: 'list', items: [
+            'Free — one fully-featured campaign: every feature, including the Battle Map, Player View sharing and D&D Beyond import. The demo does not count toward the limit.',
+            'GM/OS+ — lifts the one-campaign limit. Monthly and Yearly include a 14-day free trial (one per customer). Lifetime is paid once and has a 14-day money-back guarantee.',
+          ] },
+          { type: 'p', text: 'The avatar menu at the top right is the one place for your plan, Account settings, upgrading, membership management and Sign out.' },
         ],
       },
       {

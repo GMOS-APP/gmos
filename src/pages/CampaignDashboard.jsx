@@ -333,9 +333,14 @@ export default function CampaignDashboard() {
             <span className="text-xs text-zinc-700 dark:text-zinc-300 font-medium">Player View</span>
           </div>
           <button
+            type="button"
+            role="switch"
+            aria-checked={!!campaign?.is_shared}
+            aria-label="Share the Player View with your players"
+            title={campaign?.is_shared ? 'Sharing on: players can open the link below' : 'Sharing off: turn on to get a link for your players'}
             onClick={toggleSharing}
             disabled={togglingShare}
-            className={cn('relative inline-flex h-5 w-9 items-center rounded-full transition-colors focus:outline-none', campaign?.is_shared ? 'bg-amber-500' : 'bg-zinc-300 dark:bg-zinc-700')}
+            className={cn('relative inline-flex h-5 w-9 items-center rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50', campaign?.is_shared ? 'bg-amber-500' : 'bg-zinc-300 dark:bg-zinc-700')}
           >
             <span className={cn('inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform', campaign?.is_shared ? 'translate-x-4' : 'translate-x-0.5')} />
           </button>

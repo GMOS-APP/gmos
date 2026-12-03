@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { usePageParams } from '@/lib/usePageParams';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Campaign, Session, WorldEntity, QuickNote } from '@/api/entities';
@@ -259,6 +259,16 @@ export default function SessionPage() {
     if (isRunMode && activeTab === 'prep') setActiveTab('run');
     if (isRunMode) setGmScreenOpen(true);
   }, [isRunMode]);
+
+  // A played session opens on its Debrief tab (matching the taskbar's DEBRIEF badge)
+  // rather than on Prep. Only on first load of each session, so it never fights a tab
+  // the GM picked.
+  const openedTabFor = useRef(null);
+  useEffect(() => {
+    if (!session?.id || openedTabFor.current === session.id) return;
+    openedTabFor.current = session.id;
+    if (session.status === 'completed' || session.status === 'debriefed') setActiveTab('debrief');
+  }, [session?.id, session?.status]);
 
   // Guard the main session load — otherwise a network failure renders a blank
   // prep form and looks like the user's prep vanished.
