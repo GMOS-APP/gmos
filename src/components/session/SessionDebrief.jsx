@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import EntityMentionTextarea from '@/components/common/EntityMentionTextarea';
 import { Input } from '@/components/ui/input';
 import { Save, Loader2, Plus, X, CheckCircle2, Clock, CalendarDays } from 'lucide-react';
+import { formatPlayDate } from '@/lib/playDate';
 
 export default function SessionDebrief({ session, notes = [], entities = [], campaignId }) {
   const queryClient = useQueryClient();
@@ -74,7 +75,7 @@ export default function SessionDebrief({ session, notes = [], entities = [], cam
             {session?.date && (
               <span className="flex items-center gap-1">
                 <CalendarDays className="w-3 h-3" />
-                {new Date(session.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                {formatPlayDate(session.date, { month: 'short', day: 'numeric', year: 'numeric' })}
               </span>
             )}
             {duration && (

@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
+import { formatPlayDate } from '@/lib/playDate';
 
 // Parse any date string to local YYYY-MM-DD key (avoids UTC timezone shift)
 function toDateKey(dateStr) {
@@ -63,7 +64,7 @@ export default function SessionCalendar({ sessions, campaignId }) {
         <h2 className="text-xs font-semibold text-zinc-600 dark:text-zinc-500 uppercase tracking-widest">Session Calendar</h2>
         {nextSession && (
           <span className="text-[10px] text-amber-600 dark:text-amber-400 font-medium">
-            Next: {new Date(nextSession.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })}
+            Next: {formatPlayDate(nextSession.date)}
           </span>
         )}
       </div>
@@ -173,7 +174,7 @@ export default function SessionCalendar({ sessions, campaignId }) {
                 className="flex items-center gap-2 p-2 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800/40 transition-colors group"
               >
                 <div className="text-[10px] font-semibold text-zinc-500 dark:text-zinc-600 min-w-[40px]">
-                  {new Date(s.date + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                  {formatPlayDate(s.date)}
                 </div>
                 <p className="text-xs text-zinc-700 dark:text-zinc-300 group-hover:text-amber-600 dark:group-hover:text-amber-400 truncate">
                   {s.title || `Session ${s.session_number}`}

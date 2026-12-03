@@ -3,12 +3,9 @@ import { Link } from 'react-router-dom';
 import { Play, NotebookPen, CalendarPlus, ArrowRight } from 'lucide-react';
 import { createPageUrl } from '@/utils';
 import { track } from '@/lib/analytics';
+import { formatPlayDate } from '@/lib/playDate';
 
-const fmtDate = (d) => {
-  if (!d) return '';
-  const date = new Date(d);
-  return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-};
+const fmtDate = (d) => formatPlayDate(d, { weekday: 'short', month: 'short', day: 'numeric' });
 
 const sessionUrl = (campaignId, sessionId) => createPageUrl('SessionPage') + `?id=${campaignId}&session_id=${sessionId}`;
 

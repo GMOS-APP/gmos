@@ -8,6 +8,7 @@ import { createPageUrl } from '@/utils';
 import { Compass, BookOpen } from 'lucide-react';
 import { MOD_LABEL, ALT_LABEL } from '@/lib/useHotkeys';
 import { useHotkeysEnabled, setHotkeysEnabled } from '@/lib/useHotkeysEnabled';
+import { useWindowManager } from '@/lib/WindowManager';
 
 function Keys({ combo }) {
   return (
@@ -33,6 +34,7 @@ const SHORTCUTS = [
 
 export default function ShortcutsHelp({ open, onOpenChange, onStartTour }) {
   const enabled = useHotkeysEnabled();
+  const wm = useWindowManager();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
@@ -66,7 +68,11 @@ export default function ShortcutsHelp({ open, onOpenChange, onStartTour }) {
         )}
         <Link
           to={createPageUrl('Help')}
-          onClick={() => onOpenChange(false)}
+          onClick={(e) => {
+            onOpenChange(false);
+            // On the campaign desktop the manual opens as a window, like every other page.
+            if (wm) { e.preventDefault(); wm.openWindow(createPageUrl('Help')); }
+          }}
           className="flex items-center justify-center gap-2 h-9 rounded-lg border border-zinc-200 dark:border-zinc-800 text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800/60 transition-colors"
         >
           <BookOpen className="w-4 h-4" />

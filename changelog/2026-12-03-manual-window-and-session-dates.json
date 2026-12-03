@@ -1,0 +1,7 @@
+{
+  "entries": [
+    { "type": "improved", "text": "The Manual now opens in its own window on the campaign desktop, like every other page, so you can read it beside your session notes." },
+    { "type": "fixed", "text": "A session's play date now shows in the date box on the session page, and session dates no longer show a day early in some time zones." },
+    { "type": "improved", "text": "Clearer session wording: the opening scene is called Strong Start everywhere, and the dashboard's session buttons say what they do (Prep Session, Join Session)." }
+  ]
+}

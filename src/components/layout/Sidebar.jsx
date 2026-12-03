@@ -191,7 +191,7 @@ export default function Sidebar({ campaign, collapsed, onToggle, onNavClick }) {
         <div className={cn('flex', collapsed ? 'flex-col items-center gap-1' : 'items-center justify-between')}>
           <Link
             to={createPageUrl('Help')}
-            onClick={onNavClick}
+            onClick={(e) => openInWindow(e, createPageUrl('Help'))}
             title="Manual"
             aria-label="Manual"
             className={iconBtn}
