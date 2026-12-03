@@ -10,6 +10,7 @@ import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
 import NewSessionDialog from '@/components/session/NewSessionDialog';
 import { formatPlayDate } from '@/lib/playDate';
+import EmptyState from '@/components/common/EmptyState';
 
 const STATUS_CONFIG = {
   planned:     { label: 'Planned',     icon: Clock,        color: 'dark:text-zinc-400 dark:bg-zinc-800 text-zinc-600 bg-zinc-200' },
@@ -184,13 +185,11 @@ export default function SessionBrowser() {
           )}
         </div>
       ) : sessions.length === 0 ? (
-        <div className="text-center py-20">
-          <CalendarDays className="w-10 h-10 dark:text-zinc-600 text-zinc-400 mx-auto mb-3" />
-          <p className="dark:text-zinc-500 text-zinc-600 text-sm">No sessions yet</p>
-          <Button variant="outline" size="sm" onClick={() => setShowNewDialog(true)} className="mt-4 dark:border-zinc-700 dark:text-zinc-400 border-zinc-300 text-zinc-700">
-            Start First Session
+        <EmptyState kind="sessions">
+          <Button size="sm" onClick={() => setShowNewDialog(true)} className="bg-amber-500 hover:bg-amber-400 text-zinc-950 font-semibold">
+            Plan your first session
           </Button>
-        </div>
+        </EmptyState>
       ) : (
         <div className="space-y-2">
           {sessions.map(s => <SessionRow key={s.id} s={s} campaignId={campaignId} />)}

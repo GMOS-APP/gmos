@@ -4,7 +4,7 @@ import { Campaign, functions } from '@/api/entities';
 import { supabase } from '@/api/supabaseClient';
 import { createPageUrl } from '@/utils';
 import { Link, useNavigate } from 'react-router-dom';
-import { Plus, FolderOpen, Upload, FileText, BookOpen, Loader2 } from 'lucide-react';
+import { Plus, Upload, FileText, BookOpen, Loader2 } from 'lucide-react';
 import { useAuth } from '@/lib/AuthContext';
 import ThemeToggle from '@/components/ui/ThemeToggle';
 import { Button } from '@/components/ui/button';
@@ -35,6 +35,7 @@ import WhatsNewPanel from '@/components/welcome/WhatsNewPanel';
 import TipsPanel from '@/components/welcome/TipsPanel';
 import PlusPanel from '@/components/welcome/PlusPanel';
 import AccountMenu, { PlusPill } from '@/components/layout/AccountMenu';
+import EmptyState from '@/components/common/EmptyState';
 
 // True when a thrown error — from a direct insert or from a functions.invoke
 // (FunctionsHttpError carries the body in .context) — is the campaign-limit signal.
@@ -269,11 +270,8 @@ export default function CampaignList() {
           </div>
         ) : campaigns.length === 0 ? (
           /* Empty state */
-          <div className="text-center py-16 sm:py-24 border border-dashed border-zinc-300 dark:border-zinc-800 rounded-xl px-6">
-            <FolderOpen className="w-10 h-10 text-zinc-400 dark:text-zinc-600 mx-auto mb-4" />
-            <p className="text-zinc-700 dark:text-zinc-400 font-medium mb-1">No campaigns yet</p>
-            <p className="text-zinc-500 dark:text-zinc-600 text-sm mb-6">Create your first campaign or explore the demo.</p>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+          <EmptyState kind="campaigns" className="sm:py-16">
+            <>
               <Button
                 onClick={() => setShowCreate(true)}
                 className="bg-amber-500 hover:bg-amber-400 text-zinc-950 font-semibold w-full sm:w-auto"
@@ -290,8 +288,8 @@ export default function CampaignList() {
                 {loadingDemo ? <Loader2 className="w-4 h-4 mr-1.5 animate-spin" /> : <BookOpen className="w-4 h-4 mr-1.5" />}
                 {loadingDemo ? 'Loading…' : 'Load Demo Campaign'}
               </Button>
-            </div>
-          </div>
+            </>
+          </EmptyState>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 gap-3">
             <AnimatePresence>

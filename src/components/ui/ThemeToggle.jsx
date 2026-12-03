@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { Sun, Moon } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { D20Head } from '@/components/mascot/D20';
 
 export default function ThemeToggle({ className }) {
   const [isDark, setIsDark] = useState(() => {
@@ -25,15 +25,21 @@ export default function ThemeToggle({ className }) {
       onClick={toggle}
       data-tray-anim="theme"
       title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+      aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
       className={cn(
-        "p-1.5 rounded-md text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors",
+        "relative p-1.5 rounded-md text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors",
         className
       )}
     >
-      {/* Keyed so the new icon remounts and spins in (only after a click). */}
-      {isDark
-        ? <Sun key="sun" className={cn('w-4 h-4', swapped && 'tray-swap')} />
-        : <Moon key="moon" className={cn('w-4 h-4', swapped && 'tray-swap')} />}
+      {/* D20 is awake in light mode and dozes off in dark mode. Keyed so the new
+          face remounts and spins in (only after a click). */}
+      <D20Head
+        key={isDark ? 'sleep' : 'awake'}
+        face={isDark ? 'sleep' : 'happy'}
+        size={18}
+        className={cn(swapped && 'tray-swap')}
+      />
+      {isDark && <span aria-hidden className="absolute -top-0.5 right-0 text-[8px] leading-none font-bold text-amber-500 d20-zz">z</span>}
     </button>
   );
 }

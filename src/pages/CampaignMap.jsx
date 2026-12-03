@@ -13,6 +13,7 @@ import {
 import MapPinMarker from '@/components/map/MapPin';
 import PinLocationPicker from '@/components/map/PinLocationPicker';
 import DysonLogosImporter from '@/components/map/DysonLogosImporter';
+import EmptyState from '@/components/common/EmptyState';
 
 export default function CampaignMap() {
   const params = usePageParams();
@@ -169,11 +170,8 @@ export default function CampaignMap() {
           {/* Gallery grid */}
           <div className="flex-1 overflow-y-auto p-5 dark:bg-zinc-950 bg-zinc-50">
             {maps.length === 0 ? (
-              <div className="flex flex-col items-center justify-center h-full text-center">
-                <ImageOff className="w-12 h-12 dark:text-zinc-800 text-zinc-300 mx-auto mb-3" />
-                <p className="dark:text-zinc-500 text-zinc-600 text-sm font-medium">No maps yet</p>
-                <p className="dark:text-zinc-600 text-zinc-500 text-xs mt-1">Import from Dyson Logos or add your own image</p>
-                <div className="flex gap-2 mt-5">
+              <EmptyState kind="maps" bordered={false} className="h-full">
+                <>
                   <Button
                     size="sm"
                     onClick={() => setShowDysonBrowser(true)}
@@ -189,8 +187,8 @@ export default function CampaignMap() {
                   >
                     <Plus className="w-3.5 h-3.5 mr-1.5" />New Map
                   </Button>
-                </div>
-              </div>
+                </>
+              </EmptyState>
             ) : (
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
                 {maps.map(m => (

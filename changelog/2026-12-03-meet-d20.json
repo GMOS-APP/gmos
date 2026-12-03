@@ -1,0 +1,7 @@
+{
+  "entries": [
+    { "type": "new", "text": "Meet D20, your co-GM. The little robot now keeps you company on empty pages, waits with you while things load, and greets you in the tour." },
+    { "type": "improved", "text": "Empty pages now tell you what belongs there and how to add the first one, with a line for each kind of entry (\"The tavern is empty.\")." },
+    { "type": "new", "text": "Lost pages get a proper \"Natural 1\" screen, and the light/dark switch is now D20, who dozes off in dark mode. Watch for a surprise when you roll a natural 20." }
+  ]
+}
