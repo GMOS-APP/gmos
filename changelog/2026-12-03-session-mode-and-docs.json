@@ -1,0 +1,7 @@
+{
+  "entries": [
+    { "type": "fixed", "text": "The PREP / RUN / DEBRIEF badge in the top bar now always matches your sessions: RUN only while a session is actually running. Clicking it opens the right session: the live one, the one waiting for its debrief, or the next one you're prepping." },
+    { "type": "improved", "text": "Played sessions open on their Debrief tab instead of Prep." },
+    { "type": "improved", "text": "The Manual and the tutorial are up to date with how GM/OS works today: new campaigns, session modes, the tour, shortcuts, the demo and plans." }
+  ]
+}

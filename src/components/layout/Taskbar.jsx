@@ -17,8 +17,9 @@ import ThemeToggle from '@/components/ui/ThemeToggle';
 import BetaBadge from '@/components/common/BetaBadge';
 import { MOD_LABEL } from '@/lib/useHotkeys';
 import { cn } from '@/lib/utils';
+import { sessionMode, modeTargetSession } from '@/lib/sessionMode';
 
-// System "modes" GM/OS can be in, driven by campaign.active_mode.
+// System "modes" GM/OS can be in, worked out from the sessions (see lib/sessionMode).
 const MODES = {
   prep: { label: 'PREP', dot: 'bg-amber-500', text: 'text-amber-600 dark:text-amber-400' },
   session: { label: 'RUN', dot: 'bg-emerald-500 animate-pulse', text: 'text-emerald-600 dark:text-emerald-400' },
@@ -60,16 +61,17 @@ export default function Taskbar({ campaign, currentPageName, startActive, onStar
     staleTime: 30000,
   });
 
-  const mode = MODES[campaign?.active_mode] || MODES.prep;
+  const modeKey = sessionMode(campaign?.active_mode, sessions);
+  const mode = MODES[modeKey];
   const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
   // Open windows through the manager when present; fall back to routing.
   const open = (url) => { if (wm) wm.openWindow(url); else navigate(url); };
 
-  // Jump to the live session (or the latest one) when the mode badge is clicked.
+  // Jump to the session that matches the mode: live, awaiting debrief, or next planned.
   const goToSession = () => {
     if (!campaign?.id) return;
-    const target = sessions.find((s) => s.status === 'in_progress') || sessions[0];
+    const target = modeTargetSession(modeKey, sessions);
     if (target) {
       open(createPageUrl('SessionPage') + `?id=${campaign.id}&session_id=${target.id}`);
     } else {
@@ -100,7 +102,7 @@ export default function Taskbar({ campaign, currentPageName, startActive, onStar
       <button
         data-tour="mode"
         onClick={goToSession}
-        title="Go to session"
+        title={modeKey === 'session' ? 'Session in progress — open it' : modeKey === 'debrief' ? 'Debrief the last session' : 'Prepping — open the next session'}
         className={cn(
           'flex items-center gap-1.5 h-9 sm:h-7 px-2 sm:px-1.5 rounded-md font-mono text-[11px] flex-shrink-0 transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50',
           mode.text

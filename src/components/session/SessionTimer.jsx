@@ -35,6 +35,7 @@ export default function SessionTimer({ session }) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['session'] });
       queryClient.invalidateQueries({ queryKey: ['campaign'] });
+      queryClient.invalidateQueries({ queryKey: ['global-search-sessions'] }); // taskbar mode badge
     },
   });
 
@@ -46,6 +47,7 @@ export default function SessionTimer({ session }) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['session'] });
       queryClient.invalidateQueries({ queryKey: ['campaign'] });
+      queryClient.invalidateQueries({ queryKey: ['global-search-sessions'] }); // taskbar mode badge
     },
   });
 
