@@ -52,7 +52,9 @@ function loadPersisted(cid) {
     const raw = localStorage.getItem(STORAGE(cid));
     if (!raw) return null;
     const data = JSON.parse(raw);
-    if (Array.isArray(data?.windows) && data.windows.length) return data;
+    // Drop windows for pages that can't render in a window (e.g. an old Help window).
+    const windows = Array.isArray(data?.windows) ? data.windows.filter((w) => WINDOW_PAGES.includes(pageKeyOf(w.url))) : [];
+    if (windows.length) return { ...data, windows };
   } catch { /* ignore */ }
   return null;
 }
@@ -118,6 +120,8 @@ export function WindowManagerProvider({ campaignId, seedUrl, navigate, isMobile,
   }, []);
 
   const openWindow = useCallback((url, opts = {}) => {
+    // Non-campaign pages (Help, AccountSettings…) can't render in a window: open them as a page.
+    if (!WINDOW_PAGES.includes(pageKeyOf(url))) { if (navigate) navigate(url); return; }
     const key = dedupeKey(url);
     setWindows((prev) => {
       const existing = prev.find((w) => dedupeKey(w.url) === key);
@@ -133,7 +137,7 @@ export function WindowManagerProvider({ campaignId, seedUrl, navigate, isMobile,
       setFocusedId(id);
       return [...prev, win];
     });
-  }, [isMobile]);
+  }, [isMobile, navigate]);
 
   const closeWindow = useCallback((id) => {
     setWindows((prev) => {

@@ -49,10 +49,10 @@ const SECTIONS = [
       {
         q: 'The guided tour & demo campaign',
         body: [
-          { type: 'p', text: 'A short interactive tour runs the first time you open a campaign and points out the Start button, the mode badge, the command palette, the system tray and the session flow.' },
+          { type: 'p', text: 'The first time you open a campaign you are offered a short interactive tour. It points out the Start button, the mode badge, the command palette, the system tray and the session flow.' },
           { type: 'list', items: [
             'Re-launch the tour any time from the command palette — open it and type "tour".',
-            'The demo campaign is a real, fully editable campaign. Explore it, or delete it when you are ready.',
+            'The demo campaign is a real, fully editable campaign. Explore it, or delete it when you are ready. Import → Reset Demo Campaign rebuilds it from scratch, which discards your changes to it.',
           ] },
         ],
       },

@@ -35,7 +35,13 @@ export default function ChangelogDialog() {
     let lastSeen = null;
     try { lastSeen = localStorage.getItem(STORAGE_KEY); } catch { /* ignore */ }
     if (lastSeen === currentVersion) return;
-    const unseen = releases.filter((r) => !lastSeen || r.version > lastSeen);
+    // First visit on this browser: nothing is "new" yet, so mark it all seen without
+    // a pop-up (the home screen's What's new panel still lists recent releases).
+    if (!lastSeen) {
+      try { localStorage.setItem(STORAGE_KEY, currentVersion); } catch { /* ignore */ }
+      return;
+    }
+    const unseen = releases.filter((r) => r.version > lastSeen);
     if (unseen.length > 0) { setUnseenVersions(unseen); setOpen(true); }
   }, [releases, currentVersion]);
 

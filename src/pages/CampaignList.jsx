@@ -3,7 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Campaign, functions } from '@/api/entities';
 import { supabase } from '@/api/supabaseClient';
 import { createPageUrl } from '@/utils';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Plus, FolderOpen, Upload, FileText, BookOpen, Loader2 } from 'lucide-react';
 import { useAuth } from '@/lib/AuthContext';
 import ThemeToggle from '@/components/ui/ThemeToggle';
@@ -50,6 +50,7 @@ async function isLimitError(err) {
 
 export default function CampaignList() {
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const { toast } = useToast();
   const { user, isPlus } = useAuth();
   const [showCreate, setShowCreate] = useState(false);
@@ -126,6 +127,12 @@ export default function CampaignList() {
   // too. The bundled demo doesn't count, so a new user always gets one real
   // campaign of their own on top of it.
   const realCampaignCount = campaigns.filter((c) => !c.is_demo).length;
+  const hasDemo = campaigns.some((c) => c.is_demo);
+  // Loading the demo rebuilds it from scratch, so ask before wiping one that exists.
+  const requestLoadDemo = () => {
+    if (hasDemo && !window.confirm('Reset the demo campaign? It will be rebuilt from scratch and any changes you made to it will be lost.')) return;
+    handleLoadDemo();
+  };
   const atFreeLimit = !isPlus && realCampaignCount >= FREE_CAMPAIGN_LIMIT;
   const handleNewCampaign = () => (atFreeLimit ? setShowUpgrade(true) : setShowCreate(true));
 
@@ -150,10 +157,12 @@ export default function CampaignList() {
       const enabled_entity_types = [...systemDefaultTypeKeys(sys), ...customTypes.map((t) => t.key)];
       return Campaign.create({ ...data, enabled_entity_types });
     },
-    onSuccess: () => {
+    onSuccess: (created) => {
       queryClient.invalidateQueries({ queryKey: ['campaigns'] });
       setShowCreate(false);
       setForm({ name: '', background: '', setting: '', hook: '', system: DEFAULT_SYSTEM_ID });
+      // Straight into the new campaign, where the tour is offered.
+      if (created?.id) navigate(createPageUrl('CampaignDashboard') + `?id=${created.id}`);
     },
     onError: async (err) => {
       if (await isLimitError(err)) {
@@ -228,12 +237,12 @@ export default function CampaignList() {
                   From File
                 </DropdownMenuItem>
                 <DropdownMenuItem
-                  onClick={handleLoadDemo}
+                  onClick={requestLoadDemo}
                   disabled={loadingDemo}
                   className="text-zinc-700 dark:text-zinc-300 focus:text-zinc-900 dark:focus:text-zinc-100"
                 >
                   <BookOpen className="w-3.5 h-3.5 mr-2" />
-                  {loadingDemo ? 'Loading…' : 'Load Demo Campaign'}
+                  {loadingDemo ? 'Loading…' : hasDemo ? 'Reset Demo Campaign' : 'Load Demo Campaign'}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -274,7 +283,7 @@ export default function CampaignList() {
               </Button>
               <Button
                 variant="outline"
-                onClick={handleLoadDemo}
+                onClick={requestLoadDemo}
                 disabled={loadingDemo}
                 className="border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 w-full sm:w-auto"
               >
