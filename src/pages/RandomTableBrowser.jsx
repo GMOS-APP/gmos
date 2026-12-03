@@ -2,10 +2,11 @@ import React, { useState } from 'react';
 import { usePageParams } from '@/lib/usePageParams';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Campaign, RandomTable } from '@/api/entities';
-import { Plus, Dices } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import RandomTableCard from '@/components/tables/RandomTableCard';
 import RandomTableDialog from '@/components/tables/RandomTableDialog';
+import EmptyState from '@/components/common/EmptyState';
 
 const CATEGORIES = [
   { value: 'encounters', label: 'Encounters' },
@@ -89,21 +90,17 @@ export default function RandomTableBrowser() {
           ))}
         </div>
       ) : filtered.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-20 text-center">
-          <Dices className="w-12 h-12 dark:text-zinc-700 text-zinc-300 mb-4" />
-          <p className="font-medium dark:text-zinc-400 text-zinc-600 mb-1">
-            {categoryFilter === 'all' ? 'No tables yet' : `No ${categoryFilter.replace('_', ' ')} tables`}
-          </p>
-          <p className="text-sm dark:text-zinc-600 text-zinc-400 mb-4">
-            Create a table and roll on it during your session.
-          </p>
+        <EmptyState
+          kind="tables"
+          title={categoryFilter === 'all' ? undefined : `No ${categoryFilter.replace('_', ' ')} tables.`}
+        >
           {categoryFilter === 'all' && (
-            <Button onClick={handleNew} variant="outline" className="dark:border-zinc-700">
+            <Button onClick={handleNew} className="bg-amber-500 hover:bg-amber-400 text-zinc-950 font-semibold">
               <Plus className="w-4 h-4 mr-2" />
               New Table
             </Button>
           )}
-        </div>
+        </EmptyState>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {filtered.map(table => (

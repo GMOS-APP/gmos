@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import EntityCard from '@/components/entity/EntityCard';
 import QueryError from '@/components/common/QueryError';
+import EmptyState from '@/components/common/EmptyState';
 import { useCampaignEntityTypes } from '@/lib/entityTypes';
 
 export default function EntityBrowser() {
@@ -108,19 +109,15 @@ export default function EntityBrowser() {
             <p className="text-sm">No entities match your search.</p>
           </div>
         ) : (
-          <div className="text-center py-16 px-4 border border-dashed border-zinc-300 dark:border-zinc-700 rounded-md">
-            <p className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Nothing here yet</p>
-            <p className="mt-1 text-xs text-zinc-500 max-w-sm mx-auto">
-              Add the people, places and things your players will meet. One NPC and the place they hang out is a great start.
-            </p>
+          <EmptyState kind={typeFilter} label={types.find((t) => t.key === typeFilter)?.label}>
             <Link
               to={addHref}
-              className="inline-flex items-center mt-4 h-8 px-3 rounded-md bg-amber-500 hover:bg-amber-400 text-zinc-950 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50"
+              className="inline-flex items-center h-8 px-3 rounded-md bg-amber-500 hover:bg-amber-400 text-zinc-950 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50"
             >
               <Plus className="w-4 h-4 mr-1.5" />
               Add your first entry
             </Link>
-          </div>
+          </EmptyState>
         )
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">

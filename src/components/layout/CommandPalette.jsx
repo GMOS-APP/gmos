@@ -22,6 +22,8 @@ import { CAMPAIGN_NAV_ITEMS, navHref } from '@/lib/navItems';
 import { useWindowManager } from '@/lib/WindowManager';
 import { useNotifications } from '@/lib/NotificationContext';
 import { formatPlayDate } from '@/lib/playDate';
+import { isNat20 } from '@/lib/dice';
+import { D20Head } from '@/components/mascot/D20';
 
 // Inline dice: "2d6+3", "d20", "roll 1d8-1".
 const DICE_RE = /^\s*(?:roll\s+)?(\d*)\s*d\s*(\d+)\s*([+-]\s*\d+)?\s*$/i;
@@ -138,8 +140,13 @@ export default function CommandPalette({ open, onOpenChange, campaignId, onStart
                 handleOpenChange(false);
               }}
             >
-              <Dices className="text-amber-500" />
+              {isNat20({ sides: dice.sides, rolls: diceRoll.rolls })
+                ? <D20Head face="wow" size={22} animate={false} className="-my-0.5" />
+                : <Dices className="text-amber-500" />}
               <span>Roll {dice.label}</span>
+              {isNat20({ sides: dice.sides, rolls: diceRoll.rolls }) && (
+                <span className="text-[10px] font-bold uppercase tracking-wider text-amber-500">Natural 20</span>
+              )}
               <span key={`${dice.label}:${diceRoll.total}`} className="ml-auto font-mono text-sm tabular-nums animate-in zoom-in-75 duration-200">
                 {diceRoll.total}
                 <span className="text-[10px] text-muted-foreground ml-1.5">({diceRoll.rolls.join(', ')})</span>

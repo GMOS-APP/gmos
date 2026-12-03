@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { cn } from '@/lib/utils';
 import { X, ArrowLeft, ArrowRight } from 'lucide-react';
+import D20, { D20Head } from '@/components/mascot/D20';
 
 const SEEN_KEY = 'gmos_tour_seen';
 const CARD_W = 320;
@@ -16,7 +17,7 @@ const STEPS = [
   {
     id: 'welcome',
     title: 'Welcome to GM/OS',
-    body: "Your desktop for running tabletop campaigns. Take ~30 seconds and I'll show you around the interface.",
+    body: "Hi, I'm D20, your co-GM. GM/OS is your desktop for running tabletop campaigns. Give me ~30 seconds and I'll show you around.",
   },
   {
     id: 'start',
@@ -40,7 +41,7 @@ const STEPS = [
     id: 'tray',
     selector: '[data-tour="tray"]',
     title: 'System tray',
-    body: 'Your tray apps: a YouTube audio player for ambience, the notification center, a light/dark toggle, and the clock.',
+    body: 'Your tray apps: a YouTube audio player for ambience, the notification center, a light/dark toggle (I doze off in dark mode), and the clock.',
   },
   {
     id: 'nav',
@@ -60,7 +61,7 @@ const STEPS = [
     selector: '[data-tour="nav-SessionBrowser"]',
     goto: (id) => createPageUrl('SessionBrowser') + `?campaign_id=${id}`,
     title: 'Prep & run sessions',
-    body: 'Sessions have three tabs: Prep (an 8-step Lazy GM wizard), Run (the floating GM Screen with dice + trackers), and Debrief.',
+    body: 'Sessions have three tabs: Prep (the Lazy GM checklist), Run (the floating GM Screen with dice + trackers), and Debrief.',
   },
   {
     id: 'quick-capture',
@@ -265,7 +266,8 @@ export default function Tour({ open, onOpenChange, campaignId }) {
         style={cardStyle}
       >
         <div className="flex items-center justify-between mb-1.5">
-          <span className="text-[10px] font-semibold uppercase tracking-widest text-amber-500">
+          <span className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-widest text-amber-500">
+            {index > 0 && <D20Head face={index === total - 1 ? 'happy' : 'wink'} size={22} />}
             GM/OS tour · {index + 1}/{total}
           </span>
           <button
@@ -277,8 +279,13 @@ export default function Tour({ open, onOpenChange, campaignId }) {
           </button>
         </div>
 
-        <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{step.title}</p>
-        <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 leading-relaxed overflow-y-auto">{step.body}</p>
+        <div className="flex items-start gap-3 min-h-0">
+          {index === 0 && <D20 pose="hello" height={96} className="shrink-0 -mb-1" />}
+          <div className="min-w-0 flex flex-col min-h-0">
+            <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{step.title}</p>
+            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 leading-relaxed overflow-y-auto">{step.body}</p>
+          </div>
+        </div>
 
         {/* Progress dots */}
         <div className="flex items-center gap-1 mt-3">

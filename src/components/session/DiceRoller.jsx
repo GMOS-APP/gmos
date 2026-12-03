@@ -1,5 +1,8 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, lazy, Suspense } from 'react';
 import { cn } from '@/lib/utils';
+import { isNat20 } from '@/lib/dice';
+
+const CritBurst = lazy(() => import('@/components/mascot/CritBurst'));
 
 const DICE = [4, 6, 8, 10, 12, 20, 100];
 const TUMBLE_MS = 600;   // how long the "spin" lasts
@@ -18,6 +21,7 @@ export default function DiceRoller() {
   // While rolling, the result box "tumbles" — cycles random plausible totals
   // slot-machine style — then settles on the real result with a pop.
   const [tumble, setTumble] = useState(null); // { value, label } | null
+  const [crit, setCrit] = useState(0); // bumps on each natural 20 (D20 pops in)
   const timers = useRef([]);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
@@ -48,6 +52,7 @@ export default function DiceRoller() {
         setTumble(null);
         setResults((prev) => [entry, ...prev.slice(0, 9)]);
         setRolling(false);
+        if (isNat20(entry)) setCrit((n) => n + 1);
         return;
       }
       setTumble({ value: Math.floor(Math.random() * (max - min + 1)) + min, label });
@@ -56,10 +61,16 @@ export default function DiceRoller() {
     tick();
   };
 
+  const endCrit = React.useCallback(() => setCrit(0), []);
   const lastResult = results[0];
 
   return (
     <div className="rounded-xl border dark:border-zinc-800 border-zinc-200 dark:bg-zinc-900/60 bg-white overflow-hidden">
+      {crit > 0 && (
+        <Suspense fallback={null}>
+          <CritBurst key={crit} onDone={endCrit} />
+        </Suspense>
+      )}
       <div className="px-3 py-2 border-b dark:border-zinc-800 border-zinc-200 flex items-center justify-between">
         <span className="text-xs font-semibold dark:text-zinc-300 text-zinc-700 uppercase tracking-wider">Dice Roller</span>
         {results.length > 0 && (

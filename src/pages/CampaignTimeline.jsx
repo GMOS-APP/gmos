@@ -4,9 +4,10 @@ import { useQuery } from '@tanstack/react-query';
 import { Session, WorldEntity } from '@/api/entities';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { CalendarDays, Scroll, ChevronDown, ChevronRight } from 'lucide-react';
+import { Scroll, ChevronDown, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { formatPlayDate } from '@/lib/playDate';
+import EmptyState from '@/components/common/EmptyState';
 
 const STATUS_COLORS = {
   planned:    'dark:bg-zinc-800 dark:text-zinc-400 bg-zinc-100 text-zinc-600',
@@ -165,11 +166,7 @@ export default function CampaignTimeline() {
           )}
 
           {sessions.length === 0 && preCampaignEvents.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-20 text-center">
-              <CalendarDays className="w-12 h-12 dark:text-zinc-700 text-zinc-300 mb-4" />
-              <p className="font-medium dark:text-zinc-400 text-zinc-600 mb-1">No sessions yet</p>
-              <p className="text-sm dark:text-zinc-600 text-zinc-400">Sessions will appear here as you play.</p>
-            </div>
+            <EmptyState kind="timeline" />
           ) : (
             sessions.map(session => (
               <SessionNode

@@ -4,12 +4,13 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { QuickNote, Session, WorldEntity } from '@/api/entities';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { Search, Trash2, StickyNote, X, ArrowRight, Pin, Pencil, Check, RotateCcw } from 'lucide-react';
+import { Search, Trash2, X, ArrowRight, Pin, Pencil, Check, RotateCcw } from 'lucide-react';
 import EntityMentionRenderer from '@/components/common/EntityMentionRenderer';
 import EntityMentionTextarea from '@/components/common/EntityMentionTextarea';
 import QuickNoteInput from '@/components/session/QuickNoteInput';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
+import EmptyState from '@/components/common/EmptyState';
 
 const TAG_STYLES = {
   Combat:    { bg: 'bg-red-500/10',    text: 'text-red-400',    border: 'border-red-500/20'    },
@@ -327,11 +328,7 @@ export default function CampaignNotes() {
           {[...Array(3)].map((_, i) => <div key={i} className="h-16 rounded-lg bg-zinc-100 dark:bg-zinc-900 animate-pulse" />)}
         </div>
       ) : notes.length === 0 ? (
-        <div className="text-center py-16">
-          <StickyNote className="w-10 h-10 text-zinc-300 dark:text-zinc-700 mx-auto mb-3" />
-          <p className="text-sm text-zinc-500 dark:text-zinc-500">No notes yet.</p>
-          <p className="text-xs text-zinc-400 dark:text-zinc-600 mt-1">Write your first note above — anything from a stray idea to a hidden reveal.</p>
-        </div>
+        <EmptyState kind="notes" />
       ) : filtered.length === 0 ? (
         <div className="text-center py-16">
           <p className="text-sm text-zinc-500 dark:text-zinc-500">No notes match your filters.</p>
