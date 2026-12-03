@@ -8,6 +8,7 @@ import { loginHref } from '@/lib/postLogin';
 import { createPageUrl } from '@/utils';
 import { track } from '@/lib/analytics';
 import { useSeo } from '@/lib/useSeo';
+import D20, { D20Head } from '@/components/mascot/D20';
 
 const FAQ = [
   { q: 'Is the free plan really free?', a: 'Yes. Free gives you one fully-featured campaign — every feature, no limits within it, and no credit card to start.' },
@@ -28,6 +29,8 @@ const CALLOUTS = [
   { n: 5, x: 60.6, y: 32.4, term: 'Focus', text: "the window you're using.", hot: true },
   { n: 6, x: 78.3, y: 2.2, term: '⌘K', text: 'search, create, roll.' },
 ];
+// Legend item 7 is D20, the mascot, drawn beside its note rather than over the screenshot.
+const D20_CALLOUT = { n: 7, term: 'D20', text: 'your co-GM, on every empty page.' };
 
 const FIGURES = [
   { name: 'session-prep', fig: 2, position: '25% 40%', title: 'Guided session prep.', body: "The Lazy GM's eight steps, from recap and strong start to rewards — saved to the session.", to: '/features/session-prep' },
@@ -122,6 +125,10 @@ export default function LandingPage() {
               {CALLOUTS.map((c) => (
                 <li key={c.n}><span className="mk-mono" style={{ fontWeight: 700 }}>{c.n} </span><strong>{c.term}</strong> — {c.text}</li>
               ))}
+              <li className="mk-legend-d20">
+                <span><span className="mk-mono" style={{ fontWeight: 700 }}>{D20_CALLOUT.n} </span><strong>{D20_CALLOUT.term}</strong> — {D20_CALLOUT.text}</span>
+                <D20 pose="hello" height={84} />
+              </li>
             </ol>
           </figcaption>
         </figure>
@@ -187,7 +194,14 @@ export default function LandingPage() {
                   to={t.id === 'free' ? '/login' : loginHref(`${createPageUrl('Upgrade')}?plan=${t.id}`)}
                   onClick={() => track('pricing_cta_clicked', { tier: t.id })}
                   className={`mk-price ${t.id === 'lifetime' ? 'mk-price-hot' : ''}`}
+                  style={t.id === 'lifetime' && t.regularPrice ? { position: 'relative' } : undefined}
                 >
+                  {t.id === 'lifetime' && t.regularPrice && (
+                    <span className="mk-sticker" aria-label="Founding member rate">
+                      <D20Head face="happy" size={34} animate={false} />
+                      <span>Founding<br />member</span>
+                    </span>
+                  )}
                   <span className="mk-label">{t.name}</span>
                   <p className="mk-price-amount">{t.price}</p>
                   <p style={{ margin: 0, fontSize: 14 }}>{PRICE_NOTES[t.id] || t.blurb}</p>

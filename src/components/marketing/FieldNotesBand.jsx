@@ -6,6 +6,7 @@ import NewsletterSignup from '@/components/blog/NewsletterSignup';
 import { usePublishedPosts } from '@/components/blog/usePublishedPosts';
 import { readingLabel } from '@/lib/blog';
 import { shortDate } from '@/lib/fieldNotes';
+import D20 from '@/components/mascot/D20';
 
 /** A large featured note: the accent cover beside its title and excerpt. */
 export function FeaturedNote({ note, kicker = 'Latest' }) {
@@ -50,7 +51,13 @@ export default function FieldNotesBand({ num = '04' }) {
             <NewsletterSignup source="landing" inline />
           </div>
         </div>
-        <h2 id="fn-title" className="mk-fn-title" style={{ margin: '36px 0 32px' }}>Field notes</h2>
+        <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 24, margin: '36px 0 32px' }}>
+          <div>
+            <h2 id="fn-title" className="mk-fn-title" style={{ margin: 0 }}>Field notes</h2>
+            <p className="mk-body" style={{ margin: '10px 0 0', fontSize: 17 }}>New articles for game masters, filed by D20.</p>
+          </div>
+          <D20 pose="hello" height={140} className="mk-d20-notes" />
+        </div>
 
         <div className="mk-inv-rule" style={{ paddingBottom: 40, borderBottom: '1px solid' }}>
           <FeaturedNote note={lead} />
