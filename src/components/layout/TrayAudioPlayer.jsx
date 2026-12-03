@@ -48,6 +48,7 @@ export default function TrayAudioPlayer() {
     <>
       <button
         data-audio-button
+        data-tray-anim="music"
         onClick={() => setOpen((o) => !o)}
         title={audio.track?.title ? `${audio.playing ? 'Playing' : 'Paused'}: ${audio.track.title}` : 'Audio'}
         aria-label={audio.playing ? 'Audio player (playing)' : 'Audio player'}

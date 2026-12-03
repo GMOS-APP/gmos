@@ -26,6 +26,19 @@ export default function TrayNotifications() {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
 
+  // Ring the bell when a new notification arrives (unread count goes up).
+  const unreadNow = notes?.unread || 0;
+  const prevUnread = useRef(unreadNow);
+  const [ringing, setRinging] = useState(false);
+  useEffect(() => {
+    const rose = unreadNow > prevUnread.current;
+    prevUnread.current = unreadNow;
+    if (!rose) return undefined;
+    setRinging(true);
+    const t = setTimeout(() => setRinging(false), 1100);
+    return () => clearTimeout(t);
+  }, [unreadNow]);
+
   useEffect(() => {
     if (!open) return undefined;
     if (notes) notes.markAllRead();
@@ -48,6 +61,8 @@ export default function TrayNotifications() {
     <>
       <button
         data-bell-button
+        data-tray-anim="bell"
+        data-ringing={ringing ? 'true' : 'false'}
         onClick={() => setOpen((o) => !o)}
         title="Notifications"
         aria-label="Notifications"

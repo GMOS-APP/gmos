@@ -12,10 +12,11 @@ import { cn } from '@/lib/utils';
 // Quick GM tools. On desktop they're system-tray icons that open a floating
 // window; on mobile a single "Tools" icon opens a bottom sheet.
 const TOOLS = [
-  { id: 'dice', label: 'Dice', Icon: Dices, width: 'w-72', render: () => <DiceRoller /> },
-  { id: 'timer', label: 'Countdown', Icon: Timer, width: 'w-64', render: () => <div className="h-52"><StandaloneTimer /></div> },
-  { id: 'names', label: 'Names', Icon: Wand2, width: 'w-64', render: (cid) => <NameGenerator campaignId={cid} /> },
-  { id: 'tables', label: 'Tables', Icon: ListChecks, width: 'w-64', render: (cid) => <QuickTableRoll campaignId={cid} /> },
+  // anim: the hover animation (data-tray-anim, see index.css).
+  { id: 'dice', label: 'Dice', anim: 'dice', Icon: Dices, width: 'w-72', render: () => <DiceRoller /> },
+  { id: 'timer', label: 'Countdown', anim: 'timer', Icon: Timer, width: 'w-64', render: () => <div className="h-52"><StandaloneTimer /></div> },
+  { id: 'names', label: 'Names', anim: 'wand', Icon: Wand2, width: 'w-64', render: (cid) => <NameGenerator campaignId={cid} /> },
+  { id: 'tables', label: 'Tables', anim: 'nudge', Icon: ListChecks, width: 'w-64', render: (cid) => <QuickTableRoll campaignId={cid} /> },
 ];
 
 export default function TrayTools({ campaignId }) {
@@ -35,10 +36,11 @@ export default function TrayTools({ campaignId }) {
   return (
     <>
       {/* Desktop: one icon per tool */}
-      {TOOLS.map(({ id, label, Icon }) => (
+      {TOOLS.map(({ id, label, anim, Icon }) => (
         <span key={id} className="relative hidden md:flex group/tt">
           <button
             data-tray-tool={id}
+            data-tray-anim={anim}
             onClick={() => setActive((cur) => (cur === id ? null : id))}
             aria-label={label}
             className={cn(
@@ -60,6 +62,7 @@ export default function TrayTools({ campaignId }) {
       <button
         onClick={() => { setActive(null); setMobileOpen(true); }}
         aria-label="Tools"
+        data-tray-anim="timer"
         className="md:hidden h-10 w-10 flex items-center justify-center rounded-md text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-700 dark:hover:text-zinc-300"
       >
         <Wrench className="w-4 h-4" />
