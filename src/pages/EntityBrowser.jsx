@@ -45,6 +45,8 @@ export default function EntityBrowser() {
       )
     : entities;
 
+  const addHref = createPageUrl('EntityDetail') + `?campaign_id=${campaignId}&new=true${typeFilter ? `&type=${typeFilter}` : ''}`;
+
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto">
       {/* Header */}
@@ -57,7 +59,7 @@ export default function EntityBrowser() {
               Manage types
             </Button>
           </Link>
-          <Link to={createPageUrl('EntityDetail') + `?campaign_id=${campaignId}&new=true${typeFilter ? `&type=${typeFilter}` : ''}`}>
+          <Link to={addHref}>
             <Button size="sm" className="bg-amber-500 hover:bg-amber-400 text-zinc-950 font-semibold">
               <Plus className="w-4 h-4 mr-1.5" />
               Add Entity
@@ -101,9 +103,25 @@ export default function EntityBrowser() {
           ))}
         </div>
       ) : filtered.length === 0 ? (
-        <div className="text-center py-20 dark:text-zinc-600 text-zinc-500">
-         <p className="text-sm">{searchQuery ? 'No entities match your search.' : 'No entities yet.'}</p>
-        </div>
+        searchQuery ? (
+          <div className="text-center py-20 dark:text-zinc-600 text-zinc-500">
+            <p className="text-sm">No entities match your search.</p>
+          </div>
+        ) : (
+          <div className="text-center py-16 px-4 border border-dashed border-zinc-300 dark:border-zinc-700 rounded-md">
+            <p className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Nothing here yet</p>
+            <p className="mt-1 text-xs text-zinc-500 max-w-sm mx-auto">
+              Add the people, places and things your players will meet. One NPC and the place they hang out is a great start.
+            </p>
+            <Link
+              to={addHref}
+              className="inline-flex items-center mt-4 h-8 px-3 rounded-md bg-amber-500 hover:bg-amber-400 text-zinc-950 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50"
+            >
+              <Plus className="w-4 h-4 mr-1.5" />
+              Add your first entry
+            </Link>
+          </div>
+        )
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
           {filtered.map((entity) => (

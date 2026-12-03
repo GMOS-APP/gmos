@@ -1,0 +1,8 @@
+{
+  "entries": [
+    { "type": "fixed", "text": "The Manual button in the top bar opens the Manual again instead of an empty window." },
+    { "type": "improved", "text": "Creating a campaign now takes you straight into it." },
+    { "type": "improved", "text": "Reloading the demo campaign asks first, since it rebuilds the demo and discards your changes to it." },
+    { "type": "improved", "text": "An empty entity list now has a button to add your first NPC, place or item, and new accounts no longer get the full release history as a pop-up on their first visit." }
+  ]
+}
