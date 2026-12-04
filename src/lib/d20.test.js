@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { trimHistory, createSSEParser, estimateCost, asksLeftLabel, cardToText, stripMentions, keepLineBreaks } from './d20';
+import { trimHistory, createSSEParser, estimateCost, asksLeftLabel, cardToText, stripMentions, keepLineBreaks, d20FieldsFor, d20EntityTypes, entityRowFromProposal } from './d20';
 
 describe('trimHistory', () => {
   it('keeps the last turns, drops empties and starts on a user turn', () => {
@@ -66,5 +66,51 @@ describe('card text helpers', () => {
   it('keepLineBreaks turns single newlines into markdown line breaks', () => {
     expect(keepLineBreaks('**Who:** kobolds\n**Twist:** they fled')).toBe('**Who:** kobolds  \n**Twist:** they fled');
     expect(keepLineBreaks('one\n\ntwo')).toBe('one\n\ntwo');
+  });
+});
+
+describe('entity proposals', () => {
+  const custom = { key: 'ship', label: 'Ships', labelSingular: 'Ship', fields: [
+    { key: 'captain', label: 'Captain', kind: 'text' },
+    { key: 'crew', label: 'Crew size', kind: 'number' },
+    { key: 'class', label: 'Class', kind: 'select', options: ['Sloop', 'Frigate'] },
+    { key: 'flag', label: 'Flag', kind: 'image' },
+  ] };
+
+  it('uses a custom type schema, or the built-in list', () => {
+    expect(d20FieldsFor(custom).map((f) => f.key)).toEqual(['captain', 'crew', 'class']);
+    expect(d20FieldsFor({ key: 'encounter' }).map((f) => f.key)).toContain('difficulty');
+    expect(d20FieldsFor(null)).toEqual([]);
+  });
+
+  it('sends enabled types without player characters', () => {
+    const out = d20EntityTypes([{ key: 'npc', label: 'NPCs', labelSingular: 'NPC' }, { key: 'player_character', label: 'PCs' }, { key: 'coc_investigator', label: 'Investigators' }, custom]);
+    expect(out.map((t) => t.key)).toEqual(['npc', 'ship']);
+    expect(out[0].label).toBe('NPC');
+  });
+
+  it('builds a row with only known, valid field values', () => {
+    const row = entityRowFromProposal({
+      entity_type: 'ship', name: ' The Gull ', summary: 'A fast sloop', description: 'Patched sails.', hooks: ['Smuggles for Mira'],
+      fields: [
+        { key: 'captain', value: 'Ada Brine' },
+        { key: 'crew', value: '12 sailors' },
+        { key: 'class', value: 'Galleon' },
+        { key: 'unknown', value: 'x' },
+        { key: 'flag', value: 'http://x' },
+      ],
+    }, custom, 'c1');
+    expect(row).toEqual({
+      campaign_id: 'c1', entity_type: 'ship', name: 'The Gull', summary: 'A fast sloop',
+      description: 'Patched sails.\n\n**Hooks**\n- Smuggles for Mira',
+      extra_data: { captain: 'Ada Brine', crew: 12 },
+    });
+  });
+
+  it('omits extra_data when no fields apply and copies all types as text', () => {
+    const row = entityRowFromProposal({ entity_type: 'thread', name: 'Lost bell', fields: [] }, { key: 'thread' }, 'c1');
+    expect(row.extra_data).toBeUndefined();
+    expect(cardToText({ kind: 'entities', items: [{ name: 'Lost bell', summary: 'It rang', fields: [{ key: 'urgency', label: 'Urgency', value: 'High' }], hooks: ['Find it'] }] }))
+      .toBe('Lost bell: It rang\nUrgency: High\n- Find it');
   });
 });

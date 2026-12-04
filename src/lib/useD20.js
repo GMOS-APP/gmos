@@ -70,7 +70,7 @@ export async function setD20Consent(on) {
  *   status {text} · text {d} · proposal {kind, …} · error {code, message} · done {used, limit, plus}
  * Resolves when the stream ends. Pass an AbortSignal to stop early.
  */
-export async function askD20({ campaignId, message, mode = 'chat', history = [], systemLabel, signal, onEvent }) {
+export async function askD20({ campaignId, message, mode = 'chat', history = [], systemLabel, entityTypes = null, signal, onEvent }) {
   const res = await fetch(FN_URL, {
     method: 'POST',
     headers: await authHeaders(),
@@ -80,6 +80,7 @@ export async function askD20({ campaignId, message, mode = 'chat', history = [],
       mode,
       history: trimHistory(history),
       system_label: systemLabel,
+      ...(entityTypes ? { entity_types: entityTypes } : {}),
     }),
     signal,
   });
