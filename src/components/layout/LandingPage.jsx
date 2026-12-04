@@ -34,7 +34,7 @@ const CALLOUTS = [
 const D20_CALLOUT = { n: 7, term: 'D20', text: 'your co-GM. On GM/OS+, ask for NPCs, encounters and ideas.' };
 
 const FIGURES = [
-  { name: 'session-prep', fig: 2, position: '25% 40%', title: 'Guided session prep.', body: "The Lazy GM's eight steps, from recap and strong start to rewards — saved to the session.", to: '/features/session-prep' },
+  { name: 'session-prep', fig: 2, position: '25% 40%', title: 'Guided session prep.', body: "Sly Flourish's Lazy GM prep steps, from recap and strong start to rewards — saved to the session.", to: '/features/session-prep' },
   { name: 'relationship-map', fig: 3, position: '28% 50%', title: 'Relationship map.', body: 'Allies, rivals, faction ties and threads as a graph. Click a node to open it.', to: '/features/relationship-map' },
   { name: 'npc-tracker', fig: 4, position: '22% 30%', title: 'Every NPC, linked.', body: 'Twelve entity types with their own fields. Mark anything GM-only.', to: '/features/npc-tracker' },
   { name: 'world', fig: 5, position: '55% 30%', title: 'Your world, in one place.', body: 'NPCs, locations, factions, lore — searchable and filterable by type.', to: '/features' },
