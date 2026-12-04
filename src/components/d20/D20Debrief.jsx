@@ -193,7 +193,7 @@ export default function D20Debrief({ session, campaignId, entities = [], onUseSu
         </p>
       ) : (
         <>
-          {!got && !busy && (
+          {!busy && (
             <textarea
               value={extra}
               onChange={(e) => setExtra(e.target.value)}
