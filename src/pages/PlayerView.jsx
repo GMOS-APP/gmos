@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { DemoCampaignCredit } from '@/components/legal/LazyGMAttribution';
 import { usePageParams } from '@/lib/usePageParams';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Campaign, WorldEntity, Session } from '@/api/entities';
@@ -105,6 +106,7 @@ export default function PlayerView() {
         {campaign?.setting && (
           <p className="text-sm dark:text-zinc-500 text-zinc-500 mt-1">{campaign.setting}</p>
         )}
+        {campaign?.is_demo && <DemoCampaignCredit className="mt-2 max-w-2xl" />}
       </div>
 
       {/* Pinned notice (GM edits; players see it on the share page) */}
