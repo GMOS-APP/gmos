@@ -218,7 +218,7 @@ const SEEN = { players_know: 'players now know about it', players_suspect: 'play
 export function debriefChangeLine(change) {
   const parts = [
     change.status && `now ${change.status}`,
-    change.fact && `new fact: ${plainForField(change.fact)}`,
+    change.fact && `new fact: ${plainForField(change.fact).replace(/[.;\s]+$/, '')}`,
     change.visibility && SEEN[change.visibility],
   ].filter(Boolean);
   return `World change: ${change.name}: ${parts.join('; ')}`;

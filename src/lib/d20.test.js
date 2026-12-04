@@ -159,5 +159,7 @@ describe('debrief helpers', () => {
     expect(debriefChangeLine({ name: 'Gavun', status: 'dead', fact: 'Fell at the **mill**', visibility: 'players_know' }))
       .toBe('World change: Gavun: now dead; new fact: Fell at the mill; players now know about it');
     expect(debriefChangeLine({ name: 'The ledger', status: 'resolved', fact: '', visibility: '' })).toBe('World change: The ledger: now resolved');
+    expect(debriefChangeLine({ name: 'Gavun', status: '', fact: 'Killed by wolves.', visibility: 'players_know' }))
+      .toBe('World change: Gavun: new fact: Killed by wolves; players now know about it');
   });
 });
