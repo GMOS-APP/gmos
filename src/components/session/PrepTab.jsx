@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { MapPin, Users, Swords, Flame, Gem, X, CalendarDays, Zap, GitBranch } from 'lucide-react';
 import EntityPickerModal from './EntityPickerModal';
+import D20Ideas from '@/components/d20/D20Ideas';
 
 function LinkedEntityBadge({ entity, onRemove }) {
   return (
@@ -113,7 +114,17 @@ export default function PrepTab({ entities, formData, setFormData, campaignId })
 
       {/* Strong Start */}
       <section className="space-y-2">
-        <h3 className="text-xs font-semibold uppercase tracking-widest text-amber-500/80">Strong Start</h3>
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="text-xs font-semibold uppercase tracking-widest text-amber-500/80">Strong Start</h3>
+          <D20Ideas
+            campaignId={campaignId}
+            mode="strong_start"
+            context={formData.previous_session_recap ? `Last session recap: ${formData.previous_session_recap}` : ''}
+            onPick={(text) => setFormData(prev => ({ ...prev, strong_start: prev.strong_start?.trim() ? `${prev.strong_start.trim()}
+
+${text}` : text }))}
+          />
+        </div>
         <p className="text-xs text-zinc-600">How the session opens. Draft a sensory-rich opening scene with a specific inciting incident to snap the players into character without delay.</p>
         <Textarea
           {...fieldProps('strong_start', 5, 'Read-aloud opening scene. Something is already in motion when the players arrive — a knock at the door, a sudden change in weather, an NPC who needs them right now...')}

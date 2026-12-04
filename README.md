@@ -159,7 +159,8 @@ functions/            # Supabase Edge Functions (TypeScript/Deno)
   ├── importCampaign.ts          # full campaign restore with ID remapping
   ├── importDndBeyondCharacter.ts# fetch a public D&D Beyond PC
   ├── playerView.ts              # player-safe projection for the public share link
-  └── invoke-llm.ts              # decommissioned (returns 410; no AI features)
+  ├── d20Assist.ts               # Ask D20 co-GM (Claude; opt-in, quotas, RLS-scoped lookups)
+  └── invoke-llm.ts              # decommissioned (returns 410)
 .github/workflows/    # GitHub Actions CI/CD
 ```
 
@@ -169,7 +170,7 @@ functions/            # Supabase Edge Functions (TypeScript/Deno)
 
 - **Row-Level Security** on all 8 tables, owner-scoped (`created_by = auth.uid()`; child tables gated through campaign ownership). `user_profiles` has no UPDATE policy, so users can't self-modify their plan.
 - **Player share link** (`playerView` edge function) projects only player-safe columns and filters to player-visible entity types and `players_know` / `players_suspect` visibility — no tokens, owner IDs, or GM-only fields leak.
-- **AI decommissioned** — the `invoke-llm` function is a 410 stub that never reads any API key, removing that key-exposure and cost-abuse surface.
+- **AI is opt-in and server-side** — Ask D20 (`d20-assist`) is the only LLM call. The key never reaches the browser; each user opts in; access, model and monthly caps are admin settings; usage rows hold token counts only; campaign lookups run under the user's own RLS. The old `invoke-llm` function stays a 410 stub.
 
 ---
 

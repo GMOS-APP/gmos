@@ -26,11 +26,12 @@ const PartyInventory = lazy(() => import('@/pages/PartyInventory'));
 const PlayerView = lazy(() => import('@/pages/PlayerView'));
 const EntityTypes = lazy(() => import('@/pages/EntityTypes'));
 const Help = lazy(() => import('@/pages/Help'));
+const AskD20 = lazy(() => import('@/pages/AskD20'));
 
 const PAGES = {
   CampaignDashboard, EntityBrowser, EntityDetail, RelationshipMap, CampaignMap, BattleMap,
   SessionBrowser, SessionPage, RandomTableBrowser, CampaignTimeline,
-  CampaignNotes, CampaignSettings, PartyInventory, PlayerView, EntityTypes, Help,
+  CampaignNotes, CampaignSettings, PartyInventory, PlayerView, EntityTypes, Help, AskD20,
 };
 
 const splitUrl = (url) => {

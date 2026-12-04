@@ -41,7 +41,7 @@ function MentionButton({ entity, campaignId, children }) {
   );
 }
 
-function MDText({ text, entityMap, campaignId }) {
+export function MDText({ text, entityMap, campaignId }) {
   if (!text) return null;
   const processed = preprocessMentions(text, entityMap, campaignId);
   return (

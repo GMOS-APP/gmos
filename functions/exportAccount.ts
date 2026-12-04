@@ -50,6 +50,11 @@ Deno.serve(async (req) => {
       const { data: rows } = await admin.from(table).select('*').eq('created_by', user.id);
       data[table] = rows || [];
     }
+    // Ask D20 usage log (token counts only; prompts and replies are never stored).
+    const { data: d20Usage } = await admin.from('d20_usage')
+      .select('created_at, campaign_id, mode, model, input_tokens, output_tokens, cache_read_tokens, cache_write_tokens, status')
+      .eq('user_id', user.id).order('created_at', { ascending: false });
+    data.d20_usage = d20Usage || [];
     const { data: profile } = await admin
       .from('user_profiles').select('*').eq('id', user.id).maybeSingle();
 

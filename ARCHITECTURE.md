@@ -182,7 +182,8 @@ direct table access** except narrow, deliberate read policies (see Realtime).
 | `battle-map` | battleMap.ts | token-gated player read/move of the shared map |
 | `admin-api` | adminApi.ts | owner console; re-verifies `is_admin` server-side |
 | `export-account` / `delete-account` | exportAccount.ts / deleteAccount.ts | GDPR access / erasure |
-| `invoke-llm` | invoke-llm.ts | **decommissioned** (returns 410). No AI features — do not reintroduce LLM calls without revisiting key/cost exposure. |
+| `d20-assist` | d20Assist.ts | **Ask D20** co-GM (Claude, streams SSE). Server-side key; access/model/caps in `app_settings`; opt-in; monthly + burst limits from `d20_usage` (token counts only); RLS-scoped read-only lookups; proposals are cards the GM saves. |
+| `invoke-llm` | invoke-llm.ts | **decommissioned** (returns 410); not deployed. |
 
 Deploy edge functions via the Supabase MCP/CLI; player-facing ones run with
 `verify_jwt=false` and validate a `player_share_token` themselves.
@@ -326,7 +327,7 @@ routes.
 - **Triggers + cascade deletes**: a trigger that writes a child row (e.g.
   `campaign_pulse`) must guard `exists(campaign)` so cascade deletes don't violate
   FKs.
-- **No AI features.** `invoke-llm` is decommissioned; don't reintroduce LLM calls.
+- **AI goes through `d20-assist` only.** It holds the only LLM key and enforces access, opt-in and quotas; any new AI feature reuses it rather than calling a model elsewhere. `invoke-llm` stays decommissioned.
 
 ---
 

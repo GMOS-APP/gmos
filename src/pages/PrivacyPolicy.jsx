@@ -3,7 +3,7 @@ import LegalShell, { H2, P, UL } from '@/components/layout/LegalShell';
 
 export default function PrivacyPolicy() {
   return (
-    <LegalShell title="Privacy Policy" updated="December 1, 2026">
+    <LegalShell title="Privacy Policy" updated="December 3, 2026">
       <P>
         This Privacy Policy explains how GM/OS (“we”, “us”) collects, uses, and protects your personal information,
         and the rights you have over it. GM/OS is operated by <strong>Hook &amp; Quill LLC</strong> (Pennsylvania,
@@ -17,6 +17,7 @@ export default function PrivacyPolicy() {
         <li><strong>Billing identifiers</strong> — if you subscribe, a Stripe customer ID and subscription ID. Card details are handled by Stripe and never stored by us.</li>
         <li><strong>Essential technical data</strong> — an authentication session and small preferences (e.g. theme, layout) stored in your browser.</li>
         <li><strong>Sign-in and security data</strong> — the IP address, approximate country, and browser/device type used when you sign up and sign in, plus sign-in times. We use this only to secure the service and prevent abuse (for example, spotting fake or automated accounts), never for advertising.</li>
+        <li><strong>D20 assistant (optional, off unless you turn it on)</strong> — when you ask D20 something, your question and the campaign details needed to answer it (such as names, summaries and session notes) are sent to Anthropic to write the reply. We do not store your questions or D20&apos;s replies; we keep only a record of each ask (time, campaign, type of request and the amount of processing used) to apply monthly limits.</li>
         <li><strong>Usage analytics</strong> — privacy-friendly, <strong>cookieless</strong> product analytics (via Vercel) that record aggregate page views and feature events to help us understand how GM/OS is used. This sets no cookies, does not track you across other websites, and is never used for advertising.</li>
       </UL>
 
@@ -24,6 +25,7 @@ export default function PrivacyPolicy() {
       <UL>
         <li>To provide and operate the service (store and display your campaigns, authenticate you).</li>
         <li>To process subscriptions and billing, where applicable.</li>
+        <li>To answer your requests to the D20 assistant, if you have turned it on.</li>
         <li>To understand aggregate usage and improve the service.</li>
         <li>To secure the service and prevent abuse.</li>
         <li>To comply with legal obligations.</li>
@@ -33,7 +35,8 @@ export default function PrivacyPolicy() {
       <P>
         We process your data to perform our contract with you (providing the service), on the basis of our legitimate
         interests (securing and improving the service), to comply with legal obligations, and — where applicable — with
-        your consent, which you may withdraw at any time.
+        your consent, which you may withdraw at any time. The D20 assistant runs only on your consent; turn it off in
+        <strong> Account → D20 assistant</strong>.
       </P>
 
       <H2>Service providers (sub-processors)</H2>
@@ -41,6 +44,7 @@ export default function PrivacyPolicy() {
         <li><strong>Supabase</strong> — database, authentication, and hosting of your content (US region).</li>
         <li><strong>Stripe</strong> — payment processing, for subscribers.</li>
         <li><strong>Google</strong> — optional sign-in (OAuth).</li>
+        <li><strong>Anthropic</strong> — AI model provider for the optional D20 assistant, used only when you ask D20 something. Under Anthropic&apos;s commercial terms, data sent through its API is not used to train its models.</li>
         <li><strong>Vercel</strong> — hosting of the web application and privacy-friendly, cookieless usage analytics.</li>
       </UL>
 

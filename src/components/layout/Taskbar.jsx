@@ -14,6 +14,8 @@ import TrayAudioPlayer from '@/components/layout/TrayAudioPlayer';
 import TrayNotifications from '@/components/layout/TrayNotifications';
 import TrayTools from '@/components/layout/TrayTools';
 import ThemeToggle from '@/components/ui/ThemeToggle';
+import { D20Head } from '@/components/mascot/D20';
+import { useD20Availability } from '@/lib/useD20';
 import BetaBadge from '@/components/common/BetaBadge';
 import { MOD_LABEL } from '@/lib/useHotkeys';
 import { cn } from '@/lib/utils';
@@ -67,6 +69,7 @@ export default function Taskbar({ campaign, currentPageName, startActive, onStar
 
   // Open windows through the manager when present; fall back to routing.
   const open = (url) => { if (wm) wm.openWindow(url); else navigate(url); };
+  const { available: d20 } = useD20Availability();
 
   // Jump to the session that matches the mode: live, awaiting debrief, or next planned.
   const goToSession = () => {
@@ -137,6 +140,17 @@ export default function Taskbar({ campaign, currentPageName, startActive, onStar
         >
           <HelpCircle className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
         </button>
+        {d20 && campaign?.id && (
+          <button
+            onClick={() => open(`${createPageUrl('AskD20')}?campaign_id=${campaign.id}`)}
+            title="Ask D20, your co-GM"
+            aria-label="Ask D20"
+            data-tray-anim="pop"
+            className="h-10 w-10 sm:h-7 sm:w-7 flex items-center justify-center rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50"
+          >
+            <D20Head face="prompt" size={22} animate={false} className="sm:-m-0.5" />
+          </button>
+        )}
         <button
           onClick={toggleWindowMode}
           title={windowModeOn ? 'Window mode: on (click for full-screen pages)' : 'Window mode: off (click for floating windows)'}
