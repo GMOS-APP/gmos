@@ -206,7 +206,7 @@ Deno.serve(async (req) => {
     // server-side to resolve the owner's custom types; it is never returned.
     const { data: campaigns, error: campError } = await admin
       .from('campaigns')
-      .select('id, name, setting, system, player_notice, created_by')
+      .select('id, name, setting, system, player_notice, created_by, is_demo')
       .eq('player_share_token', token)
       .eq('is_shared', true)
       .limit(1);
@@ -281,6 +281,8 @@ Deno.serve(async (req) => {
         campaign: {
           id: campaign.id, name: campaign.name, setting: campaign.setting,
           player_notice: str(campaign.player_notice) || null,
+          // The demo is adapted CC BY 4.0 material: the page shows its credit.
+          is_demo: campaign.is_demo === true,
         },
         entities: safeEntities,
         party,
