@@ -204,3 +204,22 @@ export function markAdded(turns, i, j, k, id) {
     cards: t.cards.map((c, cj) => cj !== j ? c : { ...c, items: c.items.map((it, ik) => ik !== k ? it : { ...it, added_id: id }) }),
   });
 }
+
+// ── Debrief ───────────────────────────────────────────────────────────────────
+/** Text for a form field: no bold markers; [[id|Name]] links kept only where the field renders them. */
+export function plainForField(text, { keepMentions = false } = {}) {
+  const t = String(text ?? '').replace(/\*\*([^*]+)\*\*/g, '$1').replace(/__([^_]+)__/g, '$1').trim();
+  return keepMentions ? t : stripMentions(t);
+}
+
+const SEEN = { players_know: 'players now know about it', players_suspect: 'players now suspect it' };
+
+/** The line logged to the session's key events when a world change is applied. */
+export function debriefChangeLine(change) {
+  const parts = [
+    change.status && `now ${change.status}`,
+    change.fact && `new fact: ${plainForField(change.fact)}`,
+    change.visibility && SEEN[change.visibility],
+  ].filter(Boolean);
+  return `World change: ${change.name}: ${parts.join('; ')}`;
+}
