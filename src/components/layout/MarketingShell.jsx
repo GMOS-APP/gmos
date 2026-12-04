@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { SrdNotice } from '@/components/legal/SrdNotice';
 import { LazyGMNotice } from '@/components/legal/LazyGMAttribution';
 import { Link, useLocation } from 'react-router-dom';
 import ThemeToggle from '@/components/ui/ThemeToggle';
@@ -139,8 +140,9 @@ export default function MarketingShell({ children, width = 'default' }) {
             <span className="mk-muted" style={{ marginLeft: 'auto', minHeight: 44, display: 'inline-flex', alignItems: 'center' }}>© {new Date().getFullYear()} GM/OS</span>
           </nav>
           <p className="mk-muted" style={{ margin: '18px 0 0', fontSize: 12, lineHeight: 1.6, maxWidth: 760 }}>
-            <LazyGMNotice linkClassName="underline underline-offset-2" /> Also includes the D&amp;D SRD 5.1 (CC BY 4.0, Wizards of the Coast)
-            and Open5e content. <Link to="/About#attributions" className="underline underline-offset-2">All attributions</Link>
+            <LazyGMNotice linkClassName="underline underline-offset-2" />{' '}
+            <SrdNotice linkClassName="underline underline-offset-2 break-all" />{' '}
+            <Link to="/About#attributions" className="underline underline-offset-2">All attributions</Link>
           </p>
         </div>
       </footer>

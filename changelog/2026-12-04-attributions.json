@@ -1,0 +1,6 @@
+{
+  "entries": [
+    { "type": "improved", "text": "Monster, spell and magic item import now searches the 5E System Reference Document (SRD 5.1) only, so everything you import is free to use and properly credited." },
+    { "type": "improved", "text": "Maps imported from Dyson Logos now show \"Cartography by Dyson Logos\" on the campaign map, the battle map and your players' screen, and the About page lists every source with its exact credit." }
+  ]
+}

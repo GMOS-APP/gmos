@@ -1,4 +1,5 @@
 import React, { useState, useRef, useCallback } from 'react';
+import MapCredit from '@/components/legal/MapCredit';
 import { usePageParams } from '@/lib/usePageParams';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { CampaignMap as CampaignMapEntity, WorldEntity, UploadFile } from '@/api/entities';
@@ -334,6 +335,7 @@ export default function CampaignMap() {
                       editMode={editMode}
                     />
                   ))}
+                  <MapCredit url={activeMap.image_url} className="absolute bottom-2 right-3 px-1.5 py-0.5 rounded bg-white/80 dark:bg-zinc-950/80" />
                   {editMode && placingLocation && (
                     <div className="absolute top-3 left-1/2 -translate-x-1/2 bg-amber-500/90 text-zinc-950 text-xs font-semibold px-3 py-1.5 rounded-full pointer-events-none">
                       Click to place "{placingLocation.name}"
