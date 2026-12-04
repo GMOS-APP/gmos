@@ -63,7 +63,7 @@ export default function TrayTools({ campaignId }) {
         onClick={() => { setActive(null); setMobileOpen(true); }}
         aria-label="Tools"
         data-tray-anim="timer"
-        className="md:hidden h-10 w-10 flex items-center justify-center rounded-md text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-700 dark:hover:text-zinc-300"
+        className="md:hidden h-10 w-9 sm:w-10 flex items-center justify-center rounded-md text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-700 dark:hover:text-zinc-300"
       >
         <Wrench className="w-4 h-4" />
       </button>
