@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import D20 from '@/components/mascot/D20';
+import Die from '@/components/mascot/Die';
 import BetaBadge from '@/components/common/BetaBadge';
 
 // 404 — "Natural 1." The page failed its perception check. Roll the d20 to look
@@ -13,18 +14,6 @@ function verdict(roll, rolling, tries) {
     return { a: 'Natural', b: '1.', msg: tries > 0 ? 'Another natural 1. D20 is starting to take this personally.' : "This page wandered off the map. D20 checked twice. It isn't here." };
   }
   return { a: 'Rolled', b: `${roll}.`, msg: roll >= 15 ? 'So close. D20 can almost smell the page from here. Roll again.' : 'Not enough. The page stays hidden. Try again, or take the safe road home.' };
-}
-
-function Die({ value }) {
-  return (
-    <svg viewBox="0 0 64 64" className="w-full h-full" aria-hidden>
-      <path d="M32 3 L57.11 17.5 L57.11 46.5 L32 61 L6.89 46.5 L6.89 17.5 Z" fill="#ff4d1c" stroke="#161512" strokeWidth="3" strokeLinejoin="round" />
-      <path d="M32 17.5 L46 40.4 L18 40.4 Z M32 17.5 L32 3 M32 17.5 L57.11 17.5 M32 17.5 L6.89 17.5 M46 40.4 L57.11 46.5 M46 40.4 L32 61 M18 40.4 L6.89 46.5 M18 40.4 L32 61" fill="none" stroke="#161512" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" />
-      {value && (
-        <text x="32" y="36" textAnchor="middle" dominantBaseline="middle" fontFamily="Archivo, sans-serif" fontWeight="850" fontSize={value.length > 1 ? 15 : 18} fill="#161512">{value}</text>
-      )}
-    </svg>
-  );
 }
 
 export default function PageNotFound() {
@@ -94,7 +83,7 @@ export default function PageNotFound() {
               className="absolute right-[6%] bottom-[6%] w-[28%] aspect-square focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 rounded-full"
             >
               <span key={tries + (rolling ? 'r' : '')} className={`absolute inset-0 block ${rolling ? 'd20-die-roll' : ''}`}>
-                <Die value={rolling ? '' : String(roll)} />
+                <Die value={rolling ? '' : String(roll)} className="w-full h-full" />
               </span>
             </button>
           </div>
