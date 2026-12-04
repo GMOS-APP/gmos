@@ -1,0 +1,5 @@
+{
+  "entries": [
+    { "type": "improved", "text": "Closing Ask D20 no longer clears the chat. Reopen it and your conversation is still there, even an answer that was on its way when you closed it. \"New chat\" starts fresh." }
+  ]
+}
