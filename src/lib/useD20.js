@@ -6,9 +6,13 @@ import { Setting } from '@/api/entities';
 import { useAuth } from '@/lib/AuthContext';
 import { createSSEParser, trimHistory } from '@/lib/d20';
 
-const ENV = /** @type {any} */ (import.meta).env || {};
-const FN_URL = `${(ENV.VITE_SUPABASE_URL || '').replace(/\s+/g, '')}/functions/v1/d20-assist`;
-const ANON_KEY = (ENV.VITE_SUPABASE_ANON_KEY || '').replace(/\s+/g, '');
+// Write `import.meta.env.VITE_*` out in full: Vite only inlines that exact form at
+// build time. An alias (`const env = import.meta.env`) ships as `{}` in production,
+// which sent asks to gmos.app instead of Supabase.
+// @ts-ignore: import.meta.env is untyped in this jsconfig
+const FN_URL = `${(import.meta.env.VITE_SUPABASE_URL || '').replace(/\s+/g, '')}/functions/v1/d20-assist`;
+// @ts-ignore: import.meta.env is untyped in this jsconfig
+const ANON_KEY = (import.meta.env.VITE_SUPABASE_ANON_KEY || '').replace(/\s+/g, '');
 
 async function authHeaders() {
   const { data: { session } } = await supabase.auth.getSession();
