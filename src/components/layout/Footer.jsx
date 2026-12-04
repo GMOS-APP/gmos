@@ -7,6 +7,7 @@ export default function Footer() {
     <footer className="border-t border-zinc-200 dark:border-zinc-800/60 px-6 py-3 pb-16 sm:pb-3 text-[11px] text-zinc-400 dark:text-zinc-600">
       <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center">
         <span className="font-semibold tracking-tight text-zinc-500 dark:text-zinc-500">GM<span className="text-amber-500">/</span>OS</span>
+        <span className="font-mono">by Trisden</span>
         <span aria-hidden>·</span>
         <span>
           Built on the Lazy GM method by{' '}

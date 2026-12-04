@@ -49,6 +49,9 @@ The TE look is implemented by **overriding Tailwind's color scales** in `tailwin
 
 **Gotcha:** class names no longer match their stock colors — `text-amber-500` renders signal-orange, `bg-zinc-800` renders warm-gray. Don't "fix" these to other color names expecting stock Tailwind values. Intentional categorical palettes (entity-type rainbow, D&D rarity, HP gradient, Google logo) are left untouched.
 
+### Brand — Trisden (single source)
+GM/OS is the first app of **Trisden**, the owner's brand for all their apps. The brand guide is `docs/brand/trisden-brand-guide.html` (logo files in `docs/brand/assets/`); follow it for anything visual or written. Decided: every app is signed "by Trisden" (footer, About page, store listing; mono, muted), never in the app header; one signal orange (`#FF4D1C`) for every app; US English everywhere (color, center, gray, license, canceled); the Trisden wordmark is **./Trisden** (logo only, use the outlined SVGs; in sentences it's plain "Trisden"). Copyright and legal text name the operating company (Hook & Quill LLC), not Trisden.
+
 ### Entity-Type Presentation — single source
 `src/lib/entityColors.js` is the **single source of truth** for per-entity-type color, icon, and label. It exports `ENTITY_TYPE_META` (per type: `label`, `Icon` lucide component, `text`, `dot`, `bg`, `tag`, `badge`), a back-compat alias `ENTITY_TYPE_COLORS = ENTITY_TYPE_META`, and `getEntityColors(type)` (falls back to `npc`). Never re-define a local type→color map; derive from this. (Exception: `InitiativeTracker` keeps its own combat friend/foe row tints.)
 

@@ -70,7 +70,7 @@ Deno.serve(async (req) => {
       description: "Ruth Willowmane has served the people of Whitesparrow for twenty years, after fifteen years as a soldier before that. She has a good heart and loves the people of the village, who always look to her when trouble arises. She typically has little patience for adventurers, seeing them as disruptive influences — and fearing the trouble they bring. But she understands that some threats require special skills, and she will work with those who prove themselves.",
       extra_data: {
         race: 'Human', class: 'Fighter (Veteran)', gender: 'Female', age: 'Middle-aged', alignment: 'Lawful Good',
-        appearance: "Broad-shouldered and weathered, with close-cropped grey-streaked hair. Wears the sheriff's badge prominently and is always armed.",
+        appearance: "Broad-shouldered and weathered, with close-cropped gray-streaked hair. Wears the sheriff's badge prominently and is always armed.",
         traits: "Direct to the point of bluntness. Keeps a mental list of every adventurer who has caused property damage in the village. Secretly proud when capable people get results.",
         motives: "Keep the village safe. Keep the peace. Keep adventurers from burning anything down.",
         sample_dialogue: '"You can help or you can leave. I don\'t have time for a third option. Which is it?"',
@@ -109,7 +109,7 @@ Deno.serve(async (req) => {
       description: "Gavun once traveled far and wide but fortune always eluded him. When one adventure left him the only survivor, he took bloody revenge on the black dragon responsible — feeding it a dead yak concealing six pots of alchemist's fire — then retired. He runs Grayhorn Outfitters with his wife Arianne. The dragon's lair still holds his companions' remains and equipment, now occupied by new monsters he has never had the courage to face alone.",
       extra_data: {
         race: 'Human', class: 'Fighter (retired adventurer)', gender: 'Male', age: 'Middle-aged', alignment: 'Neutral Good',
-        appearance: "A big man gone slightly soft, with a grey-streaked beard and hands that still move like a fighter's. The horns of a black dragon hang above his shop door.",
+        appearance: "A big man gone slightly soft, with a gray-streaked beard and hands that still move like a fighter's. The horns of a black dragon hang above his shop door.",
         traits: "Self-deprecating about his adventuring career but deeply competent when pressed. Knows the surrounding wilderness better than anyone alive. Loves his wife.",
         motives: "Run a good shop. Help travelers survive. Eventually recover his companions' remains from the dragon's lair.",
         sample_dialogue: '"Those horns? Found \'em in the woods. Attached to an... herbivore." (He says this every time. He expects no one to believe it.)',

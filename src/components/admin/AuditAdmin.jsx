@@ -21,7 +21,7 @@ function summary(e) {
   const d = e.details || {};
   switch (e.action) {
     case 'billing.refund': return `Refunded ${formatMoney(d.amount, d.currency)}${d.downgraded ? ' and moved to Free' : ''}`;
-    case 'billing.cancel.now': return 'Cancelled subscription immediately';
+    case 'billing.cancel.now': return 'Canceled subscription immediately';
     case 'billing.cancel.period_end': return 'Set subscription to end at period end';
     case 'billing.cancel.resume': return 'Resumed subscription';
     case 'billing.sync': return `Matched plan to Stripe: ${d.from} → ${d.to}`;
@@ -29,7 +29,7 @@ function summary(e) {
     case 'promo.create': return `Created code ${d.code} (${d.percent_off != null ? `${d.percent_off}%` : formatMoney(d.amount_off)} off, ${d.mode})`;
     case 'promo.activate': return `Turned on code ${d.code}`;
     case 'promo.deactivate': return `Turned off code ${d.code}`;
-    case 'user.delete': return `Deleted account${d.stripe_cancelled?.length ? ' and cancelled its subscription' : ''}`;
+    case 'user.delete': return `Deleted account${d.stripe_cancelled?.length ? ' and canceled its subscription' : ''}`;
     case 'user.suspend': return 'Suspended sign-in';
     case 'user.unsuspend': return 'Lifted suspension';
     case 'user.resend_confirmation': return 'Resent confirmation email';

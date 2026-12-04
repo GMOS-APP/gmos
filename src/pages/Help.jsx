@@ -296,7 +296,7 @@ const SECTIONS = [
       {
         q: 'Campaign maps',
         body: [
-          { type: 'p', text: 'Under Campaign Map, create maps by uploading an image or pasting an image link (or import a Dyson Logos map). In edit mode, place coloured pins and link each one to a Location entity. The linked map then previews on that location\'s page.' },
+          { type: 'p', text: 'Under Campaign Map, create maps by uploading an image or pasting an image link (or import a Dyson Logos map). In edit mode, place colored pins and link each one to a Location entity. The linked map then previews on that location\'s page.' },
         ],
       },
       {
@@ -305,7 +305,7 @@ const SECTIONS = [
           { type: 'p', text: 'The Battle Map is a real-time virtual tabletop:' },
           { type: 'list', items: [
             'Set a background image (upload or link).',
-            'Add tokens — blank, from any entity (inherits its name/colour/image), or import the whole party at once.',
+            'Add tokens — blank, from any entity (inherits its name/color/image), or import the whole party at once.',
             'Drag tokens to move them; toggle the grid; zoom and pan.',
             'When the campaign is shared, players see the map and token movements update live.',
           ] },
@@ -348,7 +348,7 @@ const SECTIONS = [
       {
         q: 'Run (the GM screen)',
         body: [
-          { type: 'p', text: 'Start the session to open the GM screen — your live command centre:' },
+          { type: 'p', text: 'Start the session to open the GM screen — your live command center:' },
           { type: 'list', items: [
             'Session timer — start/stop, tracks how long you play.',
             'Session notes — capture notes during play, tag them (Combat, Clue, NPC, Item, Plot, Important) and @-mention entities.',
@@ -372,7 +372,7 @@ const SECTIONS = [
           { type: 'list', items: [
             'Add combatants by searching your entities (name and HP auto-fill) or by typing them manually.',
             'Set initiative; combatants sort highest-first and the active one is highlighted.',
-            'Track HP with +/- and watch the colour-coded bar; apply and clear 5e conditions per combatant.',
+            'Track HP with +/- and watch the color-coded bar; apply and clear 5e conditions per combatant.',
             'Next Turn advances the order and counts rounds; Reset Combat clears it. Combat state is saved, so minimising or reloading keeps it.',
           ] },
         ],

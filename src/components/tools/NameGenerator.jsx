@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils';
 
 const GIVEN = ['Aldric', 'Bryn', 'Cael', 'Dara', 'Eris', 'Fenn', 'Gwen', 'Hale', 'Isolde', 'Joren', 'Kira', 'Loras', 'Mira', 'Nox', 'Orin', 'Petra', 'Quill', 'Rowan', 'Sera', 'Talia', 'Ulric', 'Vesper', 'Wren', 'Yara', 'Zephyr', 'Bram', 'Cordelia', 'Doran', 'Elowen', 'Garrick', 'Halric', 'Ingrid', 'Lysa', 'Mabon', 'Niamh', 'Osric', 'Perrin', 'Roesia', 'Soren', 'Thea'];
 const SURNAME = ['Ashdown', 'Blackmoor', 'Coldwater', 'Dunmore', 'Emberfell', 'Frostbeck', 'Greywind', 'Hollow', 'Ironwood', 'Larkspur', 'Mournevale', 'Nighthill', 'Oakhart', 'Pellisar', 'Ravenscar', 'Stormrook', 'Thornbury', 'Underbough', 'Vexley', 'Westmere', 'Cinderholt', 'Duskbloom', 'Marsh', 'Tallow', 'Quint'];
-const PLACE_PRE = ['Black', 'Grey', 'Raven', 'Iron', 'Storm', 'Ember', 'Frost', 'Thorn', 'Salt', 'Mist', 'Oak', 'Wolf', 'Red', 'Old', 'Dun', 'Bright', 'Crow', 'Stone', 'Holl', 'Fox'];
+const PLACE_PRE = ['Black', 'Gray', 'Raven', 'Iron', 'Storm', 'Ember', 'Frost', 'Thorn', 'Salt', 'Mist', 'Oak', 'Wolf', 'Red', 'Old', 'Dun', 'Bright', 'Crow', 'Stone', 'Holl', 'Fox'];
 const PLACE_SUF = ['moor', 'hollow', 'reach', 'fell', 'crest', 'mere', 'ford', 'gate', 'watch', 'haven', 'barrow', 'march', 'hill', 'vale', 'wick', 'shade', 'cross', 'bridge', 'deep', 'run'];
 const TAV_ADJ = ['Drowned', 'Gilded', 'Crooked', 'Laughing', 'Salty', 'Silver', 'Broken', 'Hungry', 'Weeping', 'Rusty', 'Prancing', 'Sleeping', 'Black', 'Brazen', 'Wandering', 'Cracked', 'Velvet', 'Howling'];
 const TAV_NOUN = ['Rat', 'Lily', 'Crown', 'Dragon', 'Tankard', 'Stag', 'Mermaid', 'Lantern', 'Anchor', 'Boar', 'Raven', 'Spindle', 'Goblin', 'Hart', 'Kettle', 'Wyrm', 'Maiden', 'Hound'];

@@ -110,7 +110,7 @@ const WEATHER = {
     },
     winter: {
       temp:   ['Cold (30-45°F)', 'Freezing (20-35°F)', 'Cold (35-45°F)'],
-      precip: ['Freezing sea spray', 'Heavy rain', 'Sleet', 'Storm', 'Overcast and grey'],
+      precip: ['Freezing sea spray', 'Heavy rain', 'Sleet', 'Storm', 'Overcast and gray'],
       wind:   ['Howling gale', 'Strong wind', 'Biting sea wind', 'Calm in harbor'],
     },
   },
