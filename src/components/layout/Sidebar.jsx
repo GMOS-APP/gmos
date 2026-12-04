@@ -5,6 +5,7 @@ import ThemeToggle from '@/components/ui/ThemeToggle';
 import {
   ChevronLeft,
   HelpCircle,
+  Info,
   LayoutGrid,
   Shapes,
 } from 'lucide-react';
@@ -197,6 +198,15 @@ export default function Sidebar({ campaign, collapsed, onToggle, onNavClick }) {
             className={iconBtn}
           >
             <HelpCircle className="w-4 h-4" />
+          </Link>
+          <Link
+            to={createPageUrl('About')}
+            onClick={onNavClick}
+            title="About GM/OS & Legal Attributions"
+            aria-label="About GM/OS & Legal Attributions"
+            className={iconBtn}
+          >
+            <Info className="w-4 h-4" />
           </Link>
           <FeedbackButton onOpen={onNavClick} iconOnly className={iconBtn} />
           <ThemeToggle />

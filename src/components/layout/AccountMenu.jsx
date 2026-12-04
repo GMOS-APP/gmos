@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { LayoutGrid, UserCog, CreditCard, ShieldCheck, LogOut, Sparkles, LogIn } from 'lucide-react';
+import { LayoutGrid, UserCog, CreditCard, ShieldCheck, LogOut, Sparkles, LogIn, Info } from 'lucide-react';
 import * as menuUI from '@/components/ui/dropdown-menu';
 import { useAuth } from '@/lib/AuthContext';
 import { PLAN_LABELS } from '@/lib/plans';
@@ -112,6 +112,9 @@ export default function AccountMenu({ className = '', compact = false }) {
             <ShieldCheck className="w-4 h-4" /> Admin console
           </DropdownMenuItem>
         )}
+        <DropdownMenuItem onSelect={() => navigate(createPageUrl('About'))} className="gap-2 cursor-pointer">
+          <Info className="w-4 h-4" /> About GM/OS &amp; legal
+        </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={signOut} className="gap-2 cursor-pointer text-red-600 dark:text-red-400 focus:text-red-700">
           <LogOut className="w-4 h-4" /> Sign out

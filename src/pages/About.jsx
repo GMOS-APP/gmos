@@ -1,5 +1,6 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { useAuth } from '@/lib/AuthContext';
 import { createPageUrl } from '@/utils';
 import { ArrowLeft, Map, BookOpen, ExternalLink, Share2, List, Users, Calendar } from 'lucide-react';
 import ThemeToggle from '@/components/ui/ThemeToggle';
@@ -77,17 +78,27 @@ const ATTRIBUTIONS = [
 ];
 
 export default function About() {
+  // Public page (license attributions must be readable without an account).
+  const { isAuthenticated } = useAuth();
+  const { hash } = useLocation();
+  // /About#attributions jumps straight to the legal section.
+  useEffect(() => {
+    if (hash !== '#attributions') return undefined;
+    const t = setTimeout(() => document.getElementById('attributions')?.scrollIntoView({ block: 'start' }), 50);
+    return () => clearTimeout(t);
+  }, [hash]);
+
   return (
     <div className="min-h-screen dark:bg-zinc-950 bg-zinc-50">
       {/* Sticky header */}
       <div className="border-b dark:border-zinc-800/60 border-zinc-200 dark:bg-zinc-950/90 bg-white/90 backdrop-blur sticky top-0 z-10">
         <div className="max-w-3xl mx-auto px-6 py-3 flex items-center justify-between">
           <Link
-            to={createPageUrl('CampaignList')}
+            to={isAuthenticated ? createPageUrl('CampaignList') : '/'}
             className="inline-flex items-center gap-1.5 text-xs dark:text-zinc-500 dark:hover:text-zinc-300 text-zinc-600 hover:text-zinc-900 transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            Back to campaigns
+            {isAuthenticated ? 'Back to campaigns' : 'GM/OS home'}
           </Link>
           <ThemeToggle />
         </div>
@@ -112,7 +123,7 @@ export default function About() {
           </h2>
           <div className="space-y-3 text-sm dark:text-zinc-400 text-zinc-600 leading-relaxed">
             <p>
-              GM/OS is a free campaign management tool built for Game Masters running tabletop RPG campaigns. It helps you track your world — characters, locations, factions, items, sessions, and more — in one place, so you can spend more time at the table and less time buried in notes.
+              GM/OS is a campaign management tool built for Game Masters running tabletop RPG campaigns. It helps you track your world — characters, locations, factions, items, sessions, and more — in one place, so you can spend more time at the table and less time buried in notes.
             </p>
             <p>
               GM/OS is built around the Lazy GM prep philosophy from{' '}
@@ -153,7 +164,7 @@ export default function About() {
         </section>
 
         {/* Legal attributions */}
-        <section>
+        <section id="attributions" className="scroll-mt-20">
           <h2 className="text-[11px] dark:text-zinc-600 text-zinc-500 uppercase tracking-widest font-semibold mb-5">
             Legal Attributions
           </h2>
@@ -197,10 +208,10 @@ export default function About() {
         {/* Footer nav */}
         <div className="border-t dark:border-zinc-800 border-zinc-200 pt-8 text-center">
           <Link
-            to={createPageUrl('CampaignList')}
+            to={isAuthenticated ? createPageUrl('CampaignList') : '/'}
             className="text-xs dark:text-zinc-600 text-zinc-500 hover:dark:text-zinc-400 hover:text-zinc-700 transition-colors"
           >
-            ← Back to campaigns
+            ← {isAuthenticated ? 'Back to campaigns' : 'GM/OS home'}
           </Link>
         </div>
 

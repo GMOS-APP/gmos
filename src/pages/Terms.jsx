@@ -41,7 +41,7 @@ export default function Terms() {
         GM/OS incorporates open-licensed material, including the D&amp;D System Reference Document 5.1 (CC BY 4.0,
         Wizards of the Coast), the Lazy GM’s Resource Document (CC BY 4.0, Michael E. Shea / SlyFlourish.com), and
         Open5e content. See the{' '}
-        <Link to={createPageUrl('About')} className="text-amber-600 dark:text-amber-400 hover:underline">attributions</Link>{' '}
+        <Link to={`${createPageUrl('About')}#attributions`} className="text-amber-600 dark:text-amber-400 hover:underline">attributions</Link>{' '}
         for details and applicable licences. Such content remains the property of its respective authors.
       </P>
 
