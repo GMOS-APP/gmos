@@ -15,9 +15,11 @@ import Die from '@/components/mascot/Die';
 import { MDText } from '@/components/session/SessionNotesDisplay';
 import { createPageUrl } from '@/utils';
 import { cn } from '@/lib/utils';
-import { D20_MODES, D20_MAX_MESSAGE, asksLeftLabel, cardToText, keepLineBreaks, stripMentions, d20EntityTypes, entityRowFromProposal } from '@/lib/d20';
+import { D20_MODES, D20_MAX_MESSAGE, asksLeftLabel, cardToText, keepLineBreaks, stripMentions, d20EntityTypes, entityRowFromProposal, markAdded } from '@/lib/d20';
 import { getEntityColors } from '@/lib/entityColors';
 import { askD20, setD20Consent, useD20Availability, useD20Status } from '@/lib/useD20';
+import { useD20Chat, chatController } from '@/lib/useD20Chat';
+import { useAuth } from '@/lib/AuthContext';
 
 // Ask D20 — the co-GM. Quick ideas, NPCs on the fly and random encounters,
 // grounded in this campaign. D20 suggests; nothing is saved until the GM clicks.
@@ -36,9 +38,9 @@ function useCopy() {
 }
 
 /** A proposed entity of any enabled type: Add to campaign, then Open. */
-function EntityProposal({ item, meta, onAdd, entityMap, campaignId }) {
+function EntityProposal({ item, meta, onAdd, onAdded, entityMap, campaignId }) {
   const copy = useCopy();
-  const [added, setAdded] = useState(null);
+  const [added, setAdded] = useState(item.added_id || null);
   const [saving, setSaving] = useState(false);
   const colors = getEntityColors(item.entity_type);
   const Icon = meta?.Icon || colors.Icon;
@@ -78,7 +80,7 @@ function EntityProposal({ item, meta, onAdd, entityMap, campaignId }) {
               disabled={saving}
               onClick={async () => {
                 setSaving(true);
-                try { setAdded(await onAdd.create(item, meta)); } finally { setSaving(false); }
+                try { const id = await onAdd.create(item, meta); setAdded(id); if (id) onAdded?.(id); } finally { setSaving(false); }
               }}
               className="inline-flex items-center gap-1.5 h-8 px-3 text-xs font-semibold rounded-md bg-amber-500 text-white hover:bg-amber-600 disabled:opacity-60"
             >
@@ -94,11 +96,11 @@ function EntityProposal({ item, meta, onAdd, entityMap, campaignId }) {
   );
 }
 
-function EntityProposals({ card, typesByKey, onAdd, entityMap, campaignId }) {
+function EntityProposals({ card, typesByKey, onAdd, onAdded, entityMap, campaignId }) {
   return (
     <div className="mt-2 grid gap-2">
       {card.items.map((item, i) => (
-        <EntityProposal key={i} item={item} meta={typesByKey[item.entity_type]} onAdd={onAdd} entityMap={entityMap} campaignId={campaignId} />
+        <EntityProposal key={i} item={item} meta={typesByKey[item.entity_type]} onAdd={onAdd} onAdded={(id) => onAdded?.(i, id)} entityMap={entityMap} campaignId={campaignId} />
       ))}
     </div>
   );
@@ -214,18 +216,19 @@ export default function AskD20() {
   const entityMap = useMemo(() => Object.fromEntries(entities.map((e) => [e.id, e])), [entities]);
   const system = getSystem(campaign);
 
-  const [turns, setTurns] = useState([]);
+  const { user } = useAuth();
+  const chatKey = user?.id && campaignId ? `${user.id}:${campaignId}` : '';
+  const [turns, setTurns] = useD20Chat(chatKey);
   const [input, setInput] = useState('');
   const [mode, setMode] = useState('chat');
-  const [busy, setBusy] = useState(false);
   const [consenting, setConsenting] = useState(false);
   const [usage, setUsage] = useState(null);
-  const abortRef = useRef(null);
   const scrollRef = useRef(null);
   const inputRef = useRef(null);
   const autoKey = useRef('');
 
-  useEffect(() => () => abortRef.current?.abort(), []);
+  // The ask keeps going if the window closes; its answer is there on reopen.
+  const busy = turns[turns.length - 1]?.pending === true;
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
   }, [turns]);
@@ -240,17 +243,14 @@ export default function AskD20() {
     const label = D20_MODES.find((x) => x.id === m)?.label;
     const shown = m === 'chat' ? message : [label, message].filter(Boolean).join(': ');
     const history = turns.map((t) => ({ role: t.role, text: t.role === 'user' ? t.text : [t.text, ...t.cards.map(cardToText)].filter(Boolean).join('\n\n') }));
-    setTurns((prev) => [...prev, { role: 'user', text: shown, cards: [] }, { role: 'assistant', text: '', cards: [], status: '', error: null, pending: true }]);
+    const tid = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    setTurns((prev) => [...prev, { role: 'user', text: shown, cards: [] }, { id: tid, role: 'assistant', text: '', cards: [], status: '', error: null, pending: true }]);
     setInput('');
     setMode('chat');
-    setBusy(true);
     const ctrl = new AbortController();
-    abortRef.current = ctrl;
-    const patch = (fn) => setTurns((prev) => {
-      const next = prev.slice();
-      next[next.length - 1] = fn(next[next.length - 1]);
-      return next;
-    });
+    chatController(chatKey, ctrl);
+    // Patch this ask's turn by id ("New chat" may have cleared it meanwhile).
+    const patch = (fn) => setTurns((prev) => prev.map((t) => (t.id === tid ? fn(t) : t)));
     try {
       await askD20({
         campaignId,
@@ -272,11 +272,10 @@ export default function AskD20() {
       if (err?.name !== 'AbortError') patch((t) => ({ ...t, error: { code: err?.code || 'failed', message: err?.message || 'D20 dropped the dice. Try again.' } }));
     } finally {
       patch((t) => ({ ...t, pending: false, status: '' }));
-      setBusy(false);
-      abortRef.current = null;
+      chatController(chatKey, null);
       qc.invalidateQueries({ queryKey: ['d20-status'] });
     }
-  }, [busy, campaignId, turns, system?.label, qc]);
+  }, [busy, campaignId, chatKey, turns, setTurns, system?.label, d20Types, qc]);
 
   // Opened from ⌘K or the Prep tab with ?q= / ?mode=: ask once per new URL.
   useEffect(() => {
@@ -365,7 +364,7 @@ export default function AskD20() {
               <div key={i} className="max-w-[95%]">
                 {t.text && <MDText text={t.text} entityMap={entityMap} campaignId={campaignId} />}
                 {t.cards.map((c, j) => c.kind === 'entities'
-                  ? <EntityProposals key={j} card={c} typesByKey={typesByKey} onAdd={addEntity} entityMap={entityMap} campaignId={campaignId} />
+                  ? <EntityProposals key={j} card={c} typesByKey={typesByKey} onAdd={addEntity} onAdded={(k, id) => setTurns((prev) => markAdded(prev, i, j, k, id))} entityMap={entityMap} campaignId={campaignId} />
                   : <OptionCards key={j} card={c} entityMap={entityMap} campaignId={campaignId} />)}
                 {t.pending && !t.text && !t.cards.length && (
                   <p className="flex items-center gap-2.5 text-sm text-zinc-500 italic" role="status">
@@ -433,7 +432,7 @@ export default function AskD20() {
                 className="flex-1 resize-none rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-3 py-2 text-sm placeholder:text-zinc-400 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500 disabled:opacity-60"
               />
               {busy ? (
-                <button type="button" onClick={() => abortRef.current?.abort()} aria-label="Stop" className="h-10 w-10 inline-flex items-center justify-center rounded-md border border-zinc-300 dark:border-zinc-700">
+                <button type="button" onClick={() => chatController(chatKey)?.abort()} aria-label="Stop" className="h-10 w-10 inline-flex items-center justify-center rounded-md border border-zinc-300 dark:border-zinc-700">
                   <Square className="h-4 w-4" />
                 </button>
               ) : (

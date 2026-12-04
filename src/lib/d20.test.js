@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { trimHistory, createSSEParser, estimateCost, asksLeftLabel, cardToText, stripMentions, keepLineBreaks, snapOption, d20FieldsFor, d20EntityTypes, entityRowFromProposal } from './d20';
+import { trimHistory, createSSEParser, estimateCost, asksLeftLabel, cardToText, stripMentions, keepLineBreaks, snapOption, restoreTurns, markAdded, d20FieldsFor, d20EntityTypes, entityRowFromProposal } from './d20';
 
 describe('trimHistory', () => {
   it('keeps the last turns, drops empties and starts on a user turn', () => {
@@ -124,5 +124,28 @@ describe('entity proposals', () => {
     expect(row.extra_data).toBeUndefined();
     expect(cardToText({ kind: 'entities', items: [{ name: 'Lost bell', summary: 'It rang', fields: [{ key: 'urgency', label: 'Urgency', value: 'High' }], hooks: ['Find it'] }] }))
       .toBe('Lost bell: It rang\nUrgency: High\n- Find it');
+  });
+});
+
+describe('saved chat', () => {
+  it('restores turns and settles ones left pending', () => {
+    const out = restoreTurns([
+      { role: 'user', text: 'Random encounter', cards: [] },
+      { role: 'assistant', text: '', cards: [], pending: true, status: 'Looking up Mira…' },
+      { role: 'assistant', text: 'Half an answer', cards: [], pending: true },
+      { role: 'system', text: 'x' },
+      null,
+    ]);
+    expect(out).toHaveLength(3);
+    expect(out[1]).toMatchObject({ pending: false, status: '', error: { code: 'interrupted' } });
+    expect(out[2]).toMatchObject({ pending: false, text: 'Half an answer', error: null });
+    expect(restoreTurns('nope')).toEqual([]);
+  });
+
+  it('marks one proposed entity as added', () => {
+    const turns = [{ role: 'user', text: 'a', cards: [] }, { role: 'assistant', text: '', cards: [{ kind: 'entities', items: [{ name: 'A' }, { name: 'B' }] }] }];
+    const next = markAdded(turns, 1, 0, 1, 'id-b');
+    expect(next[1].cards[0].items.map((x) => x.added_id)).toEqual([undefined, 'id-b']);
+    expect(turns[1].cards[0].items[1].added_id).toBeUndefined();
   });
 });

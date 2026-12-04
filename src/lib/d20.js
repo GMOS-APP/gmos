@@ -176,3 +176,31 @@ export function entityRowFromProposal(item, meta, campaignId) {
     ...(Object.keys(extra).length ? { extra_data: extra } : {}),
   };
 }
+
+// ── Saved chat ────────────────────────────────────────────────────────────────
+export const D20_SAVED_TURNS = 40;
+
+/**
+ * Turns read back from session storage. A turn that was still pending when the
+ * page reloaded will never finish, so it settles: kept if it had content, else
+ * shown as interrupted.
+ */
+export function restoreTurns(raw) {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((t) => t && (t.role === 'user' || t.role === 'assistant'))
+    .slice(-D20_SAVED_TURNS)
+    .map((t) => {
+      const turn = { role: t.role, text: typeof t.text === 'string' ? t.text : '', cards: Array.isArray(t.cards) ? t.cards : [], status: '', error: t.error || null, pending: false };
+      if (t.pending && !turn.text && !turn.cards.length && !turn.error) turn.error = { code: 'interrupted', message: 'D20 was interrupted. Ask again.' };
+      return turn;
+    });
+}
+
+/** Mark proposed entity [turn i, card j, item k] as added, so reopening shows Open, not Add. */
+export function markAdded(turns, i, j, k, id) {
+  return turns.map((t, ti) => ti !== i ? t : {
+    ...t,
+    cards: t.cards.map((c, cj) => cj !== j ? c : { ...c, items: c.items.map((it, ik) => ik !== k ? it : { ...it, added_id: id }) }),
+  });
+}
