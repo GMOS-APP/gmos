@@ -81,3 +81,16 @@ export function cardToText(card) {
   }
   return (card.items || []).map((i) => `${i.title}\n${i.body}`).join('\n\n');
 }
+
+/** `[[id|Name]]` entity mentions become just `Name` (for copying outside GM/OS). */
+export function stripMentions(text) {
+  return String(text || '').replace(/\[\[[^\]|]+\|([^\]]+)\]\]/g, '$1');
+}
+
+/**
+ * Card text from D20 often puts each part on its own line ("Who: …\nTwist: …").
+ * Markdown joins single newlines into one paragraph, so keep them as line breaks.
+ */
+export function keepLineBreaks(text) {
+  return String(text || '').replace(/([^\n])\n(?!\n)/g, '$1  \n');
+}

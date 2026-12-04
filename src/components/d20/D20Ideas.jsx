@@ -4,6 +4,10 @@ import { useQueryClient } from '@tanstack/react-query';
 import { D20Head } from '@/components/mascot/D20';
 import { useWindowManager } from '@/lib/WindowManager';
 import { askD20, useD20Availability } from '@/lib/useD20';
+import { stripMentions } from '@/lib/d20';
+
+// Strong Start is a plain text field: drop mention ids and bold markers.
+const plain = (t) => stripMentions(t).replace(/\*\*/g, '');
 import { createPageUrl } from '@/utils';
 import { useCampaign } from '@/lib/CampaignContext';
 import { useUpgrade } from '@/components/billing/UpgradeProvider';
@@ -116,11 +120,11 @@ export default function D20Ideas({ campaignId, mode = 'strong_start', context = 
                 <button
                   key={i}
                   type="button"
-                  onClick={() => { onPick(item.body); setOpen(false); setItems([]); }}
+                  onClick={() => { onPick(plain(item.body)); setOpen(false); setItems([]); }}
                   className="text-left rounded-md border border-zinc-300 dark:border-zinc-700 p-2 hover:border-amber-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
                 >
                   <p className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">{item.title}</p>
-                  <p className="mt-0.5 text-xs text-zinc-600 dark:text-zinc-400 whitespace-pre-line">{item.body}</p>
+                  <p className="mt-0.5 text-xs text-zinc-600 dark:text-zinc-400 whitespace-pre-line">{plain(item.body)}</p>
                 </button>
               ))}
             </div>
