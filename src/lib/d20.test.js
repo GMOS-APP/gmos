@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { trimHistory, createSSEParser, estimateCost, asksLeftLabel, cardToText, stripMentions, keepLineBreaks, d20FieldsFor, d20EntityTypes, entityRowFromProposal } from './d20';
+import { trimHistory, createSSEParser, estimateCost, asksLeftLabel, cardToText, stripMentions, keepLineBreaks, snapOption, d20FieldsFor, d20EntityTypes, entityRowFromProposal } from './d20';
 
 describe('trimHistory', () => {
   it('keeps the last turns, drops empties and starts on a user turn', () => {
@@ -102,9 +102,21 @@ describe('entity proposals', () => {
     }, custom, 'c1');
     expect(row).toEqual({
       campaign_id: 'c1', entity_type: 'ship', name: 'The Gull', summary: 'A fast sloop',
-      description: 'Patched sails.\n\n**Hooks**\n- Smuggles for Mira',
+      description: 'Patched sails.\n\nHooks:\n- Smuggles for Mira',
       extra_data: { captain: 'Ada Brine', crew: 12 },
     });
+  });
+
+  it('snaps select values and stores plain text', () => {
+    expect(snapOption('Medium (4 level 2 characters)', ['Easy', 'Medium', 'Hard'])).toBe('Medium');
+    expect(snapOption('very rare', ['Rare', 'Very Rare'])).toBe('Very Rare');
+    expect(snapOption('Brutal', ['Easy', 'Hard'])).toBeNull();
+    const row = entityRowFromProposal({
+      entity_type: 'encounter', name: 'Bog', description: '**Who:** bullywugs\n**Twist:** fleeing',
+      fields: [{ key: 'difficulty', value: 'Medium (4 level 2 characters)' }, { key: 'enemies', value: '3 **bullywugs**' }],
+    }, { key: 'encounter' }, 'c1');
+    expect(row.description).toBe('Who: bullywugs\nTwist: fleeing');
+    expect(row.extra_data).toEqual({ difficulty: 'Medium', enemies: '3 bullywugs' });
   });
 
   it('omits extra_data when no fields apply and copies all types as text', () => {
