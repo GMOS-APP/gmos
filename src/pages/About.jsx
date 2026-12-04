@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { SrdNotice, TrademarkNotice } from '@/components/legal/SrdNotice';
 import BackButton from '@/components/layout/BackButton';
 import AccountMenu from '@/components/layout/AccountMenu';
 import { Link, useLocation } from 'react-router-dom';
@@ -53,30 +54,31 @@ const ATTRIBUTIONS = [
     licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
   },
   {
-    name: 'D&D Systems Reference Document 5.1',
-    author: 'Wizards of the Coast',
+    name: 'System Reference Document 5.1 (SRD 5.1)',
+    author: '',
     url: 'https://dnd.wizards.com/resources/systems-reference-document',
     description:
-      'Core game rules, mechanics, and terminology for the D&D 5th Edition system referenced throughout the app.',
+      'The 5E rules terms behind the Rules Reference (conditions, DCs, cover), the race, class and alignment lists in the NPC builder, and the monsters, spells and magic items you can import.',
+    srd: true,
     license: 'Creative Commons Attribution 4.0 International (CC BY 4.0)',
-    licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+    licenseUrl: 'https://creativecommons.org/licenses/by/4.0/legalcode',
   },
   {
     name: 'Open5e',
     author: 'Open5e contributors',
     url: 'https://open5e.com',
     description:
-      'Monster stat blocks, spells, and magic items available via the Import tool. Content is published under open licenses; the applicable license varies by entry source.',
-    license: 'CC BY 4.0, CC0, and Open Game License v1.0a (varies by entry)',
-    licenseUrl: 'https://open5e.com',
+      'The Import tool searches the Open5e API for SRD 5.1 monsters, spells and magic items. Only SRD 5.1 content is offered, and it is covered by the SRD 5.1 notice above.',
+    license: 'SRD 5.1 content, CC BY 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/4.0/legalcode',
   },
   {
     name: 'Dyson Logos Maps',
     author: 'Dyson Logos (dysonlogos.blog)',
     url: 'https://dysonlogos.blog/maps/commercial-maps/',
     description:
-      'Dungeon, wilderness, and city maps browseable and importable directly into your campaigns via the Dyson Logos map importer.',
-    license: 'Free for personal and commercial use with attribution',
+      'Dungeon, wilderness and city maps from Dyson Logos\' commercial map collection, which you can browse and import into your campaigns. Imported maps show "Cartography by Dyson Logos" wherever they appear.',
+    license: 'Dyson Logos commercial map license: free for personal and commercial use, credited as "Cartography by Dyson Logos"',
     licenseUrl: 'https://dysonlogos.blog/maps/commercial-maps/',
   },
 ];
@@ -180,6 +182,7 @@ export default function About() {
             GM/OS incorporates content from the following open-licensed sources. All rights remain with their respective authors.
             Crediting them here doesn&apos;t mean they endorse GM/OS.
           </p>
+          <TrademarkNotice className="text-xs dark:text-zinc-500 text-zinc-600 mb-5 leading-relaxed" />
           <div className="space-y-3">
             {ATTRIBUTIONS.map((a) => (
               <div
@@ -196,9 +199,14 @@ export default function About() {
                     {a.name}
                     <ExternalLink className="w-3 h-3 flex-shrink-0 opacity-60" />
                   </a>
-                  <span className="text-xs dark:text-zinc-600 text-zinc-500 shrink-0">{a.author}</span>
+                  {a.author && <span className="text-xs dark:text-zinc-600 text-zinc-500 shrink-0">{a.author}</span>}
                 </div>
                 <p className="text-xs dark:text-zinc-400 text-zinc-600 leading-relaxed mb-2.5">{a.description}</p>
+                {a.srd && (
+                  <blockquote className="text-xs dark:text-zinc-300 text-zinc-700 leading-relaxed mb-2.5 pl-3 border-l-2 border-amber-500/60 break-words">
+                    <SrdNotice />
+                  </blockquote>
+                )}
                 {a.lazyGM && (
                   <>
                     <blockquote className="text-xs dark:text-zinc-300 text-zinc-700 leading-relaxed mb-2.5 pl-3 border-l-2 border-amber-500/60">

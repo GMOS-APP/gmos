@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import MapCredit from '@/components/legal/MapCredit';
 import { usePageParams } from '@/lib/usePageParams';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { BattleMap as BattleMapEntity, WorldEntity, Campaign } from '@/api/entities';
@@ -415,6 +416,7 @@ export default function BattleMap() {
             activeTokenId={activeTokenId}
             className="rounded-lg border border-zinc-200 dark:border-zinc-800 overflow-hidden"
           />
+          <MapCredit url={map.image_url} className="block mt-1.5" />
           <p className="mt-2 text-xs text-zinc-500">
             {tool === 'fog'
               ? 'Drag to reveal · hold ⌥/Alt (or right-drag) to hide again.'

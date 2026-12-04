@@ -33,7 +33,7 @@ const SECTIONS = [
         q: 'What is GM/OS?',
         body: [
           { type: 'p', text: 'GM/OS is one place to build and run your tabletop RPG campaigns — a "desktop operating system" for Game Masters. You keep your whole world (NPCs, locations, items, factions, plot threads and more) in one app, prep each session with a guided workflow, run it live with dice, initiative and trackers, then share a player-safe view with your table.' },
-          { type: 'p', text: 'It is designed around the Lazy GM method by Sly Flourish (Michael E. Shea, from the Lazy GM\'s Resource Document, CC BY 4.0) and uses the D&D 5e SRD and Open5e for stat blocks, but works for any system. Full credits are on the About page.' },
+          { type: 'p', text: 'It is designed around the Lazy GM method by Sly Flourish (Michael E. Shea, from the Lazy GM\'s Resource Document, CC BY 4.0) and uses the SRD 5.1 (through Open5e) for 5E stat blocks, but works for any system. Full credits are on the About page.' },
         ],
       },
       {
@@ -266,7 +266,7 @@ const SECTIONS = [
         body: [
           { type: 'list', items: [
             'D&D Beyond — when creating a Player Character, paste one or more public D&D Beyond character IDs to import sheets. (The character must be set to Public.)',
-            'Open5e (SRD) — when creating a Creature, Item or Lore entry, search the SRD and import the stat block, then refine it.',
+            'SRD 5.1 (via Open5e) — when creating a Creature, Item or Lore entry, search the SRD 5.1 and import the stat block, then refine it.',
           ] },
         ],
       },

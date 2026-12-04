@@ -180,7 +180,7 @@ export default function DysonLogosImporter({ open, onClose, onImport, isImportin
             rel="noopener noreferrer"
             className="flex items-center gap-1 text-[11px] dark:text-zinc-600 text-zinc-500 hover:dark:text-zinc-400 hover:text-zinc-700 transition-colors"
           >
-            Maps by Dyson Logos · CC licensed
+            Cartography by Dyson Logos · commercial map license
             <ExternalLink className="w-3 h-3" />
           </a>
 

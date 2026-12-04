@@ -188,7 +188,9 @@ export default function Open5eImport({ entityType, onImport, onCancel }) {
   }, [entityType]);
 
   const buildUrl = useCallback((q, filters) => {
-    const params = new URLSearchParams({ limit: '40', ordering: 'name' });
+    // SRD 5.1 only: other Open5e documents carry their own licenses (OGL 1.0a
+    // with section 15 notices, ORC, A5E's CC BY) that GM/OS doesn't reproduce.
+    const params = new URLSearchParams({ limit: '40', ordering: 'name', document__slug: 'wotc-srd' });
     if (q.trim()) params.set('name__icontains', q.trim());
     config.filters.forEach(f => {
       const val = filters[f.key];
@@ -233,10 +235,10 @@ export default function Open5eImport({ entityType, onImport, onCancel }) {
       </button>
 
       <h2 className="text-2xl font-bold dark:text-zinc-100 text-zinc-900 mb-1">
-        Import {config.label} from Open5e
+        Import {config.label} from the SRD 5.1
       </h2>
       <p className="text-sm dark:text-zinc-500 text-zinc-600 mb-1">
-        Search the Open5e database and import directly into your campaign.
+        Search the 5E System Reference Document (SRD 5.1, CC BY 4.0) through Open5e and import directly into your campaign.
       </p>
       <a
         href="https://open5e.com"

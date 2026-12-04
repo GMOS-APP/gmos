@@ -11,7 +11,7 @@ export default function Footer() {
         <span>
           Built on the Lazy GM method by{' '}
           <a href="https://slyflourish.com" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-zinc-600 dark:hover:text-zinc-400 transition-colors">Sly Flourish</a>
-          {' '}(CC BY 4.0) · SRD 5.1 &amp; Open5e under open licenses
+          {' '}(CC BY 4.0) · includes SRD 5.1 material (CC BY 4.0)
         </span>
       </div>
       <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 mt-1.5">

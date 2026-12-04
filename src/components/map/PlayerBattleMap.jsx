@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import MapCredit from '@/components/legal/MapCredit';
 import { supabase } from '@/api/supabaseClient';
 import { Swords } from 'lucide-react';
 import TokenLayer from './TokenLayer';
@@ -120,6 +121,7 @@ export default function PlayerBattleMap({ token, onHasMap }) {
           activeTokenId={activeTokenId}
         />
       </ZoomPan>
+      <MapCredit url={map.image_url} className="block mt-1.5" />
       <p className="mt-2 text-[11px] text-zinc-600">
         Scroll / pinch to zoom · drag the map to pan · double-click to ping{!map.locked && ' · drag tokens to move them — everyone sees it live'}.
       </p>
