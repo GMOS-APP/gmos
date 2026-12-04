@@ -14,7 +14,9 @@
 // - "propose_*" tools are never run here: they stream to the browser as cards,
 //   and only the GM's click turns one into campaign data.
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
-import Anthropic from 'npm:@anthropic-ai/sdk@^1.17.0';
+// Pinned to an exact, settled release: CI's deno check could not resolve a
+// release published the same day (^1.17.0).
+import Anthropic from 'npm:@anthropic-ai/sdk@1.12.0';
 
 const ALLOWED_ORIGINS = ['https://gmos.app', 'https://gm-os.app', 'https://gamemasteros.com', 'https://trisdenc.github.io'];
 const isAllowedOrigin = (o: string | null): o is string =>
