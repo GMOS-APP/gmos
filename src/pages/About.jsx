@@ -133,7 +133,7 @@ export default function About() {
           </h2>
           <div className="space-y-3 text-sm dark:text-zinc-400 text-zinc-600 leading-relaxed">
             <p>
-              GM/OS is a campaign management tool built for Game Masters running tabletop RPG campaigns. It helps you track your world — characters, locations, factions, items, sessions, and more — in one place, so you can spend more time at the table and less time buried in notes.
+              GM/OS is a campaign management tool built for Game Masters running tabletop RPG campaigns. It helps you track your world — characters, locations, factions, items, sessions, and more — in one place, so you can spend more time at the table and less time buried in notes. GM/OS is made by Trisden.
             </p>
             <p>
               GM/OS is built around the Lazy GM prep philosophy of Michael E. Shea, from{' '}

@@ -35,6 +35,8 @@ export default function LegalShell({ title, updated, children }) {
           <Link to={createPageUrl('Terms')} className="hover:underline">Terms of Service</Link>
           <span className="mx-2">·</span>
           <Link to={createPageUrl('About')} className="hover:underline">About &amp; Attributions</Link>
+          <span className="mx-2">·</span>
+          <span className="font-mono">GM/OS · by Trisden</span>
         </footer>
       </main>
     </div>

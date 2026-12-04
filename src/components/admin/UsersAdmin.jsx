@@ -495,7 +495,7 @@ export default function UsersAdmin() {
             <DialogTitle className="text-zinc-900 dark:text-zinc-100">Delete user?</DialogTitle>
             <DialogDescription className="text-zinc-600 dark:text-zinc-400">
               Permanently erases <span className="font-medium">{delTarget?.email}</span> and all their campaigns and data.
-              Any live Stripe subscription is cancelled first. There is no recovery. Type the email to confirm.
+              Any live Stripe subscription is canceled first. There is no recovery. Type the email to confirm.
             </DialogDescription>
           </DialogHeader>
           <input value={delConfirm} onChange={(e) => setDelConfirm(e.target.value)} placeholder={delTarget?.email}

@@ -121,7 +121,7 @@ export default function UserAdminPanel({ user, notes: initialNotes, history, isS
       setCancelNow(null);
       await loadBilling();
     } finally { setBusy(false); }
-  }, when === 'resume' ? 'Subscription will renew as normal.' : when === 'now' ? 'Subscription cancelled.' : 'Subscription will end at the end of the period.');
+  }, when === 'resume' ? 'Subscription will renew as normal.' : when === 'now' ? 'Subscription canceled.' : 'Subscription will end at the end of the period.');
 
   const suspend = () => run(async () => {
     const r = await callAdmin({ action: 'user-suspend', userId: user.id, suspended: !suspended });

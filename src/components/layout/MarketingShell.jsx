@@ -137,7 +137,7 @@ export default function MarketingShell({ children, width = 'default' }) {
             <Link to="/About" className="mk-monolink" style={{ textDecoration: 'none' }}>About &amp; Attributions</Link>
             <Link to="/PrivacyPolicy" className="mk-monolink" style={{ textDecoration: 'none' }}>Privacy</Link>
             <Link to="/Terms" className="mk-monolink" style={{ textDecoration: 'none' }}>Terms</Link>
-            <span className="mk-muted" style={{ marginLeft: 'auto', minHeight: 44, display: 'inline-flex', alignItems: 'center' }}>© {new Date().getFullYear()} GM/OS</span>
+            <span className="mk-muted" style={{ marginLeft: 'auto', minHeight: 44, display: 'inline-flex', alignItems: 'center' }}>GM/OS · by Trisden · © {new Date().getFullYear()} GM/OS</span>
           </nav>
           <p className="mk-muted" style={{ margin: '18px 0 0', fontSize: 12, lineHeight: 1.6, maxWidth: 760 }}>
             <LazyGMNotice linkClassName="underline underline-offset-2" />{' '}

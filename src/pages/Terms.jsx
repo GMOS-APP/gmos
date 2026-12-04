@@ -30,7 +30,7 @@ export default function Terms() {
 
       <H2>Your content</H2>
       <P>
-        You retain ownership of the campaigns and content you create. You grant us a limited licence to store, process,
+        You retain ownership of the campaigns and content you create. You grant us a limited license to store, process,
         and display that content solely to operate the service for you. You are responsible for your content and for
         having the rights to use it.
       </P>
@@ -44,7 +44,7 @@ export default function Terms() {
         Resource Document. <SrdNotice /> <LazyGMNotice /> Maps imported from Dyson Logos are used under his commercial
         map license. See the{' '}
         <Link to={`${createPageUrl('About')}#attributions`} className="text-amber-600 dark:text-amber-400 hover:underline">attributions</Link>{' '}
-        for details and applicable licences. Such content remains the property of its respective authors.
+        for details and applicable licenses. Such content remains the property of its respective authors.
       </P>
 
       <H2>Ask D20 (AI suggestions)</H2>
@@ -64,7 +64,7 @@ export default function Terms() {
       <P>
         GM/OS offers a <strong>free plan</strong> (one campaign) and <strong>paid plans</strong> that remove the
         campaign limit and include Ask D20 (below). Paid plans are offered as a recurring <strong>subscription</strong> (billed monthly or yearly)
-        and as a one-time <strong>lifetime licence</strong>. Prices are shown at the time of purchase, and all payments
+        and as a one-time <strong>lifetime license</strong>. Prices are shown at the time of purchase, and all payments
         are processed by <strong>Stripe</strong> — we never receive or store your card details.
       </P>
       <P>
@@ -81,7 +81,7 @@ export default function Terms() {
         the trial does. We may change or end trial offers at any time; changes don’t affect a trial already started.
       </P>
       <P>
-        <strong>Refunds.</strong> A lifetime licence comes with a <strong>14-day money-back guarantee</strong>: if you
+        <strong>Refunds.</strong> A lifetime license comes with a <strong>14-day money-back guarantee</strong>: if you
         ask within 14 days of purchase, we will refund it in full and your account returns to the free plan. Otherwise,
         except where required by law, payments are non-refundable, including for partial subscription periods after a
         cancellation. If you believe you were charged in error, contact us and we will review it in good faith.
@@ -92,11 +92,11 @@ export default function Terms() {
         constitutes acceptance.
       </P>
       <P>
-        <strong>Lifetime licences.</strong> “Lifetime” refers to the operational lifetime of the GM/OS service — it is
+        <strong>Lifetime licenses.</strong> “Lifetime” refers to the operational lifetime of the GM/OS service — it is
         not a guarantee of perpetual, uninterrupted, or indefinite availability. We may modify, suspend, or discontinue
         GM/OS, in whole or in part, at any time. If the service becomes unavailable or is discontinued for any reason,
         you agree that Hook &amp; Quill LLC is not responsible or liable for any loss, damage, lost data, or claim
-        arising from a lifetime licence or any other payment, and that no refund is owed, to the maximum extent
+        arising from a lifetime license or any other payment, and that no refund is owed, to the maximum extent
         permitted by law. We encourage you to export your data regularly (Account → Export my data).
       </P>
 

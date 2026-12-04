@@ -226,7 +226,7 @@ export const FEATURE_PAGES = [
       "Most initiative trackers are a blank list you re-type every fight. GM/OS keeps combat connected to your world: pull creatures and NPCs you have already statted, track initiative, HP, and conditions in one place, and tint friends and foes so the order reads at a glance. Because it is part of your campaign, the monsters, the map, and the notes are all right there.",
     bullets: [
       { title: 'Live HP & conditions', body: 'Adjust hit points and drop condition tags on any combatant; changes are instant and broadcast to the player view.' },
-      { title: 'Friend / foe tinting', body: 'Allies and enemies are colour-tinted so a crowded initiative order stays readable mid-fight.' },
+      { title: 'Friend / foe tinting', body: 'Allies and enemies are color-tinted so a crowded initiative order stays readable mid-fight.' },
       { title: 'Pulls from your world', body: 'Add creatures and NPCs you have already created — no re-entering stat blocks for every encounter.' },
       { title: 'Player-facing turn order', body: 'Share a live view so players always know who is up next without you narrating the list.' },
     ],
