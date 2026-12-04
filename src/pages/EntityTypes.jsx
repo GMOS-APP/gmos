@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { canGoBack } from '@/components/layout/BackButton';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { EntityType } from '@/api/entities';
@@ -396,7 +397,7 @@ export default function EntityTypes() {
   // the standalone Back button is only shown in the account-level full-bleed view.
   const campaignId = searchParams.get('campaign_id');
   const inFrame = !!campaignId;
-  const goBack = () => (window.history.length > 1 ? navigate(-1) : navigate(createPageUrl('CampaignList')));
+  const goBack = () => (canGoBack() ? navigate(-1) : navigate(createPageUrl('CampaignList')));
 
   const { data: types = [], isLoading } = useQuery({
     queryKey: ['entity-types'],

@@ -1,11 +1,11 @@
 import React, { useMemo, useState } from 'react';
+import BackButton from '@/components/layout/BackButton';
 import AccountMenu from '@/components/layout/AccountMenu';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import useDocumentTitle from '@/lib/useDocumentTitle';
 import { useWindowManager } from '@/lib/WindowManager';
-import {
-  ArrowLeft, Search, Rocket, FolderOpen, Monitor, Command, Boxes, Network,
+import { Search, Rocket, FolderOpen, Monitor, Command, Boxes, Network,
   Map as MapIcon, CalendarClock, Dices, Share2, UserCog, Sparkles, X,
 } from 'lucide-react';
 
@@ -622,9 +622,7 @@ export default function Help() {
             GM<span className="text-amber-500">/</span>OS
           </Link>
           <div className="flex items-center gap-4">
-            <Link to="/" className="inline-flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300">
-              <ArrowLeft className="h-3.5 w-3.5" /> Back to app
-            </Link>
+            <BackButton fallback="/" fallbackLabel="Back to app" iconClassName="h-3.5 w-3.5" className="inline-flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300" />
             <AccountMenu compact />
           </div>
         </div>

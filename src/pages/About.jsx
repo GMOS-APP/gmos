@@ -1,9 +1,11 @@
 import React, { useEffect } from 'react';
+import BackButton from '@/components/layout/BackButton';
+import AccountMenu from '@/components/layout/AccountMenu';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '@/lib/AuthContext';
 import { LazyGMNotice, LAZY_GM } from '@/components/legal/LazyGMAttribution';
 import { createPageUrl } from '@/utils';
-import { ArrowLeft, Map, BookOpen, ExternalLink, Share2, List, Users, Calendar } from 'lucide-react';
+import { Map, BookOpen, ExternalLink, Share2, List, Users, Calendar } from 'lucide-react';
 import ThemeToggle from '@/components/ui/ThemeToggle';
 
 const FEATURES = [
@@ -94,15 +96,19 @@ export default function About() {
     <div className="min-h-screen dark:bg-zinc-950 bg-zinc-50">
       {/* Sticky header */}
       <div className="border-b dark:border-zinc-800/60 border-zinc-200 dark:bg-zinc-950/90 bg-white/90 backdrop-blur sticky top-0 z-10">
-        <div className="max-w-3xl mx-auto px-6 py-3 flex items-center justify-between">
-          <Link
-            to={isAuthenticated ? createPageUrl('CampaignList') : '/'}
-            className="inline-flex items-center gap-1.5 text-xs dark:text-zinc-500 dark:hover:text-zinc-300 text-zinc-600 hover:text-zinc-900 transition-colors"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            {isAuthenticated ? 'Back to campaigns' : 'GM/OS home'}
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+          <Link to="/" className="text-lg font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
+            GM<span className="text-amber-500">/</span>OS
           </Link>
-          <ThemeToggle />
+          <div className="flex items-center gap-3 sm:gap-4">
+            <BackButton
+              fallback={isAuthenticated ? createPageUrl('CampaignList') : '/'}
+              fallbackLabel={isAuthenticated ? 'Campaigns' : 'Home'}
+              className="inline-flex items-center gap-1.5 text-xs dark:text-zinc-500 dark:hover:text-zinc-300 text-zinc-600 hover:text-zinc-900 transition-colors"
+            />
+            <ThemeToggle />
+            <AccountMenu compact />
+          </div>
         </div>
       </div>
 
@@ -223,12 +229,11 @@ export default function About() {
 
         {/* Footer nav */}
         <div className="border-t dark:border-zinc-800 border-zinc-200 pt-8 text-center">
-          <Link
-            to={isAuthenticated ? createPageUrl('CampaignList') : '/'}
-            className="text-xs dark:text-zinc-600 text-zinc-500 hover:dark:text-zinc-400 hover:text-zinc-700 transition-colors"
-          >
-            ← {isAuthenticated ? 'Back to campaigns' : 'GM/OS home'}
-          </Link>
+          <BackButton
+            fallback={isAuthenticated ? createPageUrl('CampaignList') : '/'}
+            fallbackLabel={isAuthenticated ? 'Campaigns' : 'Home'}
+            className="inline-flex items-center gap-1.5 text-xs dark:text-zinc-600 text-zinc-500 hover:dark:text-zinc-400 hover:text-zinc-700 transition-colors"
+          />
         </div>
 
       </div>
