@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { trimHistory, createSSEParser, estimateCost, asksLeftLabel, cardToText } from './d20';
+import { trimHistory, createSSEParser, estimateCost, asksLeftLabel, cardToText, stripMentions, keepLineBreaks } from './d20';
 
 describe('trimHistory', () => {
   it('keeps the last turns, drops empties and starts on a user turn', () => {
@@ -54,5 +54,17 @@ describe('labels', () => {
     expect(cardToText({ kind: 'npc', name: 'Mira', summary: 'A fence', description: 'Sharp.', hooks: ['Owes the Guild'] }))
       .toBe('Mira: A fence\n\nSharp.\n\n- Owes the Guild');
     expect(cardToText({ kind: 'encounter', items: [{ title: 'Bandits', body: 'At the bridge.' }] })).toBe('Bandits\nAt the bridge.');
+  });
+});
+
+describe('card text helpers', () => {
+  it('stripMentions keeps only the names', () => {
+    expect(stripMentions('Ask [[abc-123|Sheriff Ruth]] at [[x|The Evershady Tavern]].'))
+      .toBe('Ask Sheriff Ruth at The Evershady Tavern.');
+    expect(stripMentions('No mentions here.')).toBe('No mentions here.');
+  });
+  it('keepLineBreaks turns single newlines into markdown line breaks', () => {
+    expect(keepLineBreaks('**Who:** kobolds\n**Twist:** they fled')).toBe('**Who:** kobolds  \n**Twist:** they fled');
+    expect(keepLineBreaks('one\n\ntwo')).toBe('one\n\ntwo');
   });
 });

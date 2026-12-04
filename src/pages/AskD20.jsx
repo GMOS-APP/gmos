@@ -14,7 +14,7 @@ import D20, { D20Head } from '@/components/mascot/D20';
 import { MDText } from '@/components/session/SessionNotesDisplay';
 import { createPageUrl } from '@/utils';
 import { cn } from '@/lib/utils';
-import { D20_MODES, D20_MAX_MESSAGE, asksLeftLabel, cardToText } from '@/lib/d20';
+import { D20_MODES, D20_MAX_MESSAGE, asksLeftLabel, cardToText, keepLineBreaks, stripMentions } from '@/lib/d20';
 import { askD20, setD20Consent, useD20Availability, useD20Status } from '@/lib/useD20';
 
 // Ask D20 — the co-GM. Quick ideas, NPCs on the fly and random encounters,
@@ -33,7 +33,7 @@ function useCopy() {
   }, [toast]);
 }
 
-function NpcCard({ card, canAdd, onAdd }) {
+function NpcCard({ card, canAdd, onAdd, entityMap, campaignId }) {
   const copy = useCopy();
   const [added, setAdded] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -47,11 +47,9 @@ function NpcCard({ card, canAdd, onAdd }) {
         </div>
         <D20Head face="wow" size={28} animate={false} />
       </div>
-      {card.description && <div className="mt-2"><MDText text={card.description} entityMap={{}} campaignId="" /></div>}
+      {card.description && <div className="mt-2"><MDText text={keepLineBreaks(card.description)} entityMap={entityMap} campaignId={campaignId} /></div>}
       {card.hooks?.length > 0 && (
-        <ul className="mt-2 list-disc pl-4 text-sm text-zinc-700 dark:text-zinc-300 space-y-1">
-          {card.hooks.map((h, i) => <li key={i}>{h}</li>)}
-        </ul>
+        <div className="mt-2"><MDText text={card.hooks.map((h) => `- ${h}`).join('\n')} entityMap={entityMap} campaignId={campaignId} /></div>
       )}
       <div className="mt-3 flex flex-wrap gap-2">
         {canAdd && (
@@ -73,7 +71,7 @@ function NpcCard({ card, canAdd, onAdd }) {
             </button>
           )
         )}
-        <button type="button" onClick={() => copy(cardToText(card))} className="inline-flex items-center gap-1.5 h-8 px-3 text-xs font-medium rounded-md border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800">
+        <button type="button" onClick={() => copy(stripMentions(cardToText(card)))} className="inline-flex items-center gap-1.5 h-8 px-3 text-xs font-medium rounded-md border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800">
           <Copy className="h-3.5 w-3.5" /> Copy
         </button>
       </div>
@@ -81,7 +79,7 @@ function NpcCard({ card, canAdd, onAdd }) {
   );
 }
 
-function OptionCards({ card }) {
+function OptionCards({ card, entityMap, campaignId }) {
   const copy = useCopy();
   return (
     <div className="mt-2 grid gap-2">
@@ -92,12 +90,12 @@ function OptionCards({ card }) {
               <p className="text-[10px] font-bold uppercase tracking-widest text-amber-500">{CARD_LABEL[card.kind] || 'Option'}</p>
               <p className="font-semibold text-sm text-zinc-900 dark:text-zinc-100">{item.title}</p>
             </div>
-            <button type="button" onClick={() => copy(`${item.title}\n${item.body}`)} aria-label={`Copy ${item.title}`}
+            <button type="button" onClick={() => copy(stripMentions(`${item.title}\n${item.body}`))} aria-label={`Copy ${item.title}`}
               className="shrink-0 h-7 w-7 inline-flex items-center justify-center rounded-md text-zinc-500 hover:bg-zinc-200 dark:hover:bg-zinc-800">
               <Copy className="h-3.5 w-3.5" />
             </button>
           </div>
-          <p className="mt-1 text-sm text-zinc-700 dark:text-zinc-300 whitespace-pre-line">{item.body}</p>
+          <div className="mt-1"><MDText text={keepLineBreaks(item.body)} entityMap={entityMap} campaignId={campaignId} /></div>
         </div>
       ))}
     </div>
@@ -347,8 +345,8 @@ export default function AskD20() {
               <div key={i} className="max-w-[95%]">
                 {t.text && <MDText text={t.text} entityMap={entityMap} campaignId={campaignId} />}
                 {t.cards.map((c, j) => c.kind === 'npc'
-                  ? <NpcCard key={j} card={c} canAdd={canAddNpc} onAdd={addNpc} />
-                  : <OptionCards key={j} card={c} />)}
+                  ? <NpcCard key={j} card={c} canAdd={canAddNpc} onAdd={addNpc} entityMap={entityMap} campaignId={campaignId} />
+                  : <OptionCards key={j} card={c} entityMap={entityMap} campaignId={campaignId} />)}
                 {t.pending && !t.text && !t.cards.length && (
                   <p className="text-sm text-zinc-500 italic">{t.status || 'D20 is thinking…'}</p>
                 )}
