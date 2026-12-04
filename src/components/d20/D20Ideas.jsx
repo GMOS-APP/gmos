@@ -6,6 +6,7 @@ import { useWindowManager } from '@/lib/WindowManager';
 import { askD20, useD20Availability } from '@/lib/useD20';
 import { createPageUrl } from '@/utils';
 import { useCampaign } from '@/lib/CampaignContext';
+import { useUpgrade } from '@/components/billing/UpgradeProvider';
 
 /**
  * "Ideas from D20" for one Prep field: asks for 3 short options and inserts the
@@ -13,7 +14,8 @@ import { useCampaign } from '@/lib/CampaignContext';
  * Renders nothing when D20 isn't switched on for the account.
  */
 export default function D20Ideas({ campaignId, mode = 'strong_start', context = '', onPick, label = 'Ideas from D20' }) {
-  const { available, consented } = useD20Availability();
+  const { available, locked, consented } = useD20Availability();
+  const { openUpgrade } = useUpgrade();
   const { system } = useCampaign();
   const wm = useWindowManager();
   const navigate = useNavigate();
@@ -74,6 +76,8 @@ export default function D20Ideas({ campaignId, mode = 'strong_start', context = 
   };
 
   const toggle = () => {
+    // D20 is a GM/OS+ perk for this account: the button leads to the upgrade.
+    if (locked) { openUpgrade('d20'); return; }
     const next = !open;
     setOpen(next);
     if (next && consented && !items.length && !busy) run();

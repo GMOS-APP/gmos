@@ -16,5 +16,6 @@ Loaded when working under `src/components/admin/` (moved from the root CLAUDE.md
 - Small fixes use `ConfirmButton` (click twice) instead of `window.confirm`; money actions use a typed-confirmation dialog.
 
 ## Ask D20 (co-GM assistant)
-- `D20Admin.jsx` (`/admin/d20`) edits the `app_settings` D20 columns through `d20-settings-save` (access `off`/`admins`/`everyone`, model id, Free/Plus monthly caps; audited as `d20.settings`) and shows this month's asks, people, errors/refusals and estimated cost from `d20-usage`. Cost is estimated client-side from token counts with `D20_PRICES` in `src/lib/d20.js`; update that table when Anthropic prices change.
+- `D20Admin.jsx` (`/admin/d20`) edits the `app_settings` D20 columns through `d20-settings-save` (access `off`/`admins`/`everyone`, model id, Free/Plus monthly caps; audited as `d20.settings`) and shows this month's asks, people, errors/refusals and estimated cost from `d20-usage`.
+- A Free cap of **0 makes D20 a GM/OS+ perk**: `d20-assist` refuses Free users with `plus_only`, and the client (`useD20Availability().locked`) swaps the window, Prep's Ideas button and the Account section for an upgrade prompt. Admins always get the Plus cap. Cost is estimated client-side from token counts with `D20_PRICES` in `src/lib/d20.js`; update that table when Anthropic prices change.
 - The Anthropic key is the `ANTHROPIC_API_KEY` Supabase secret, set by the owner in the dashboard. Nothing in the console reads or shows it. Usage rows never contain prompts or replies.

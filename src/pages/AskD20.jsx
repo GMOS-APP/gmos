@@ -8,7 +8,7 @@ import useDocumentTitle from '@/lib/useDocumentTitle';
 import { Campaign, WorldEntity } from '@/api/entities';
 import { getSystem } from '@/lib/systems';
 import { useEntityTypes } from '@/lib/entityTypes';
-import { useUpgrade } from '@/components/billing/UpgradeProvider';
+import { usePlusOffer, useUpgrade } from '@/components/billing/UpgradeProvider';
 import { useToast } from '@/components/ui/use-toast';
 import D20, { D20Head } from '@/components/mascot/D20';
 import { MDText } from '@/components/session/SessionNotesDisplay';
@@ -135,6 +135,30 @@ function Consent({ onAccept, busy }) {
   );
 }
 
+/** Shown to Free users when D20 is a GM/OS+ perk (Free allowance set to 0). */
+export function PlusPerk({ onUpgrade, compact = false }) {
+  const { trialDays } = usePlusOffer();
+  return (
+    <div className={cn('flex flex-col items-center text-center', compact ? 'p-4' : 'mx-auto max-w-lg px-6 py-8')}>
+      {compact ? <D20Head face="wink" size={44} /> : <D20 pose="hello" height={150} />}
+      <h2 className={cn('font-black uppercase tracking-tight [font-stretch:75%]', compact ? 'mt-2 text-base' : 'mt-4 text-2xl')}>
+        D20 is a GM/OS+ perk
+      </h2>
+      <p className={cn('mt-2 text-zinc-600 dark:text-zinc-400', compact ? 'text-xs' : 'text-sm')}>
+        Your co-GM for NPCs on the fly, random encounters, plot hooks and names that fit your campaign.
+        D20 suggests; you decide.
+      </p>
+      <button
+        type="button"
+        onClick={onUpgrade}
+        className={cn('rounded-md bg-amber-500 text-white font-bold hover:bg-amber-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2', compact ? 'mt-3 h-9 px-4 text-sm' : 'mt-5 h-11 px-6')}
+      >
+        {trialDays ? `Try GM/OS+ free for ${trialDays} days` : 'Get GM/OS+'}
+      </button>
+    </div>
+  );
+}
+
 export default function AskD20() {
   const inWindow = !!useWindowManager();
   useDocumentTitle(inWindow ? undefined : 'Ask D20');
@@ -147,8 +171,8 @@ export default function AskD20() {
   const qc = useQueryClient();
   const { toast } = useToast();
   const { openUpgrade } = useUpgrade();
-  const { available, consented } = useD20Availability();
-  const { data: status } = useD20Status(available && consented);
+  const { available, locked, consented } = useD20Availability();
+  const { data: status } = useD20Status(available && !locked && consented);
 
   const { data: campaign } = useQuery({
     queryKey: ['campaign', campaignId],
@@ -232,14 +256,14 @@ export default function AskD20() {
   // Opened from ⌘K or the Prep tab with ?q= / ?mode=: ask once per new URL.
   useEffect(() => {
     if (!urlQuery && !urlMode) { autoKey.current = ''; return; }
-    if (!available || !consented || !campaignId || busy) return;
+    if (!available || locked || !consented || !campaignId || busy) return;
     const key = `${urlMode}|${urlQuery}`;
     if (autoKey.current === key) return;
     autoKey.current = key;
     send(urlQuery, D20_MODES.some((x) => x.id === urlMode) || urlMode === 'strong_start' ? urlMode : 'chat');
     // Drop ?q/&mode so a reload (or a restored window) never re-asks and spends an ask.
     navigate(`${createPageUrl('AskD20')}?campaign_id=${campaignId}`, { replace: true });
-  }, [available, consented, campaignId, urlQuery, urlMode, busy, send, navigate]);
+  }, [available, locked, consented, campaignId, urlQuery, urlMode, busy, send, navigate]);
 
   const addNpc = useMemo(() => ({
     create: async (card) => {
@@ -293,6 +317,8 @@ export default function AskD20() {
           <p className="mt-3 font-semibold">D20 is resting.</p>
           <p className="text-sm text-zinc-500">The co-GM assistant isn&apos;t switched on for your account yet.</p>
         </div>
+      ) : locked ? (
+        <div className="flex-1 overflow-auto"><PlusPerk onUpgrade={() => openUpgrade('d20')} /></div>
       ) : !consented ? (
         <Consent
           busy={consenting}
@@ -330,9 +356,9 @@ export default function AskD20() {
                 {t.error && (
                   <div className="mt-2 rounded-md border border-red-500/30 bg-red-500/5 px-3 py-2 text-sm">
                     <p className="text-red-600 dark:text-red-400">{t.error.message}</p>
-                    {t.error.code === 'quota' && !t.error.plus && (
+                    {(t.error.code === 'quota' || t.error.code === 'plus_only') && !t.error.plus && (
                       <button type="button" onClick={() => openUpgrade('d20')} className="mt-1 text-xs font-semibold text-amber-600 dark:text-amber-400 underline">
-                        Get more asks with GM/OS+
+                        {t.error.code === 'plus_only' ? 'Get GM/OS+' : 'Get more asks with GM/OS+'}
                       </button>
                     )}
                   </div>
