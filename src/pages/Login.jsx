@@ -28,7 +28,7 @@ export default function Login() {
           <p className="mk-label mk-muted" style={{ margin: '0 0 18px' }}>Model GM/OS — sign in</p>
           <p className="mk-h1" style={{ fontSize: 'clamp(48px, 7vw, 88px)' }}>Back to<br />the table.</p>
           <p className="mk-lede" style={{ marginTop: 20, fontSize: 17 }}>
-            One free campaign with every feature. Your players never need an account.
+            One free campaign with every GM tool. Your players never need an account.
           </p>
         </div>
         <div style={{ flex: '0 1 384px', minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: 16 }}>

@@ -9,7 +9,7 @@
 export const SITE = 'https://gmos.app';
 
 // GM/OS's own pricing — stated concretely (we own these numbers).
-export const PRICING_BLURB = 'GM/OS is free for one fully-featured campaign (no credit card). Unlimited campaigns are $3.99/mo, $37.99/yr, or $49.99 once for lifetime.';
+export const PRICING_BLURB = 'GM/OS is free for one campaign with every GM tool (no credit card). GM/OS+ adds unlimited campaigns and Ask D20, the AI co-GM: $3.99/mo, $37.99/yr, or $49.99 once for lifetime.';
 
 // Hub-page metadata (shared by the hub components and the build prerender).
 export const COMPARE_HUB = {
@@ -131,7 +131,7 @@ export const COMPARISONS = [
       { feature: 'Lifetime option', gmos: 'Yes — $49.99 once', competitor: 'No' },
     ],
     gmosWins: [
-      'A genuinely free plan — one full campaign, every feature, no credit card.',
+      'A genuinely free plan — one full campaign, every GM tool, no credit card.',
       'Tools for running combat and encounters, not just building the world beforehand.',
       'A real-time battle map with tokens, fog of war, and a ruler that players join by link.',
       'A one-time lifetime purchase if you would rather not subscribe.',

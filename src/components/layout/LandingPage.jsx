@@ -11,13 +11,14 @@ import { useSeo } from '@/lib/useSeo';
 import D20, { D20Head } from '@/components/mascot/D20';
 
 const FAQ = [
-  { q: 'Is the free plan really free?', a: 'Yes. Free gives you one fully-featured campaign — every feature, no limits within it, and no credit card to start.' },
+  { q: 'Is the free plan really free?', a: 'Yes. Free gives you one campaign with every GM tool (prep, world, maps, initiative, the battle map and the player view), no limits within it, and no credit card to start.' },
   { q: 'Which game systems does it support?', a: "It's built around D&D 5e and the Lazy GM prep method, but the world, notes, maps, and player-view tools are system-agnostic — they work for most tabletop RPGs." },
   { q: 'Do my players need an account?', a: 'No. The Player View is a private share link — your players just open it in a browser. Only you (the GM) need an account.' },
   { q: 'Is there a free trial?', a: `Yes. Monthly and Yearly start with ${TRIAL_DAYS} days free (one trial per customer). We take a card at checkout and only charge it when the trial ends; cancel before then and you pay nothing. Lifetime has a ${LIFETIME_GUARANTEE_DAYS}-day money-back guarantee.` },
   { q: 'Can I cancel anytime?', a: 'Yes. Manage or cancel your plan from your account in a click. Monthly and yearly plans stay active until the end of the period you paid for.' },
   { q: 'Is my data mine to keep?', a: 'Always. You can export a complete backup of any campaign to a file at any time, and import it back whenever you like.' },
-  { q: "What's the difference between the plans?", a: 'Every plan has all the features. Free covers one campaign; any paid plan removes the campaign limit. Lifetime is a one-time payment for unlimited campaigns forever.' },
+  { q: "What's the difference between the plans?", a: 'Every plan has every GM tool. Free covers one campaign. GM/OS+ (Monthly, Yearly or Lifetime) removes the campaign limit and adds Ask D20, the AI co-GM. Lifetime is a one-time payment for all of it, forever.' },
+  { q: 'What is Ask D20?', a: "D20, the GM/OS mascot, doubles as an AI co-GM on GM/OS+. Ask for an NPC on the fly, a random encounter, plot hooks or names, and the answer fits your campaign. D20 suggests; nothing is added unless you click. It's opt-in and runs on Anthropic's Claude, with a fair-use allowance of 300 asks a month. Every ask costs real money to run, which is why it's the one part of GM/OS that's paid." },
 ];
 
 // Fig. 1 callouts: positions are percentages of the workspace screenshot.
@@ -30,7 +31,7 @@ const CALLOUTS = [
   { n: 6, x: 78.3, y: 2.2, term: '⌘K', text: 'search, create, roll.' },
 ];
 // Legend item 7 is D20, the mascot, drawn beside its note rather than over the screenshot.
-const D20_CALLOUT = { n: 7, term: 'D20', text: 'your co-GM, on every empty page.' };
+const D20_CALLOUT = { n: 7, term: 'D20', text: 'your co-GM. On GM/OS+, ask for NPCs, encounters and ideas.' };
 
 const FIGURES = [
   { name: 'session-prep', fig: 2, position: '25% 40%', title: 'Guided session prep.', body: "The Lazy GM's eight steps, from recap and strong start to rewards — saved to the session.", to: '/features/session-prep' },
@@ -45,9 +46,10 @@ const COMPARE_ROWS = [
   ['Live shared battle map', 'Real-time', 'Separate VTT', '○'],
   ['Player view, secrets hidden', 'Per-entity', 'Limited', '◐'],
   ['Any tabletop RPG', 'D&D 5e + custom types', 'Often D&D-only', '◐'],
+  ['AI that knows your campaign', 'Ask D20 (GM/OS+)', 'Copy-paste into a chatbot', '○'],
 ];
 
-const PRICE_NOTES = { free: 'One full campaign', monthly: 'Unlimited campaigns', yearly: 'Billed once a year', lifetime: 'Pay once, forever' };
+const PRICE_NOTES = { free: 'One campaign, every GM tool', monthly: 'Unlimited campaigns + Ask D20', yearly: 'Billed once a year', lifetime: 'Pay once, forever' };
 
 export default function LandingPage() {
   const { hash } = useLocation();
@@ -155,7 +157,8 @@ export default function LandingPage() {
             Also inside: <Link to="/features/initiative-tracker">initiative with live HP</Link>, inline dice,
             a <Link to="/features/dm-screen">GM screen</Link>, a <Link to="/features/battle-map">live battle map</Link>{' '}
             <span className="mk-tag">ALPHA</span>, a <Link to="/features/player-view">player view you control</Link>, maps,
-            random tables and full export. It&apos;s keyboard-driven too: ⌘K for everything.{' '}
+            random tables and full export. It&apos;s keyboard-driven too: ⌘K for everything. And on GM/OS+,{' '}
+            <strong>Ask D20</strong>, an AI co-GM that knows your campaign, for an NPC or an encounter on the spot.{' '}
             <Link to="/features" className="mk-link">All features →</Link>
           </p>
         </div>
@@ -211,7 +214,7 @@ export default function LandingPage() {
               ))}
             </div>
             <p className="mk-mono mk-muted" style={{ margin: '12px 0 0', fontSize: 11, lineHeight: 1.6 }}>
-              Founding-member rates · every plan, every feature. {BETA_PRICING_NOTE}
+              Founding-member rates · every GM tool on every plan · GM/OS+ adds unlimited campaigns and Ask D20. {BETA_PRICING_NOTE}
             </p>
             <p className="mk-muted" style={{ margin: '10px 0 0', fontSize: 12, lineHeight: 1.6 }}>
               {RISK_REVERSAL} Monthly and yearly plans renew automatically until you cancel (a free trial needs a card and

@@ -16,7 +16,7 @@ export const FREE_TIER = {
   name: 'Free',
   price: '$0',
   cadence: 'forever',
-  blurb: 'One fully-featured campaign. No card required.',
+  blurb: 'Every GM tool on one campaign. No card required.',
 };
 
 // Reassurance shown beneath the pricing grid.
@@ -68,14 +68,16 @@ export const PLAN_LABELS = {
   lifetime: 'Lifetime',
 };
 
-// What every paid tier unlocks (the honest pitch: Free is fully featured on one
-// campaign; paying lifts the campaign cap and supports development).
+// What every paid tier unlocks. The honest pitch: every GM tool is on Free for
+// one campaign; GM/OS+ lifts the campaign cap and adds Ask D20, the AI co-GM
+// (each ask has a real running cost, which is why it's the one paid perk).
 // Battle Map, Player View sharing and D&D Beyond import are NOT plan-gated (Free
 // has them too), so they're listed as "on every campaign", never as Plus-only.
+// The first three are shown in the compact upgrade picker and welcome panel.
 export const PLUS_BENEFITS = [
   'Unlimited campaigns',
-  'Every feature on all of them: Battle Map, Player View sharing, D&D Beyond import',
-  'Same app as Free, nothing held back: paying lifts the one-campaign limit',
+  'Ask D20, your AI co-GM: NPCs, encounters and ideas on demand',
+  'Every GM tool on every campaign: Battle Map, Player View, D&D Beyond import',
   'Full export & backup for every campaign',
   'Support an independent developer',
 ];

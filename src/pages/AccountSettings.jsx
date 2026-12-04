@@ -190,7 +190,7 @@ export default function AccountSettings() {
               ) : plan === 'lifetime' ? (
                 <p className="text-xs text-zinc-500 dark:text-zinc-500 mt-0.5">Lifetime access — thank you.</p>
               ) : (
-                <p className="text-xs text-zinc-500 dark:text-zinc-500 mt-0.5">1 campaign, fully featured.</p>
+                <p className="text-xs text-zinc-500 dark:text-zinc-500 mt-0.5">1 campaign, every GM tool.</p>
               )}
             </div>
             {!isPlus ? (
