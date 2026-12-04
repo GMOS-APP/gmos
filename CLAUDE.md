@@ -108,6 +108,8 @@ Nothing is deployed by hand. Every change reaches `main` through a PR that passe
 
 **Vercel (production).** Team `gm-os`, project `gm-os`, linked to the GitHub repo via the Git integration — no workflow file, Vercel builds previews for PRs and production on push to `main` itself. Serves `gmos.app`, `gm-os.app`, and `gamemasteros.com`. Build config is `vercel.json`: `npm run build` → `dist`, rewrites `/sitemap.xml` → `/api/sitemap` and `/rss.xml` → `/api/rss` with an SPA fallback for everything else, plus the security headers and CSP (the CSP `connect-src` must be widened before calling any new external origin). Node 24.x. Base path is `/` here, so `VITE_BASE_PATH` is unset.
 
+**Service worker (PWA).** `vite-plugin-pwa` in `prompt` mode: pages (`index.html`) are fetched network-first so a fresh visit always gets the latest build; hashed assets are precached so open tabs survive a deploy. `src/components/layout/UpdatePrompt.jsx` registers the worker and shows "GM/OS has been updated — Reload" instead of force-reloading (that could lose unsaved notes mid-session). Don't switch back to `autoUpdate`/`skipWaiting` or precache `index.html`.
+
 **GitHub Pages** was a legacy mirror and its workflow has been removed. `vite.config.js` still honors `VITE_BASE_PATH` (into `base` and the service worker's `navigateFallback`), so keep internal navigation on `useNavigate()` rather than `window.location.href`.
 
 ## Changelog (keep it current)

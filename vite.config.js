@@ -12,7 +12,9 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
-      registerType: 'autoUpdate',
+      // 'prompt': a new version waits until the user reloads (UpdatePrompt.jsx)
+      // instead of force-reloading open tabs, which could lose unsaved notes.
+      registerType: 'prompt',
       // Registered from src/main.jsx (bundled = same-origin, CSP-safe). No
       // inline/injected registration script.
       injectRegister: false,
@@ -33,17 +35,24 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // Providing a custom workbox block suppresses the skipWaiting/clientsClaim
-        // defaults that registerType:'autoUpdate' implies — without these two,
-        // a new SW sits in "waiting" forever and users keep running stale code
-        // until they manually clear site data. Keep them explicit.
-        skipWaiting: true,
-        clientsClaim: true,
-        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2,webmanifest}'],
-        // SPA fallback for app routes; keep server-rendered/marketing endpoints
-        // (sitemap, rss, edge functions) on the network.
-        navigateFallback: `${base}index.html`,
-        navigateFallbackDenylist: [/\/sitemap\.xml$/, /\/rss\.xml$/, /\/api\//, /\/functions\//],
+        // No skipWaiting/clientsClaim: in 'prompt' mode the new worker waits for
+        // the user's Reload (UpdatePrompt calls updateServiceWorker(true)).
+        // index.html is NOT precached: pages are fetched network-first, so a
+        // fresh visit always gets the latest build instead of the cached one
+        // (the old cache-first shell showed the previous version until reload).
+        // Hashed assets stay precached, so an open tab keeps working after a deploy.
+        globPatterns: ['**/*.{js,css,svg,png,ico,woff2,webmanifest}'],
+        navigateFallback: null,
+        runtimeCaching: [
+          {
+            // App pages: network first, cached copy only when offline. Keep
+            // sitemap/rss/api/edge functions off this route.
+            urlPattern: ({ request, url }) => request.mode === 'navigate'
+              && !/^\/(api|functions)\//.test(url.pathname) && !/\.xml$/.test(url.pathname),
+            handler: 'NetworkFirst',
+            options: { cacheName: 'gmos-pages', networkTimeoutSeconds: 4, expiration: { maxEntries: 30 } },
+          },
+        ],
         cleanupOutdatedCaches: true,
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
       },

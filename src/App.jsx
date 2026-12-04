@@ -32,6 +32,7 @@ import { AudioPlayerProvider } from '@/lib/AudioPlayerContext';
 import { NotificationProvider } from '@/lib/NotificationContext';
 import SignupAlertWatcher from '@/components/layout/SignupAlertWatcher';
 import { Analytics } from '@vercel/analytics/react';
+import UpdatePrompt from '@/components/layout/UpdatePrompt';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -106,6 +107,7 @@ function App() {
         <AudioPlayerProvider>
           <NotificationProvider>
             <AccentSync />
+            <UpdatePrompt />
             <Router basename={import.meta.env.BASE_URL}>
               <NavigationTracker />
               <SignupAlertWatcher />
