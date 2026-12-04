@@ -11,6 +11,7 @@ import { useEntityTypes } from '@/lib/entityTypes';
 import { usePlusOffer, useUpgrade } from '@/components/billing/UpgradeProvider';
 import { useToast } from '@/components/ui/use-toast';
 import D20, { D20Head } from '@/components/mascot/D20';
+import Die from '@/components/mascot/Die';
 import { MDText } from '@/components/session/SessionNotesDisplay';
 import { createPageUrl } from '@/utils';
 import { cn } from '@/lib/utils';
@@ -367,9 +368,15 @@ export default function AskD20() {
                   ? <EntityProposals key={j} card={c} typesByKey={typesByKey} onAdd={addEntity} entityMap={entityMap} campaignId={campaignId} />
                   : <OptionCards key={j} card={c} entityMap={entityMap} campaignId={campaignId} />)}
                 {t.pending && !t.text && !t.cards.length && (
-                  <p className="text-sm text-zinc-500 italic">{t.status || 'D20 is thinking…'}</p>
+                  <p className="flex items-center gap-2.5 text-sm text-zinc-500 italic" role="status">
+                    <Die rolling size={40} /> {t.status || 'D20 is rolling…'}
+                  </p>
                 )}
-                {t.pending && t.status && (t.text || t.cards.length > 0) && <p className="mt-1 text-xs text-zinc-500 italic">{t.status}</p>}
+                {t.pending && (t.text || t.cards.length > 0) && (
+                  <p className="mt-1.5 flex items-center gap-2 text-xs text-zinc-500 italic" role="status">
+                    <Die rolling size={20} /> {t.status || 'Still rolling…'}
+                  </p>
+                )}
                 {t.error && (
                   <div className="mt-2 rounded-md border border-red-500/30 bg-red-500/5 px-3 py-2 text-sm">
                     <p className="text-red-600 dark:text-red-400">{t.error.message}</p>

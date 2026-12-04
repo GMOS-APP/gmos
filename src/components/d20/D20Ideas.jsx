@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { D20Head } from '@/components/mascot/D20';
+import Die from '@/components/mascot/Die';
 import { useWindowManager } from '@/lib/WindowManager';
 import { askD20, useD20Availability } from '@/lib/useD20';
 import { stripMentions } from '@/lib/d20';
@@ -111,8 +112,8 @@ export default function D20Ideas({ campaignId, mode = 'strong_start', context = 
         ) : (
           <div>
             <div className="flex items-center gap-2 mb-2">
-              <D20Head face={error ? 'error' : busy ? 'thinking' : 'happy'} size={28} />
-              <p className="text-xs text-zinc-500">{busy ? 'D20 is thinking…' : error ? '' : 'Pick one to drop it in. You can edit it after.'}</p>
+              {busy ? <Die rolling size={32} /> : <D20Head face={error ? 'error' : 'happy'} size={28} />}
+              <p className="text-xs text-zinc-500">{busy ? 'D20 is rolling…' : error ? '' : 'Pick one to drop it in. You can edit it after.'}</p>
             </div>
             {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
             <div className="grid gap-2 max-h-80 overflow-auto">
