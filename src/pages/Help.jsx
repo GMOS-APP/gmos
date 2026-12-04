@@ -442,12 +442,26 @@ const SECTIONS = [
         body: [
           { type: 'p', text: 'D20 is a thought partner, not a campaign writer. Ask for an NPC on the fly, a random encounter, plot hooks, names, or what your notes say about someone, and D20 answers from your campaign in a few short options.' },
           { type: 'list', items: [
-            'NPC on the fly — comes back as a card. Add to campaign creates the NPC, which you can edit like any other.',
-            'Random encounter, plot hooks and names — come back as cards you can copy.',
+            'NPC on the fly, random encounter and plot hooks — come back as cards in your campaign\'s own types (NPC, Encounter, Thread, or your custom types), in your game system\'s terms. Add to campaign creates the entry, which you can edit like any other.',
+            'Names and Strong Starts — come back as cards you can copy.',
             'What do I know about… — D20 looks things up in your entities and sessions and links the ones it mentions.',
             'Ideas from D20 — on the Strong Start step of session prep, three openings to pick from. Picking one drops it into the field; Save as usual.',
           ] },
           { type: 'tip', text: 'D20 suggests; you decide. Nothing is added to your campaign until you click, and D20 can be wrong. You are the GM.' },
+        ],
+      },
+      {
+        q: 'Debrief with D20',
+        body: [
+          { type: 'p', text: 'After a session, open its Debrief tab and press Debrief with D20. D20 reads that session\'s notes (your quick notes from the Run tab and the session notes) and what you prepped, plus anything you add in the box, and drafts:' },
+          { type: 'list', items: [
+            'A recap. Use as summary drops it into Session Summary.',
+            'Key events, each with an Add button.',
+            'A next-session primer: where things stand, and secrets worth carrying forward.',
+            'What changed in your world: a thread resolved, an NPC dead, a new fact, or something the players now know (which shows in the Player View). Apply makes the change and logs it in Key events; Undo puts it back.',
+            'New NPCs, places or items your notes mention, with Add to campaign.',
+          ] },
+          { type: 'tip', text: 'Text goes into the form unsaved, so edit it and press Save Debrief as usual. D20 works only from your notes, so the more you jot down during play, the better the debrief.' },
         ],
       },
       {
@@ -457,6 +471,7 @@ const SECTIONS = [
             'The D20 button in the tray, next to the manual.',
             `${MOD}+K, then type your question and pick "Ask D20".`,
             'Ideas from D20, on Strong Start in session prep.',
+            'Debrief with D20, on a played session\'s Debrief tab.',
           ] },
           { type: 'p', text: 'D20 only opens when you ask. It works mid-session too, for the NPC your players just decided to talk to.' },
         ],

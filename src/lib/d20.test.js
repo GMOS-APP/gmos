@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { trimHistory, createSSEParser, estimateCost, asksLeftLabel, cardToText, stripMentions, keepLineBreaks, snapOption, restoreTurns, markAdded, d20FieldsFor, d20EntityTypes, entityRowFromProposal } from './d20';
+import { trimHistory, createSSEParser, estimateCost, asksLeftLabel, cardToText, stripMentions, keepLineBreaks, snapOption, restoreTurns, markAdded, plainForField, debriefChangeLine, d20FieldsFor, d20EntityTypes, entityRowFromProposal } from './d20';
 
 describe('trimHistory', () => {
   it('keeps the last turns, drops empties and starts on a user turn', () => {
@@ -147,5 +147,17 @@ describe('saved chat', () => {
     const next = markAdded(turns, 1, 0, 1, 'id-b');
     expect(next[1].cards[0].items.map((x) => x.added_id)).toEqual([undefined, 'id-b']);
     expect(turns[1].cards[0].items[1].added_id).toBeUndefined();
+  });
+});
+
+describe('debrief helpers', () => {
+  it('cleans text for form fields', () => {
+    expect(plainForField('**Mira** met [[e1|Ruth]]')).toBe('Mira met Ruth');
+    expect(plainForField('**Mira** met [[e1|Ruth]]', { keepMentions: true })).toBe('Mira met [[e1|Ruth]]');
+  });
+  it('logs a world change as one line', () => {
+    expect(debriefChangeLine({ name: 'Gavun', status: 'dead', fact: 'Fell at the **mill**', visibility: 'players_know' }))
+      .toBe('World change: Gavun: now dead; new fact: Fell at the mill; players now know about it');
+    expect(debriefChangeLine({ name: 'The ledger', status: 'resolved', fact: '', visibility: '' })).toBe('World change: The ledger: now resolved');
   });
 });

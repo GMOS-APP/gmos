@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import EntityMentionRenderer from '@/components/common/EntityMentionRenderer';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Session, Campaign } from '@/api/entities';
@@ -9,6 +9,7 @@ import EntityMentionTextarea from '@/components/common/EntityMentionTextarea';
 import { Input } from '@/components/ui/input';
 import { Save, Loader2, Plus, X, CheckCircle2, Clock, CalendarDays } from 'lucide-react';
 import { formatPlayDate } from '@/lib/playDate';
+import D20Debrief from '@/components/d20/D20Debrief';
 
 export default function SessionDebrief({ session, notes = [], entities = [], campaignId }) {
   const queryClient = useQueryClient();
@@ -59,6 +60,27 @@ export default function SessionDebrief({ session, notes = [], entities = [], cam
 
   const removeEvent = (i) => setKeyEvents((prev) => prev.filter((_, idx) => idx !== i));
 
+  // D20 text drops into the form unsaved; it is added below anything already written.
+  const appendText = (setter) => (text) => setter((prev) => (prev?.trim() ? `${prev.trim()}
+
+${text}` : text));
+
+  // Applied world changes are already saved on the entity, so their log line is
+  // saved to the session's key events right away too (and removed on Undo).
+  const eventsRef = useRef(keyEvents);
+  useEffect(() => { eventsRef.current = keyEvents; }, [keyEvents]);
+  const persistEvents = async (next) => {
+    eventsRef.current = next;
+    setKeyEvents(next);
+    await Session.update(session.id, { key_events: next });
+    queryClient.invalidateQueries({ queryKey: ['session'] });
+  };
+  const logChange = (line) => persistEvents([...eventsRef.current, line]);
+  const unlogChange = async (line) => {
+    const i = eventsRef.current.lastIndexOf(line);
+    if (i >= 0) await persistEvents(eventsRef.current.filter((_, j) => j !== i));
+  };
+
   const duration = session?.start_time && session?.end_time
     ? Math.round((new Date(session.end_time) - new Date(session.start_time)) / 60000)
     : null;
@@ -88,6 +110,18 @@ export default function SessionDebrief({ session, notes = [], entities = [], cam
         </div>
       </div>
 
+      <D20Debrief
+        session={session}
+        campaignId={campaignId}
+        entities={entities}
+        keyEvents={keyEvents}
+        onUseSummary={appendText(setSummary)}
+        onAddKeyEvent={(text) => setKeyEvents((prev) => (prev.includes(text) ? prev : [...prev, text]))}
+        onUsePrimer={appendText(setNextPrimer)}
+        onLog={logChange}
+        onUnlog={unlogChange}
+      />
+
       {/* Summary */}
       <div className="space-y-2">
         <label className="text-xs font-semibold uppercase tracking-wider dark:text-zinc-400 text-zinc-500">
@@ -108,7 +142,7 @@ export default function SessionDebrief({ session, notes = [], entities = [], cam
         </label>
         <div className="space-y-1.5">
           {keyEvents.map((ev, i) => (
-            <div key={ev} className="flex items-start gap-2 group">
+            <div key={`${i}-${ev}`} className="flex items-start gap-2 group">
               <CheckCircle2 className="w-3.5 h-3.5 mt-0.5 flex-shrink-0 text-amber-500" />
               <span className="flex-1 text-sm dark:text-zinc-300 text-zinc-700">{ev}</span>
               <button

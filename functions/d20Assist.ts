@@ -38,7 +38,7 @@ type Access = 'off' | 'admins' | 'everyone';
 type Settings = { d20_access: Access; d20_model: string; d20_free_monthly: number; d20_plus_monthly: number };
 const DEFAULTS: Settings = { d20_access: 'admins', d20_model: 'claude-haiku-5-5', d20_free_monthly: 15, d20_plus_monthly: 300 };
 
-const MODES = ['chat', 'npc', 'encounter', 'ideas', 'names', 'strong_start'] as const;
+const MODES = ['chat', 'npc', 'encounter', 'ideas', 'names', 'strong_start', 'debrief'] as const;
 type Mode = typeof MODES[number];
 const BURST_LIMIT = 6; // asks per minute
 const MAX_ROUNDS = 4; // lookup rounds per ask
@@ -68,6 +68,16 @@ function modeBrief(mode: Mode, types: TypeDef[]): string {
       return 'Quick action: names. Call propose_cards with kind "name" and 8 names that fit the campaign, each with a 4-8 word note.';
     case 'strong_start':
       return 'Quick action: Strong Start for the next session. Call propose_cards with kind "strong_start" and 3 options, each 2-3 punchy sentences that open in the middle of action.';
+    case 'debrief':
+      return [
+        'Quick action: debrief the session below. Work only from what the notes say happened; never invent events. Look up entities you need with get_entity.',
+        'Call propose_debrief once with:',
+        '- recap: a short narrative summary of the session (1-3 short paragraphs, past tense, [[id|Name]] for existing entities).',
+        '- key_events: 3-6 one-line events, most important first.',
+        '- next_primer: where things stand for next session: where the party is, what is unresolved, and unrevealed secrets or clues worth carrying forward. Short.',
+        '- changes: only changes the notes clearly support, to EXISTING entities from the digest (by id): a new status (e.g. a thread resolved, an NPC dead), one new fact worth keeping, or that the players now know or suspect it. Leave status, fact or visibility empty when it does not apply. Give a short reason from the notes.',
+        `Then, if the notes introduce new named NPCs, places, items or threads that are not in the campaign yet, call propose_entities for them${npcType ? ` (NPCs as "${npcType}")` : ''}. Add no text.`,
+      ].join('\n');
     default:
       return '';
   }
@@ -219,6 +229,36 @@ function proposalTools(types: TypeDef[]): Anthropic.Tool[] {
       },
     },
     {
+      name: 'propose_debrief',
+      description: 'Debrief a session for the GM: a recap, key events, a primer for next session and proposed changes to existing entities. The GM reviews each part and applies what they want.',
+      strict: true,
+      input_schema: {
+        type: 'object',
+        properties: {
+          recap: { type: 'string' },
+          key_events: { type: 'array', items: { type: 'string' } },
+          next_primer: { type: 'string' },
+          changes: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                entity_id: { type: 'string', description: 'Id of an existing entity from the digest.' },
+                status: { type: 'string', enum: ['', ...ENTITY_STATUSES] },
+                fact: { type: 'string', description: 'One new fact to add to its key facts, or empty.' },
+                visibility: { type: 'string', enum: ['', 'players_know', 'players_suspect'] },
+                reason: { type: 'string', description: 'Short: what in the notes supports this.' },
+              },
+              required: ['entity_id', 'status', 'fact', 'visibility', 'reason'],
+              additionalProperties: false,
+            },
+          },
+        },
+        required: ['recap', 'key_events', 'next_primer', 'changes'],
+        additionalProperties: false,
+      },
+    },
+    {
       name: 'propose_cards',
       description: 'Show the GM a short list of options they can copy, for things that are not entities: names, Strong Starts, quick lists.',
       strict: true,
@@ -248,6 +288,8 @@ const clip = (s: unknown, n: number) => {
   return t.length > n ? `${t.slice(0, n)}…` : t;
 };
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const ENTITY_STATUSES = ['active', 'inactive', 'dead', 'destroyed', 'resolved', 'unknown'];
+type EntityState = { id: string; name: string; entity_type: string; status: string | null; visibility: string | null; key_facts: string[] | null };
 
 type Entity = { id: string; entity_type: string; name: string; summary: string | null };
 
@@ -296,6 +338,36 @@ function statusFor(name: string, input: Record<string, unknown>, names: Map<stri
   if (name === 'get_entity') return `Looking up ${names.get(String(input.id)) || 'an entry'}…`;
   if (name === 'get_session') return 'Reading session notes…';
   return `Searching for “${clip(String(input.query || ''), 40)}”…`;
+}
+
+async function validDebrief(db: SupabaseClient, campaignId: string, input: Record<string, unknown>) {
+  const raw = (Array.isArray(input.changes) ? input.changes : []).slice(0, 12) as Record<string, unknown>[];
+  const ids = [...new Set(raw.map((c) => String(c?.entity_id || '')).filter((id) => UUID_RE.test(id)))];
+  const { data: rows } = ids.length
+    ? await db.from('world_entities').select('id, name, entity_type, status, visibility, key_facts').eq('campaign_id', campaignId).in('id', ids)
+    : { data: [] as EntityState[] };
+  const byId = new Map((rows || []).map((r: EntityState) => [r.id, r]));
+  const changes = raw.flatMap((c) => {
+    const e = byId.get(String(c?.entity_id || ''));
+    if (!e) return [];
+    const status = ENTITY_STATUSES.includes(String(c.status)) && c.status !== (e.status || 'active') ? String(c.status) : '';
+    const visibility = ['players_know', 'players_suspect'].includes(String(c.visibility)) && c.visibility !== e.visibility ? String(c.visibility) : '';
+    const fact = clip(c.fact, 300).trim();
+    if (!status && !visibility && !fact) return [];
+    return [{
+      entity_id: e.id, name: e.name, entity_type: e.entity_type,
+      status, status_before: e.status || 'active',
+      visibility, visibility_before: e.visibility || 'gm_only',
+      fact, reason: clip(c.reason, 300),
+    }];
+  });
+  return {
+    kind: 'debrief',
+    recap: clip(input.recap, 4000),
+    key_events: (Array.isArray(input.key_events) ? input.key_events : []).slice(0, 8).map((k) => clip(k, 300)).filter(Boolean),
+    next_primer: clip(input.next_primer, 2000),
+    changes,
+  };
 }
 
 function validProposal(name: string, input: Record<string, unknown>, types: TypeDef[]) {
@@ -403,6 +475,8 @@ Deno.serve(async (req) => {
     const mode: Mode = MODES.includes(body.mode as Mode) ? body.mode as Mode : 'chat';
     if (!UUID_RE.test(campaignId)) return fail(400, 'input', 'Pick a campaign first.');
     if (!message && mode === 'chat') return fail(400, 'input', 'Ask D20 something.');
+    const sessionId = String(body.session_id || '');
+    if (mode === 'debrief' && !UUID_RE.test(sessionId)) return fail(400, 'input', 'Pick a session to debrief.');
     if (message.length > MAX_MESSAGE) return fail(400, 'input', `Keep it under ${MAX_MESSAGE} characters.`);
 
     // Campaign digest, read as the user (RLS). Missing campaign = not theirs.
@@ -439,8 +513,38 @@ Deno.serve(async (req) => {
       ...types.map((t) => `- ${t.key} — ${t.label}${t.fields.length ? `: ${t.fields.map((f) => `${f.key}${f.options ? ` (${f.options.join('/')})` : ''}`).join(', ')}` : ''}`),
     ].filter((l) => l !== null).join('\n');
 
+    // Debrief: the session's prep and everything noted during it (as the user, RLS).
+    let sessionBlock = '';
+    if (mode === 'debrief') {
+      const [{ data: sess }, { data: notes }] = await Promise.all([
+        db.from('sessions').select('id, session_number, title, date, status, strong_start, secrets_and_clues, session_goals, thread_notes, npc_notes, location_notes, event_notes, raw_notes, summary, key_events, next_session_primer')
+          .eq('id', sessionId).eq('campaign_id', campaignId).maybeSingle(),
+        db.from('quick_notes').select('content, created_date').eq('campaign_id', campaignId).eq('session_id', sessionId)
+          .order('created_date', { ascending: true }).limit(80),
+      ]);
+      if (!sess) return fail(404, 'session', 'Session not found.');
+      const out: string[] = [`## Session to debrief: #${sess.session_number}${sess.title ? ` ${sess.title}` : ''}${sess.date ? ` (${String(sess.date).slice(0, 10)})` : ''}`];
+      const add = (label: string, v: unknown, n = 1500) => {
+        const t = Array.isArray(v) ? v.map((x) => (typeof x === 'string' ? x : JSON.stringify(x))).join('; ') : v;
+        if (t && String(t).trim()) out.push(`${label}: ${clip(t, n)}`);
+      };
+      add('Planned Strong Start', sess.strong_start, 600);
+      add('Planned secrets and clues', sess.secrets_and_clues, 1200);
+      add('Session goals', sess.session_goals, 800);
+      add('Thread notes', sess.thread_notes); add('NPC notes', sess.npc_notes); add('Location notes', sess.location_notes); add('Event notes', sess.event_notes);
+      add('Session notes', sess.raw_notes, 6000);
+      add('Summary written so far', sess.summary, 2000);
+      add('Key events so far', sess.key_events, 800);
+      const quick = (notes || []).map((n: { content: string }) => `- ${clip(n.content, 500)}`);
+      out.push(quick.length ? `Quick notes taken during the session (oldest first):\n${clip(quick.join('\n'), 8000)}` : 'Quick notes taken during the session: (none)');
+      if (message) out.push(`The GM adds: ${message}`);
+      sessionBlock = out.join('\n');
+    }
+
     const brief = modeBrief(mode, types);
-    const userText = [brief, message].filter(Boolean).join('\n\n') || brief;
+    const userText = mode === 'debrief'
+      ? `${brief}\n\n${sessionBlock}`
+      : [brief, message].filter(Boolean).join('\n\n') || brief;
     const messages: Anthropic.MessageParam[] = [
       ...cleanHistory(body.history).map((t) => ({ role: t.role, content: t.text })),
       { role: 'user', content: userText },
@@ -450,7 +554,7 @@ Deno.serve(async (req) => {
       { type: 'text', text: digest, cache_control: { type: 'ephemeral' } },
     ];
     const model = settings.d20_model;
-    const effort = mode === 'encounter' ? 'medium' : 'low';
+    const effort = mode === 'encounter' || mode === 'debrief' ? 'medium' : 'low';
     const anthropic = new Anthropic({ apiKey });
 
     const enc = new TextEncoder();
@@ -464,9 +568,9 @@ Deno.serve(async (req) => {
           for (let round = 0; round <= MAX_ROUNDS; round++) {
             const s = anthropic.messages.stream({
               model,
-              max_tokens: 4000,
+              max_tokens: mode === 'debrief' ? 8000 : 4000,
               system,
-              tools: [...LOOKUP_TOOLS, ...proposalTools(types)],
+              tools: [...LOOKUP_TOOLS, ...proposalTools(types).filter((t) => mode === 'debrief' || t.name !== 'propose_debrief')],
               tool_choice: { type: 'auto' },
               output_config: { effort },
               messages,
@@ -490,7 +594,9 @@ Deno.serve(async (req) => {
 
             for (const t of toolUses) {
               if (!t.name.startsWith('propose_')) continue;
-              const card = validProposal(t.name, t.input as Record<string, unknown>, types);
+              const card = t.name === 'propose_debrief'
+                ? await validDebrief(db, campaignId, t.input as Record<string, unknown>)
+                : validProposal(t.name, t.input as Record<string, unknown>, types);
               if (card) send('proposal', card);
             }
             const lookups = toolUses.filter((t) => !t.name.startsWith('propose_'));
