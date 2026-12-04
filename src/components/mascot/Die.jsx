@@ -1,21 +1,14 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { cn } from '@/lib/utils';
 import './d20.css';
 
 // The mascot's d20 (from the 404 art). Single source for the die drawing, like
-// D20.jsx for the robot. `rolling` tumbles it and flickers the number while
+// D20.jsx for the robot. `rolling` tumbles it (blank faces, no number) while
 // something is in progress (Ask D20 thinking). Reduced motion: it stays still.
-const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 /** @param {{ value?: string|number, rolling?: boolean, size?: number, className?: string, title?: string }} props */
 export default function Die({ value = '', rolling = false, size, className, title }) {
-  const [flicker, setFlicker] = useState(20);
-  useEffect(() => {
-    if (!rolling || reducedMotion()) return undefined;
-    const id = setInterval(() => setFlicker(1 + Math.floor(Math.random() * 20)), 140);
-    return () => clearInterval(id);
-  }, [rolling]);
-  const shown = String(rolling ? flicker : value);
+  const shown = rolling ? '' : String(value);
   return (
     <span
       className={cn('d20 inline-block', rolling && 'd20-die-tumble', className)}
