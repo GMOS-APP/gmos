@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams, Link } from 'react-router-dom';
+import BackButton from '@/components/layout/BackButton';
+import { useSearchParams, Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { ArrowLeft, CreditCard } from 'lucide-react';
+import { CreditCard } from 'lucide-react';
 import { useAuth } from '@/lib/AuthContext';
 import { useToast } from '@/components/ui/use-toast';
 import { Button } from '@/components/ui/button';
@@ -13,7 +14,6 @@ import { usePlusOffer } from '@/components/billing/UpgradeProvider';
 import { track } from '@/lib/analytics';
 
 export default function Upgrade() {
-  const navigate = useNavigate();
   const { plan, isPlus } = useAuth();
   const { toast } = useToast();
   const [params] = useSearchParams();
@@ -38,12 +38,7 @@ export default function Upgrade() {
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-3xl mx-auto">
-      <button
-        onClick={() => navigate(createPageUrl('CampaignList'))}
-        className="inline-flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300 mb-6"
-      >
-        <ArrowLeft className="w-3.5 h-3.5" /> Back to campaigns
-      </button>
+      <BackButton fallback={createPageUrl('CampaignList')} fallbackLabel="Back to campaigns" className="inline-flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300 mb-6" />
 
       <h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-100 mb-1">
         {isPlus ? 'Your plan' : 'Upgrade GM/OS'}

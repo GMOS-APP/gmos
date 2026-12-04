@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import BackButton from '@/components/layout/BackButton';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { supabase } from '@/api/supabaseClient';
@@ -14,7 +15,7 @@ import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter,
 } from '@/components/ui/dialog';
 import {
-  User, Mail, Crown, Palette, Download, FileText, Trash2, Loader2, ArrowLeft, Shapes, ChevronRight, ShieldCheck, Sparkles,
+  User, Mail, Crown, Palette, Download, FileText, Trash2, Loader2, Shapes, ChevronRight, ShieldCheck, Sparkles,
 } from 'lucide-react';
 import D20AccountControls from '@/components/d20/D20AccountControls';
 import { useD20Availability } from '@/lib/useD20';
@@ -113,12 +114,7 @@ export default function AccountSettings() {
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-2xl mx-auto">
-      <button
-        onClick={() => navigate(createPageUrl('CampaignList'))}
-        className="inline-flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300 mb-6"
-      >
-        <ArrowLeft className="w-3.5 h-3.5" /> Back to campaigns
-      </button>
+      <BackButton fallback={createPageUrl('CampaignList')} fallbackLabel="Back to campaigns" className="inline-flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300 mb-6" />
 
       <h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-100 mb-1">Account</h1>
       <p className="text-sm text-zinc-500 dark:text-zinc-500 mb-8">Manage your profile, your data, and your account.</p>

@@ -1,7 +1,7 @@
 import React from 'react';
+import BackButton from '@/components/layout/BackButton';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { ArrowLeft } from 'lucide-react';
 import AccountMenu from '@/components/layout/AccountMenu';
 
 // Standalone wrapper for the public legal pages (Privacy, Terms). Works both
@@ -15,9 +15,7 @@ export default function LegalShell({ title, updated, children }) {
             GM<span className="text-amber-500">/</span>OS
           </Link>
           <div className="flex items-center gap-4">
-            <Link to="/" className="inline-flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300">
-              <ArrowLeft className="w-3.5 h-3.5" /> Home
-            </Link>
+            <BackButton fallback="/" fallbackLabel="Home" className="inline-flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300" />
             <AccountMenu compact />
           </div>
         </div>
