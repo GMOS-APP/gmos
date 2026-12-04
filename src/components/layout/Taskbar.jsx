@@ -83,7 +83,7 @@ export default function Taskbar({ campaign, currentPageName, startActive, onStar
   };
 
   return (
-    <header className="gm-taskbar flex items-center gap-2 h-12 sm:h-10 px-2 border-b-[1.5px] border-zinc-950 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-950 flex-shrink-0 z-30 select-none">
+    <header className="gm-taskbar flex items-center gap-1.5 sm:gap-2 h-12 sm:h-10 px-1.5 sm:px-2 border-b-[1.5px] border-zinc-950 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-950 flex-shrink-0 z-30 select-none">
       <button
         data-start-button
         data-tour="start"
@@ -98,7 +98,8 @@ export default function Taskbar({ campaign, currentPageName, startActive, onStar
         )}
       >
         <LayoutGrid className="w-4 h-4 text-amber-500" />
-        <span>GM<span className="text-amber-500">/</span>OS</span>
+        {/* Phones: icon only, so the tray fits on a 320px screen. */}
+        <span className="hidden sm:inline">GM<span className="text-amber-500">/</span>OS</span>
       </button>
       <BetaBadge className="hidden sm:inline-flex flex-shrink-0" />
 
@@ -107,17 +108,17 @@ export default function Taskbar({ campaign, currentPageName, startActive, onStar
         onClick={goToSession}
         title={modeKey === 'session' ? 'Session in progress — open it' : modeKey === 'debrief' ? 'Debrief the last session' : 'Prepping — open the next session'}
         className={cn(
-          'flex items-center gap-1.5 h-9 sm:h-7 px-2 sm:px-1.5 rounded-md font-mono text-[11px] flex-shrink-0 transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50',
+          'flex items-center justify-center gap-1.5 h-9 sm:h-7 min-w-[32px] sm:min-w-0 px-2 sm:px-1.5 rounded-md font-mono text-[11px] flex-shrink-0 transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50',
           mode.text
         )}
       >
         <span className={cn('w-1.5 h-1.5 rounded-full', mode.dot)} />
-        {mode.label}
+        <span className="sr-only sm:not-sr-only">{mode.label}</span>
       </button>
 
       {wm
         ? <WindowStrip wm={wm} />
-        : <span className="flex-1 min-w-0 px-1 text-sm font-semibold text-zinc-700 dark:text-zinc-300 truncate">{titleOf(`/${currentPageName}`)}</span>}
+        : <span className="hidden sm:block flex-1 min-w-0 px-1 text-sm font-semibold text-zinc-700 dark:text-zinc-300 truncate">{titleOf(`/${currentPageName}`)}</span>}
 
       {/* System tray */}
       <div data-tour="tray" className="ml-auto flex items-center gap-0.5 pl-1 pr-1 rounded-sm border border-zinc-950/80 dark:border-zinc-700 bg-white dark:bg-zinc-900">
@@ -127,7 +128,7 @@ export default function Taskbar({ campaign, currentPageName, startActive, onStar
           title={`Search (${MOD_LABEL}K)`}
           aria-label="Search"
           data-tray-anim="search"
-          className="h-10 w-10 sm:h-7 sm:w-7 flex items-center justify-center rounded-md text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-700 dark:hover:text-zinc-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50"
+          className="h-10 w-9 sm:h-7 sm:w-7 flex items-center justify-center rounded-md text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-700 dark:hover:text-zinc-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50"
         >
           <Search className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
         </button>
@@ -136,7 +137,7 @@ export default function Taskbar({ campaign, currentPageName, startActive, onStar
           title="Manual"
           aria-label="Manual"
           data-tray-anim="help"
-          className="h-10 w-10 sm:h-7 sm:w-7 flex items-center justify-center rounded-md text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-700 dark:hover:text-zinc-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50"
+          className="hidden h-10 w-9 sm:h-7 sm:w-7 sm:flex items-center justify-center rounded-md text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-700 dark:hover:text-zinc-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50"
         >
           <HelpCircle className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
         </button>
@@ -146,7 +147,7 @@ export default function Taskbar({ campaign, currentPageName, startActive, onStar
             title="Ask D20, your co-GM"
             aria-label="Ask D20"
             data-tray-anim="pop"
-            className="h-10 w-10 sm:h-7 sm:w-7 flex items-center justify-center rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50"
+            className="h-10 w-9 sm:h-7 sm:w-7 flex items-center justify-center rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50"
           >
             <D20Head face="prompt" size={22} animate={false} className="sm:-m-0.5" />
           </button>
@@ -166,9 +167,10 @@ export default function Taskbar({ campaign, currentPageName, startActive, onStar
         >
           <AppWindow className="w-3.5 h-3.5" />
         </button>
-        {/* Tools/audio/theme/clock/sign-out are desktop-only; on mobile they
-            live in the drawer to keep the tray uncluttered. */}
-        <span className="hidden md:flex items-center"><TrayTools campaignId={campaign?.id} /></span>
+        {/* Phones get one Tools button (a bottom sheet; TrayTools switches at md).
+            Audio, theme and the clock are desktop-only; Manual and the theme
+            toggle are in the menu drawer on phones. */}
+        <span className="flex items-center"><TrayTools campaignId={campaign?.id} /></span>
         <span className="hidden md:block w-px h-4 bg-zinc-200 dark:bg-zinc-800 mx-0.5" />
         <span className="hidden md:flex items-center"><TrayAudioPlayer /></span>
         <TrayNotifications />
