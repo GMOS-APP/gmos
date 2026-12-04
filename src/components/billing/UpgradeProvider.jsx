@@ -53,7 +53,7 @@ function QuickUpgradeDialog({ open, onOpenChange, onPick, trialDays }) {
         <DialogHeader>
           <DialogTitle>Get GM/OS<span className="text-amber-500">+</span></DialogTitle>
           <DialogDescription>
-            {trialDays ? `Unlimited campaigns. Try Monthly or Yearly free for ${trialDays} days.` : 'Unlimited campaigns, every feature.'}
+            {trialDays ? `Unlimited campaigns and Ask D20. Try Monthly or Yearly free for ${trialDays} days.` : 'Unlimited campaigns and Ask D20, your AI co-GM.'}
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-2">

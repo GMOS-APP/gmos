@@ -434,6 +434,46 @@ const SECTIONS = [
     ],
   },
   {
+    id: 'ask-d20', title: 'Ask D20, your co-GM', Icon: Sparkles,
+    blurb: 'An AI co-GM for NPCs, encounters and ideas that fit your campaign. Part of GM/OS+.',
+    articles: [
+      {
+        q: 'What D20 does',
+        body: [
+          { type: 'p', text: 'D20 is a thought partner, not a campaign writer. Ask for an NPC on the fly, a random encounter, plot hooks, names, or what your notes say about someone, and D20 answers from your campaign in a few short options.' },
+          { type: 'list', items: [
+            'NPC on the fly — comes back as a card. Add to campaign creates the NPC, which you can edit like any other.',
+            'Random encounter, plot hooks and names — come back as cards you can copy.',
+            'What do I know about… — D20 looks things up in your entities and sessions and links the ones it mentions.',
+            'Ideas from D20 — on the Strong Start step of session prep, three openings to pick from. Picking one drops it into the field; Save as usual.',
+          ] },
+          { type: 'tip', text: 'D20 suggests; you decide. Nothing is added to your campaign until you click, and D20 can be wrong. You are the GM.' },
+        ],
+      },
+      {
+        q: 'Opening D20',
+        body: [
+          { type: 'list', items: [
+            'The D20 button in the tray, next to the manual.',
+            `${MOD}+K, then type your question and pick "Ask D20".`,
+            'Ideas from D20, on Strong Start in session prep.',
+          ] },
+          { type: 'p', text: 'D20 only opens when you ask. It works mid-session too, for the NPC your players just decided to talk to.' },
+        ],
+      },
+      {
+        q: 'Plans, allowance and privacy',
+        body: [
+          { type: 'list', items: [
+            'Ask D20 is part of GM/OS+, with a fair-use allowance of asks each month. The count of asks left is under the message box.',
+            'The first time, D20 asks you to turn it on. Your question and the campaign details it needs are sent to Anthropic, the company that makes the Claude AI model, to write the answer. Anthropic does not train its models on data sent through its API.',
+            'GM/OS does not store your questions or D20\'s replies, only a count of asks. Turn D20 off any time in Account settings.',
+          ] },
+        ],
+      },
+    ],
+  },
+  {
     id: 'account', title: 'Account & your data', Icon: UserCog,
     blurb: 'Profile, theme, data export and account deletion.',
     articles: [
@@ -452,8 +492,8 @@ const SECTIONS = [
         q: 'Plans & the account menu',
         body: [
           { type: 'list', items: [
-            'Free — one fully-featured campaign: every feature, including the Battle Map, Player View sharing and D&D Beyond import. The demo does not count toward the limit.',
-            'GM/OS+ — lifts the one-campaign limit. Monthly and Yearly include a 14-day free trial (one per customer). Lifetime is paid once and has a 14-day money-back guarantee.',
+            'Free — one campaign with every GM tool, including the Battle Map, Player View sharing and D&D Beyond import. The demo does not count toward the limit.',
+            'GM/OS+ — lifts the one-campaign limit and adds Ask D20, the AI co-GM. Monthly and Yearly include a 14-day free trial (one per customer). Lifetime is paid once and has a 14-day money-back guarantee.',
           ] },
           { type: 'p', text: 'The avatar menu at the top right is the one place for your plan, Account settings, upgrading, membership management and Sign out.' },
         ],

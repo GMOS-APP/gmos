@@ -5,7 +5,7 @@ import LegalShell, { H2, P, UL } from '@/components/layout/LegalShell';
 
 export default function Terms() {
   return (
-    <LegalShell title="Terms of Service" updated="December 2, 2026">
+    <LegalShell title="Terms of Service" updated="December 4, 2026">
       <P>
         These Terms govern your use of GM/OS, operated by <strong>Hook &amp; Quill LLC</strong> (Pennsylvania, USA)
         (“we”, “us”). By creating an account or using the service, you agree to these Terms. Our{' '}
@@ -45,13 +45,23 @@ export default function Terms() {
         for details and applicable licences. Such content remains the property of its respective authors.
       </P>
 
+      <H2>Ask D20 (AI suggestions)</H2>
+      <P>
+        Ask D20 is an optional assistant on paid plans that suggests NPCs, encounters, ideas and names using an AI
+        model from Anthropic. You turn it on yourself, and you can turn it off at any time. It comes with a monthly
+        fair-use allowance of asks, which we may adjust. Its suggestions are generated automatically and can be wrong
+        or unoriginal: review them before you use them. Nothing D20 suggests is added to your campaign unless you
+        choose to add it, and what you add is your content. Don&apos;t use D20 to generate unlawful or infringing
+        material.
+      </P>
+
       <H2>Our intellectual property</H2>
       <P>The GM/OS name, interface, and software are owned by us or our licensors and are protected by applicable law.</P>
 
       <H2>Plans, billing &amp; renewals</H2>
       <P>
         GM/OS offers a <strong>free plan</strong> (one campaign) and <strong>paid plans</strong> that remove the
-        campaign limit. Paid plans are offered as a recurring <strong>subscription</strong> (billed monthly or yearly)
+        campaign limit and include Ask D20 (below). Paid plans are offered as a recurring <strong>subscription</strong> (billed monthly or yearly)
         and as a one-time <strong>lifetime licence</strong>. Prices are shown at the time of purchase, and all payments
         are processed by <strong>Stripe</strong> — we never receive or store your card details.
       </P>

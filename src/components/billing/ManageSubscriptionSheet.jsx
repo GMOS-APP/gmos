@@ -132,7 +132,7 @@ export default function ManageSubscriptionSheet({ open, onOpenChange }) {
                   ? <>Free trial ends on <strong>{endDate}</strong>. You won’t be charged.</>
                   : <>Free trial until <strong>{endDate}</strong>. Your first payment is that day; cancel before then and you won’t be charged.</>)}
                 {!isLifetime && sub && sub.status !== 'trialing' && (sub.cancel_at_period_end
-                  ? <>Cancels on <strong>{endDate}</strong>. You keep every feature until then.</>
+                  ? <>Cancels on <strong>{endDate}</strong>. You keep GM/OS+ until then.</>
                   : <>Renews on <strong>{endDate}</strong>.</>)}
                 {!isLifetime && !sub && plan !== 'free' && 'Your plan is active.'}
                 {plan === 'free' && 'You’re on the Free plan.'}

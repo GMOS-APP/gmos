@@ -147,7 +147,7 @@ export default function MarketingShell({ children, width = 'default' }) {
 }
 
 // Closing call to action for the feature and comparison pages.
-export function MarketingCTA({ heading = 'Ready to run your best sessions?', sub = 'Start free — one campaign, every feature, no credit card.' }) {
+export function MarketingCTA({ heading = 'Ready to run your best sessions?', sub = 'Start free — one campaign, every GM tool, no credit card.' }) {
   return (
     <section style={{ marginTop: 72, paddingTop: 40, borderTop: '1.5px solid var(--mk-line)', display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'flex-end', justifyContent: 'space-between' }}>
       <div style={{ maxWidth: 560 }}>

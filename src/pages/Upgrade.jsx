@@ -52,8 +52,8 @@ export default function Upgrade() {
         {isPlus
           ? `You're on the ${PLAN_LABELS[plan] || plan} plan — thank you for supporting GM/OS.`
           : trialDays
-            ? `Free includes 1 fully-featured campaign. Go unlimited with any paid plan: Monthly and Yearly are free for the first ${trialDays} days.`
-            : 'Free includes 1 fully-featured campaign. Go unlimited with any paid plan.'}
+            ? `Free includes 1 campaign with every GM tool. Any paid plan adds unlimited campaigns and Ask D20, the AI co-GM: Monthly and Yearly are free for the first ${trialDays} days.`
+            : 'Free includes 1 campaign with every GM tool. Any paid plan adds unlimited campaigns and Ask D20, the AI co-GM.'}
       </p>
 
       {canceled && (

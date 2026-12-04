@@ -24,8 +24,8 @@ export default function UpgradeModal({ open, onOpenChange }) {
             <Sparkles className="w-4 h-4 text-amber-500" /> Upgrade to add more campaigns
           </DialogTitle>
           <DialogDescription className="text-zinc-500 dark:text-zinc-400">
-            The Free plan includes {FREE_CAMPAIGN_LIMIT} fully-featured campaign. Upgrade for
-            unlimited campaigns — from $3.99/mo{trialDays ? ` with the first ${trialDays} days free` : ''}, or $49.99 once for lifetime access.
+            The Free plan includes {FREE_CAMPAIGN_LIMIT} campaign with every GM tool. Upgrade for
+            unlimited campaigns and Ask D20, the AI co-GM — from $3.99/mo{trialDays ? ` with the first ${trialDays} days free` : ''}, or $49.99 once for lifetime access.
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
