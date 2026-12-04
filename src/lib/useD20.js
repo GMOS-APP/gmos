@@ -30,18 +30,22 @@ async function authHeaders() {
  * calls the model.
  */
 export function useD20Availability() {
-  const { user, isAdmin, isAuthenticated } = useAuth();
-  const { data: access = 'off' } = useQuery({
+  const { user, isAdmin, isPlus, isAuthenticated } = useAuth();
+  const { data: settings } = useQuery({
     queryKey: ['app-settings', 'd20-access'],
     queryFn: async () => {
-      const rows = await Setting.filter({ id: 'global' });
-      return rows?.[0]?.d20_access || 'off';
+      const row = (await Setting.filter({ id: 'global' }))?.[0] || {};
+      return { access: row.d20_access || 'off', freeMonthly: row.d20_free_monthly ?? 15 };
     },
     enabled: isAuthenticated,
     staleTime: 5 * 60 * 1000,
   });
+  const access = settings?.access || 'off';
   const available = !!isAuthenticated && (access === 'everyone' || (access === 'admins' && isAdmin));
-  return { available, consented: !!user?.user_metadata?.d20_consent_at, access };
+  // A Free allowance of 0 makes D20 a GM/OS+ perk. Free users still see the
+  // entry points, which lead to an upgrade prompt (admins are never locked).
+  const locked = available && !isPlus && !isAdmin && (settings?.freeMonthly ?? 15) <= 0;
+  return { available, locked, consented: !!user?.user_metadata?.d20_consent_at, access };
 }
 
 /** Usage this month: { available, consented, used, limit, plus, configured }. */

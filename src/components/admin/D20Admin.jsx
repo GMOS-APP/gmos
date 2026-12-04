@@ -94,6 +94,7 @@ export default function D20Admin() {
             </label>
             <label className="text-xs text-zinc-600 dark:text-zinc-400">Free asks / month
               <input type="number" min={0} max={10000} value={form.d20_free_monthly} onChange={(e) => setForm({ ...form, d20_free_monthly: e.target.value })} className={cn(INPUT, 'mt-1 w-full h-9 px-2 text-sm')} />
+              <span className="mt-1 block text-[11px] text-zinc-500">0 makes D20 a GM/OS+ perk: Free users see an upgrade prompt. Admins always get the Plus allowance.</span>
             </label>
             <label className="text-xs text-zinc-600 dark:text-zinc-400">Plus asks / month
               <input type="number" min={0} max={10000} value={form.d20_plus_monthly} onChange={(e) => setForm({ ...form, d20_plus_monthly: e.target.value })} className={cn(INPUT, 'mt-1 w-full h-9 px-2 text-sm')} />

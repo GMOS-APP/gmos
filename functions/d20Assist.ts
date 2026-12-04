@@ -266,7 +266,10 @@ Deno.serve(async (req) => {
     const isPlus = (profile?.plan || 'free') !== 'free';
     const available = settings.d20_access === 'everyone' || (settings.d20_access === 'admins' && isAdmin);
     const consented = !!user.user_metadata?.d20_consent_at;
-    const limit = isPlus ? settings.d20_plus_monthly : settings.d20_free_monthly;
+    // Admins get the Plus allowance whatever their plan. A Free cap of 0 makes
+    // D20 a GM/OS+ perk: Free users see an upgrade prompt instead.
+    const limit = isPlus || isAdmin ? settings.d20_plus_monthly : settings.d20_free_monthly;
+    const plusOnly = !isPlus && !isAdmin && limit <= 0;
     const apiKey = Deno.env.get('ANTHROPIC_API_KEY');
 
     const monthStart = new Date();
@@ -277,10 +280,11 @@ Deno.serve(async (req) => {
     const used = usedCount || 0;
 
     if (body.action === 'status') {
-      return Response.json({ available, consented, used, limit, plus: isPlus, configured: !!apiKey }, { headers: CORS_HEADERS });
+      return Response.json({ available, consented, used, limit, plus: isPlus, plus_only: plusOnly, configured: !!apiKey }, { headers: CORS_HEADERS });
     }
 
     if (!available) return fail(403, 'unavailable', 'D20 isn\'t available on this account yet.');
+    if (plusOnly) return fail(403, 'plus_only', 'Ask D20 is part of GM/OS+.', { plus: false });
     if (!consented) return fail(403, 'consent', 'Turn on D20 first.');
     if (used >= limit) return fail(429, 'quota', 'That\'s all of this month\'s asks.', { used, limit, plus: isPlus });
     const { count: recent } = await admin.from('d20_usage').select('id', { count: 'exact', head: true })
