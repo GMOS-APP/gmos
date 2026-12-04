@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '@/lib/AuthContext';
+import { LazyGMNotice, LAZY_GM } from '@/components/legal/LazyGMAttribution';
 import { createPageUrl } from '@/utils';
 import { ArrowLeft, Map, BookOpen, ExternalLink, Share2, List, Users, Calendar } from 'lucide-react';
 import ThemeToggle from '@/components/ui/ThemeToggle';
@@ -44,7 +45,8 @@ const ATTRIBUTIONS = [
     author: 'Michael E. Shea (Sly Flourish)',
     url: 'https://slyflourish.com/lazy_gm_resource_document.html',
     description:
-      'The Lazy RPG Prep methodology that underpins how GM/OS approaches session planning. The Village of Whitesparrow demo campaign is taken directly from this document.',
+      'The Lazy RPG Prep method behind GM/OS session prep: the eight prep steps, the Lazy RPG Prep wizard and the session prep checklist. The Village of Whitesparrow demo campaign is adapted from Sly Flourish\'s Fantastic Adventures, as released in this document: we reorganised it into GM/OS entries (NPCs, locations, threads) and lightly edited the text.',
+    lazyGM: true,
     license: 'Creative Commons Attribution 4.0 International (CC BY 4.0)',
     licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
   },
@@ -126,7 +128,7 @@ export default function About() {
               GM/OS is a campaign management tool built for Game Masters running tabletop RPG campaigns. It helps you track your world — characters, locations, factions, items, sessions, and more — in one place, so you can spend more time at the table and less time buried in notes.
             </p>
             <p>
-              GM/OS is built around the Lazy GM prep philosophy from{' '}
+              GM/OS is built around the Lazy GM prep philosophy of Michael E. Shea, from{' '}
               <a
                 href="https://slyflourish.com"
                 target="_blank"
@@ -170,6 +172,7 @@ export default function About() {
           </h2>
           <p className="text-xs dark:text-zinc-500 text-zinc-600 mb-5 leading-relaxed">
             GM/OS incorporates content from the following open-licensed sources. All rights remain with their respective authors.
+            Crediting them here doesn&apos;t mean they endorse GM/OS.
           </p>
           <div className="space-y-3">
             {ATTRIBUTIONS.map((a) => (
@@ -190,6 +193,19 @@ export default function About() {
                   <span className="text-xs dark:text-zinc-600 text-zinc-500 shrink-0">{a.author}</span>
                 </div>
                 <p className="text-xs dark:text-zinc-400 text-zinc-600 leading-relaxed mb-2.5">{a.description}</p>
+                {a.lazyGM && (
+                  <>
+                    <blockquote className="text-xs dark:text-zinc-300 text-zinc-700 leading-relaxed mb-2.5 pl-3 border-l-2 border-amber-500/60">
+                      <LazyGMNotice />
+                    </blockquote>
+                    <p className="text-xs dark:text-zinc-400 text-zinc-600 leading-relaxed mb-2.5">
+                      If the Lazy GM method helps your game, support its author: Sly Flourish&apos;s books and articles are at{' '}
+                      <a href={LAZY_GM.siteUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-amber-600 dark:hover:text-amber-400">SlyFlourish.com</a>
+                      , and the Resource Document was made possible by{' '}
+                      <a href={LAZY_GM.patreonUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-amber-600 dark:hover:text-amber-400">Sly Flourish&apos;s Patreon</a> supporters.
+                    </p>
+                  </>
+                )}
                 <a
                   href={a.licenseUrl}
                   target="_blank"

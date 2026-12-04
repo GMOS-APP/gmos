@@ -1,4 +1,5 @@
 import React from 'react';
+import { LazyGMNotice } from '@/components/legal/LazyGMAttribution';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import LegalShell, { H2, P, UL } from '@/components/layout/LegalShell';
@@ -39,8 +40,7 @@ export default function Terms() {
       <H2>Third-party game content</H2>
       <P>
         GM/OS incorporates open-licensed material, including the D&amp;D System Reference Document 5.1 (CC BY 4.0,
-        Wizards of the Coast), the Lazy GM’s Resource Document (CC BY 4.0, Michael E. Shea / SlyFlourish.com), and
-        Open5e content. See the{' '}
+        Wizards of the Coast), the Lazy GM’s Resource Document and Open5e content. <LazyGMNotice /> See the{' '}
         <Link to={`${createPageUrl('About')}#attributions`} className="text-amber-600 dark:text-amber-400 hover:underline">attributions</Link>{' '}
         for details and applicable licences. Such content remains the property of its respective authors.
       </P>

@@ -52,6 +52,9 @@ The TE look is implemented by **overriding Tailwind's color scales** in `tailwin
 ### Entity-Type Presentation — single source
 `src/lib/entityColors.js` is the **single source of truth** for per-entity-type color, icon, and label. It exports `ENTITY_TYPE_META` (per type: `label`, `Icon` lucide component, `text`, `dot`, `bg`, `tag`, `badge`), a back-compat alias `ENTITY_TYPE_COLORS = ENTITY_TYPE_META`, and `getEntityColors(type)` (falls back to `npc`). Never re-define a local type→color map; derive from this. (Exception: `InitiativeTracker` keeps its own combat friend/foe row tints.)
 
+### Attribution — Sly Flourish (single source)
+The Lazy GM prep method and the Village of Whitesparrow demo come from the **Lazy GM's Resource Document** by Michael E. Shea of SlyFlourish.com (CC BY 4.0; Whitesparrow is adapted from Sly Flourish's *Fantastic Adventures*). `src/components/legal/LazyGMAttribution.jsx` holds the author's exact attribution statement (`<LazyGMNotice />`), the demo credit (`<DemoCampaignCredit />`, shown on `is_demo` dashboards) and the links (`LAZY_GM`). Use those wherever the material is credited (About, Terms, marketing footer, prep wizard); never reword the statement or drop the credit when touching those pages.
+
 ### Supabase Backend
 The app uses Supabase as its backend. The client is initialized in `src/api/supabaseClient.js`. Authentication is handled via Supabase Auth (Google OAuth **and** email/password) in `src/lib/AuthContext.jsx`. Requires `.env.local`:
 ```

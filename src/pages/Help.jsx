@@ -33,7 +33,7 @@ const SECTIONS = [
         q: 'What is GM/OS?',
         body: [
           { type: 'p', text: 'GM/OS is one place to build and run your tabletop RPG campaigns — a "desktop operating system" for Game Masters. You keep your whole world (NPCs, locations, items, factions, plot threads and more) in one app, prep each session with a guided workflow, run it live with dice, initiative and trackers, then share a player-safe view with your table.' },
-          { type: 'p', text: 'It is designed around the Lazy GM method and uses the D&D 5e SRD and Open5e for stat blocks, but works for any system.' },
+          { type: 'p', text: 'It is designed around the Lazy GM method by Sly Flourish (Michael E. Shea, from the Lazy GM\'s Resource Document, CC BY 4.0) and uses the D&D 5e SRD and Open5e for stat blocks, but works for any system. Full credits are on the About page.' },
         ],
       },
       {
@@ -322,7 +322,7 @@ const SECTIONS = [
         q: 'Sessions overview',
         body: [
           { type: 'p', text: 'Open Sessions to see your sessions as a list or calendar and create a new one. Each session has three tabs that follow the natural flow of play: Prep, Run and Debrief. A session opens on the tab that fits it: Run while it is in progress, Debrief once it is played, otherwise Prep.' },
-          { type: 'p', text: 'New Session offers three ways to start: Lazy RPG Prep (an 8-step guided prep), Quick Wizard (4 steps: goals, opening, scenes) or Manual (a blank session).' },
+          { type: 'p', text: 'New Session offers three ways to start: Lazy RPG Prep (an 8-step guided prep from Sly Flourish\'s Lazy GM\'s Resource Document), Quick Wizard (4 steps: goals, opening, scenes) or Manual (a blank session).' },
         ],
       },
       {

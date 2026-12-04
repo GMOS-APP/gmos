@@ -287,7 +287,7 @@ export const FEATURE_PAGES = [
       'A guided D&D session prep tool based on the Lazy GM method: strong start, scenes, secrets, NPCs, monsters, and rewards — saved to the session and ready at the table. Free to start.',
     h1: 'Guided D&D session prep, the Lazy way',
     intro:
-      "Great sessions do not need great piles of prep — they need the right prep. GM/OS walks you through the Lazy GM method step by step: review the characters, write a strong start, sketch potential scenes, seed secrets and clues, note fantastic locations, line up key NPCs and relevant monsters, and set rewards. It all saves to the session and is right there when you sit down to run.",
+      "Great sessions do not need great piles of prep — they need the right prep. GM/OS walks you through the Lazy GM method by Michael E. Shea of Sly Flourish (from the Lazy GM's Resource Document, CC BY 4.0) step by step: review the characters, write a strong start, sketch potential scenes, seed secrets and clues, note fantastic locations, line up key NPCs and relevant monsters, and set rewards. It all saves to the session and is right there when you sit down to run.",
     bullets: [
       { title: 'The eight-step checklist', body: 'A proven structure — strong start, scenes, secrets, locations, NPCs, monsters, and rewards.' },
       { title: 'Pulls from your world', body: 'Drop in NPCs, monsters, and locations you have already created instead of retyping them.' },

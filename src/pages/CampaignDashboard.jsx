@@ -26,6 +26,7 @@ import DiceRoller from '@/components/session/DiceRoller';
 import LinkTile from '@/components/dashboard/LinkTile';
 import DashboardGrid from '@/components/dashboard/DashboardGrid';
 import { formatPlayDate } from '@/lib/playDate';
+import { DemoCampaignCredit } from '@/components/legal/LazyGMAttribution';
 
 // Derived from the single source so colors/icons/labels can't drift.
 const STATUS_COLORS = {
@@ -423,6 +424,7 @@ export default function CampaignDashboard() {
             <p className="text-xs text-zinc-400 dark:text-zinc-600 mt-1.5">
               {sessions.length} session{sessions.length !== 1 ? 's' : ''} · {entities.length} world entit{entities.length !== 1 ? 'ies' : 'y'}
             </p>
+            {campaign?.is_demo && <DemoCampaignCredit className="mt-2 max-w-2xl" />}
           </div>
           <div className="flex gap-2 flex-shrink-0">
             <Link to={createPageUrl('CampaignSettings') + `?campaign_id=${campaignId}`}>

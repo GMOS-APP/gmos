@@ -160,6 +160,11 @@ export default function NewSessionDialog({ open, onClose, campaignId, campaign }
               <div className="min-w-0">
                 <p className="text-[11px] font-medium text-emerald-400 uppercase tracking-wider mb-0.5">Lazy RPG Prep · Step {step + 1}/{totalSteps}</p>
                 <DialogTitle className="dark:text-zinc-100">{stepTitle}</DialogTitle>
+                <p className="text-[10px] text-zinc-500 mt-0.5">
+                  From the{' '}
+                  <a href="https://slyflourish.com/lazy_gm_resource_document.html" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-emerald-500">Lazy GM&apos;s Resource Document</a>
+                  {' '}by Sly Flourish <span className="whitespace-nowrap">(CC BY 4.0)</span>
+                </p>
               </div>
               <div className="flex gap-1 flex-shrink-0">
                 {LAZY_STEPS.map((_, i) => (
