@@ -103,6 +103,7 @@ export const functions = {
       battleMap: 'battle-map',
       createCheckout: 'create-checkout',
       createBillingPortal: 'create-billing-portal',
+      d20Assist: 'd20-assist',
     };
     const fnName = FUNCTION_MAP[name] || name;
     const { data, error } = await supabase.functions.invoke(fnName, { body: payload });

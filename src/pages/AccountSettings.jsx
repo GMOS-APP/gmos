@@ -14,8 +14,10 @@ import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter,
 } from '@/components/ui/dialog';
 import {
-  User, Mail, Crown, Palette, Download, FileText, Trash2, Loader2, ArrowLeft, Shapes, ChevronRight, ShieldCheck,
+  User, Mail, Crown, Palette, Download, FileText, Trash2, Loader2, ArrowLeft, Shapes, ChevronRight, ShieldCheck, Sparkles,
 } from 'lucide-react';
+import D20AccountControls from '@/components/d20/D20AccountControls';
+import { useD20Availability } from '@/lib/useD20';
 
 function Section({ icon: Icon, title, description, children }) {
   return (
@@ -36,6 +38,7 @@ function Section({ icon: Icon, title, description, children }) {
 
 export default function AccountSettings() {
   const { user, plan, planExpiresAt, isPlus, isAdmin, refreshProfile, logout } = useAuth();
+  const { available: d20Available, consented: d20Consented } = useD20Availability();
   const { toast } = useToast();
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -217,11 +220,20 @@ export default function AccountSettings() {
           </div>
         </Section>
 
+        {/* D20, the co-GM assistant (shown once it's switched on for the account) */}
+        {(d20Available || d20Consented) && (
+          <Section icon={Sparkles} title="D20 assistant" description="Your co-GM: ideas, NPCs and encounters on request.">
+            <D20AccountControls />
+          </Section>
+        )}
+
         {/* Your data */}
         <Section icon={Download} title="Your data" description="Access, download, and control your information.">
           <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed mb-3">
             GM/OS stores your account (email and name), your campaigns and everything in them, and — if you subscribe —
-            billing identifiers. Data is hosted on Supabase (US&nbsp;East). You can download a complete copy at any time.
+            billing identifiers. Data is hosted on Supabase (US&nbsp;East). If you turn on D20, the question you ask and
+            the campaign details it needs are sent to Anthropic to write each answer; GM/OS keeps only a count of asks.
+            You can download a complete copy at any time.
           </p>
           <Button onClick={exportData} disabled={exporting} variant="outline"
             className="dark:bg-zinc-950 dark:border-zinc-700">

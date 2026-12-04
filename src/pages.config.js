@@ -72,6 +72,7 @@ const EntityTypes = lazy(() => import('./pages/EntityTypes'));
 const Upgrade = lazy(() => import('./pages/Upgrade'));
 const PartyInventory = lazy(() => import('./pages/PartyInventory'));
 const BattleMap = lazy(() => import('./pages/BattleMap'));
+const AskD20 = lazy(() => import('./pages/AskD20'));
 
 
 export const PAGES = {
@@ -94,6 +95,7 @@ export const PAGES = {
     "Upgrade": Upgrade,
     "PartyInventory": PartyInventory,
     "BattleMap": BattleMap,
+    "AskD20": AskD20,
 }
 
 export const pagesConfig = {

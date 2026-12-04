@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useCallback, useEffect, useRef, useState } from 'react';
 import { CAMPAIGN_NAV_ITEMS } from '@/lib/navItems';
-import { FileText, CalendarDays, Shapes, AppWindow, HelpCircle } from 'lucide-react';
+import { FileText, CalendarDays, Shapes, AppWindow, HelpCircle, Sparkles } from 'lucide-react';
 
 // Pages that live *inside* the campaign desktop as windows. Anything else
 // (CampaignList, AccountSettings, About) escapes the window manager and
@@ -8,13 +8,13 @@ import { FileText, CalendarDays, Shapes, AppWindow, HelpCircle } from 'lucide-re
 export const WINDOW_PAGES = [
   'CampaignDashboard', 'EntityBrowser', 'EntityDetail', 'RelationshipMap', 'CampaignMap', 'BattleMap',
   'SessionBrowser', 'SessionPage', 'RandomTableBrowser', 'CampaignTimeline',
-  'CampaignNotes', 'CampaignSettings', 'PartyInventory', 'PlayerView', 'EntityTypes', 'Help',
+  'CampaignNotes', 'CampaignSettings', 'PartyInventory', 'PlayerView', 'EntityTypes', 'Help', 'AskD20',
 ];
 
 const LABELS = Object.fromEntries(CAMPAIGN_NAV_ITEMS.map((i) => [i.page, i.label]));
-const EXTRA_LABELS = { EntityDetail: 'Entity', SessionPage: 'Session', EntityTypes: 'Entity Types', Help: 'Manual' };
+const EXTRA_LABELS = { EntityDetail: 'Entity', SessionPage: 'Session', EntityTypes: 'Entity Types', Help: 'Manual', AskD20: 'Ask D20' };
 const ICONS = Object.fromEntries(CAMPAIGN_NAV_ITEMS.map((i) => [i.page, i.Icon]));
-const EXTRA_ICONS = { EntityDetail: FileText, SessionPage: CalendarDays, EntityTypes: Shapes, Help: HelpCircle };
+const EXTRA_ICONS = { EntityDetail: FileText, SessionPage: CalendarDays, EntityTypes: Shapes, Help: HelpCircle, AskD20: Sparkles };
 
 export function pageKeyOf(url) {
   return (url || '').replace(/^\//, '').split('?')[0] || 'CampaignDashboard';

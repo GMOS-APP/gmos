@@ -24,6 +24,11 @@ import { useNotifications } from '@/lib/NotificationContext';
 import { formatPlayDate } from '@/lib/playDate';
 import { isNat20 } from '@/lib/dice';
 import { D20Head } from '@/components/mascot/D20';
+import { useD20Availability } from '@/lib/useD20';
+
+// cmdk's wrappers are untyped forwardRefs; alias so the checker accepts their props.
+const AskGroup = /** @type {any} */ (CommandGroup);
+const AskItem = /** @type {any} */ (CommandItem);
 
 // Inline dice: "2d6+3", "d20", "roll 1d8-1".
 const DICE_RE = /^\s*(?:roll\s+)?(\d*)\s*d\s*(\d+)\s*([+-]\s*\d+)?\s*$/i;
@@ -100,7 +105,10 @@ export default function CommandPalette({ open, onOpenChange, campaignId, onStart
 
   const { types: enabledTypes } = useCampaignEntityTypes(campaignId);
   const { isAdmin } = useAuth();
+  const { available: d20 } = useD20Availability();
   const matches = (label) => !q || label.toLowerCase().includes(q);
+  const askText = query.trim();
+  const showAsk = d20 && !!campaignId && !dice && (askText.length > 2 || matches('ask d20'));
   const createItems = enabledTypes
     .map((t) => ({ type: t.key, label: t.labelSingular, Icon: t.Icon }))
     .filter((t) => matches(`new ${t.label}`) || matches(t.label));
@@ -153,6 +161,20 @@ export default function CommandPalette({ open, onOpenChange, campaignId, onStart
               </span>
             </CommandItem>
           </CommandGroup>
+        )}
+
+        {showAsk && (
+          <AskGroup heading="Co-GM">
+            <AskItem
+              value="ask-d20"
+              onSelect={() => run(`${createPageUrl('AskD20')}?campaign_id=${campaignId}${askText.length > 2 && !matches('ask d20') ? `&q=${encodeURIComponent(askText)}` : ''}`)}
+            >
+              <D20Head face="prompt" size={22} animate={false} className="-my-0.5" />
+              {askText.length > 2 && !'ask d20'.includes(askText.toLowerCase())
+                ? <span className="truncate">Ask D20: <span className="text-muted-foreground">{askText}</span></span>
+                : <span>Ask D20</span>}
+            </AskItem>
+          </AskGroup>
         )}
 
         {searchResults.length > 0 && (

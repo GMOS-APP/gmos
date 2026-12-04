@@ -14,3 +14,7 @@ Loaded when working under `src/components/admin/` (moved from the root CLAUDE.md
 - Plans given by hand (paid plan, no Stripe subscription) are labelled "given by hand". The app doesn't enforce `plan_expires_at`, so the reconciliation flags expired hand-granted plans with a "Set to Free" fix.
 - `admin_audit_log` and `admin_user_notes` are service-role only (RLS on, no policies, no grants), so users can never read notes about themselves. The audit log has no foreign keys so it outlives deleted accounts.
 - Small fixes use `ConfirmButton` (click twice) instead of `window.confirm`; money actions use a typed-confirmation dialog.
+
+## Ask D20 (co-GM assistant)
+- `D20Admin.jsx` (`/admin/d20`) edits the `app_settings` D20 columns through `d20-settings-save` (access `off`/`admins`/`everyone`, model id, Free/Plus monthly caps; audited as `d20.settings`) and shows this month's asks, people, errors/refusals and estimated cost from `d20-usage`. Cost is estimated client-side from token counts with `D20_PRICES` in `src/lib/d20.js`; update that table when Anthropic prices change.
+- The Anthropic key is the `ANTHROPIC_API_KEY` Supabase secret, set by the owner in the dashboard. Nothing in the console reads or shows it. Usage rows never contain prompts or replies.

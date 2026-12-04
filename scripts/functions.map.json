@@ -6,6 +6,7 @@
     "create-billing-portal": "functions/createBillingPortal.ts",
     "create-checkout": "functions/createCheckout.ts",
     "create-demo": "supabase/functions/create-demo/index.ts",
+    "d20-assist": "functions/d20Assist.ts",
     "delete-account": "functions/deleteAccount.ts",
     "export-account": "functions/exportAccount.ts",
     "export-campaign": "functions/exportCampaign.ts",
@@ -16,5 +17,5 @@
     "stripe-webhook": "functions/stripeWebhook.ts"
   },
   "skip": ["functions/invoke-llm.ts", "functions/createDemoForUser.ts"],
-  "allowCreate": []
+  "allowCreate": ["d20-assist"]
 }

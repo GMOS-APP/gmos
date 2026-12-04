@@ -888,6 +888,76 @@ Deno.serve(async (req) => {
       return json({ ok: true, accent: accent || null });
     }
 
+    // Ask D20: who can use it, which model, and the monthly caps. Settings
+    // only; no user content ever reaches this action or the audit trail.
+    if (action === 'd20-settings-save') {
+      const s = body.settings || {};
+      const patch: Record<string, unknown> = { id: 'global', updated_at: new Date().toISOString() };
+      if (s.d20_access !== undefined) {
+        if (!['off', 'admins', 'everyone'].includes(s.d20_access)) return json({ error: 'Invalid access' }, 400);
+        patch.d20_access = s.d20_access;
+      }
+      if (s.d20_model !== undefined) {
+        if (!/^claude-[a-z0-9-]{3,60}$/.test(String(s.d20_model))) return json({ error: 'Invalid model id' }, 400);
+        patch.d20_model = s.d20_model;
+      }
+      for (const k of ['d20_free_monthly', 'd20_plus_monthly']) {
+        if (s[k] === undefined) continue;
+        const n = Number(s[k]);
+        if (!Number.isInteger(n) || n < 0 || n > 10000) return json({ error: `Invalid ${k}` }, 400);
+        patch[k] = n;
+      }
+      const { error } = await admin.from('app_settings').upsert(patch);
+      if (error) return json({ error: error.message }, 500);
+      const { id: _id, updated_at: _u, ...changed } = patch;
+      await audit('d20.settings', null, changed);
+      return json({ ok: true });
+    }
+
+    // This month's D20 usage: totals by status and model, and the heaviest
+    // users (ids and counts only), for cost tracking.
+    if (action === 'd20-usage') {
+      const start = new Date();
+      start.setUTCDate(1);
+      start.setUTCHours(0, 0, 0, 0);
+      const rows: Array<Record<string, any>> = [];
+      for (let from = 0; from < 50000; from += 1000) {
+        const { data, error } = await admin.from('d20_usage')
+          .select('user_id, model, status, input_tokens, output_tokens, cache_read_tokens, cache_write_tokens')
+          .gte('created_at', start.toISOString()).order('id').range(from, from + 999);
+        if (error) return json({ error: error.message }, 500);
+        rows.push(...(data || []));
+        if (!data || data.length < 1000) break;
+      }
+      const byModel: Record<string, { asks: number; input: number; output: number; cache_read: number; cache_write: number }> = {};
+      const byStatus: Record<string, number> = {};
+      const byUser: Record<string, number> = {};
+      for (const r of rows) {
+        const m = (byModel[r.model] ||= { asks: 0, input: 0, output: 0, cache_read: 0, cache_write: 0 });
+        m.asks += 1;
+        m.input += r.input_tokens || 0;
+        m.output += r.output_tokens || 0;
+        m.cache_read += r.cache_read_tokens || 0;
+        m.cache_write += r.cache_write_tokens || 0;
+        byStatus[r.status] = (byStatus[r.status] || 0) + 1;
+        byUser[r.user_id] = (byUser[r.user_id] || 0) + 1;
+      }
+      const top = Object.entries(byUser).sort((a, b) => b[1] - a[1]).slice(0, 10);
+      const emails: Record<string, string> = {};
+      await Promise.all(top.map(async ([id]) => {
+        const { data } = await admin.auth.admin.getUserById(id);
+        if (data?.user?.email) emails[id] = data.user.email;
+      }));
+      return json({
+        since: start.toISOString(),
+        asks: rows.length,
+        users: Object.keys(byUser).length,
+        by_model: byModel,
+        by_status: byStatus,
+        top_users: top.map(([id, asks]) => ({ id, email: emails[id] || null, asks })),
+      });
+    }
+
     if (action === 'blog-list') {
       const { data } = await admin.from('blog_posts').select('*')
         .order('published_at', { ascending: false, nullsFirst: false })

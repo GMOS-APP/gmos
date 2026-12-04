@@ -14,8 +14,9 @@ import RevenueAdmin from '@/components/admin/RevenueAdmin';
 import PromosAdmin from '@/components/admin/PromosAdmin';
 import HealthAdmin from '@/components/admin/HealthAdmin';
 import AuditAdmin from '@/components/admin/AuditAdmin';
+import D20Admin from '@/components/admin/D20Admin';
 import { callAdmin } from '@/lib/adminApi';
-import { Loader2, ShieldAlert, RefreshCw, Sun, Moon, Gauge, Newspaper, Mail, Megaphone, ScrollText, Inbox, Users, Palette, Bell, BellOff, DollarSign, TicketPercent, HeartPulse, ClipboardList } from 'lucide-react';
+import { Loader2, ShieldAlert, RefreshCw, Sun, Moon, Gauge, Newspaper, Mail, Megaphone, ScrollText, Inbox, Users, Palette, Bell, BellOff, DollarSign, TicketPercent, HeartPulse, ClipboardList, Sparkles } from 'lucide-react';
 import { useRecentSignups, REVIEWED_KEY, DESKTOP_KEY, readMarker, writeMarker } from '@/lib/useSignupAlerts';
 import { cn } from '@/lib/utils';
 
@@ -33,6 +34,7 @@ const NAV = [
   { to: '/admin/changelog', label: 'Changelog', Icon: ScrollText },
   { to: '/admin/appearance', label: 'Appearance', Icon: Palette },
   { to: '/admin/health', label: 'Health', Icon: HeartPulse, group: 'System' },
+  { to: '/admin/d20', label: 'Ask D20', Icon: Sparkles },
   { to: '/admin/audit', label: 'Audit log', Icon: ClipboardList },
 ];
 
@@ -175,6 +177,7 @@ export default function AdminConsole() {
             <Route path="promos" element={<PromosAdmin />} />
             <Route path="health" element={<HealthAdmin />} />
             <Route path="audit" element={<AuditAdmin />} />
+            <Route path="d20" element={<D20Admin />} />
             <Route path="*" element={<Navigate to="/admin" replace />} />
           </Routes>
         </main>
