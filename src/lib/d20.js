@@ -142,15 +142,27 @@ export function d20EntityTypes(types) {
     .map((t) => ({ key: t.key, label: String(t.labelSingular || t.label || t.key).slice(0, 60), fields: d20FieldsFor(t) }));
 }
 
+// Entity pages show text plainly (with [[id|Name]] links), so drop bold markers.
+const plainText = (t) => String(t ?? '').replace(/\*\*([^*]+)\*\*/g, '$1').replace(/__([^_]+)__/g, '$1').trim();
+
+/** Snap a select value to one of its options: "Medium (4 level 2s)" -> "Medium". */
+export function snapOption(value, options = []) {
+  const v = String(value ?? '').trim().toLowerCase();
+  if (!v) return null;
+  return options.find((o) => o.toLowerCase() === v)
+    || [...options].sort((a, b) => b.length - a.length).find((o) => v.startsWith(o.toLowerCase()))
+    || null;
+}
+
 /** A world_entities row for a proposed entity, keeping only fields the type knows. */
 export function entityRowFromProposal(item, meta, campaignId) {
   const fields = d20FieldsFor(meta);
   const extra = {};
   for (const { key, value } of item.fields || []) {
     const f = fields.find((x) => x.key === key);
-    const v = String(value ?? '').trim();
+    const v = plainText(value);
     if (!f || !v) continue;
-    if (f.kind === 'select' && f.options && !f.options.includes(v)) continue;
+    if (f.kind === 'select' && f.options) { const o = snapOption(v, f.options); if (o) extra[key] = o; continue; }
     if (f.kind === 'number') { const n = Number(v.replace(/[^0-9.-]/g, '')); if (Number.isFinite(n) && /\d/.test(v)) extra[key] = n; continue; }
     extra[key] = v;
   }
@@ -159,8 +171,8 @@ export function entityRowFromProposal(item, meta, campaignId) {
     campaign_id: campaignId,
     entity_type: item.entity_type,
     name: String(item.name || '').trim(),
-    summary: item.summary || '',
-    description: `${item.description || ''}${hooks.length ? `\n\n**Hooks**\n${hooks.map((h) => `- ${h}`).join('\n')}` : ''}`.trim(),
+    summary: plainText(item.summary),
+    description: `${plainText(item.description)}${hooks.length ? `\n\nHooks:\n${hooks.map((h) => `- ${plainText(h)}`).join('\n')}` : ''}`.trim(),
     ...(Object.keys(extra).length ? { extra_data: extra } : {}),
   };
 }
