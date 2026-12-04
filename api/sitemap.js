@@ -12,7 +12,7 @@ const ANON_KEY = clean(process.env.VITE_SUPABASE_ANON_KEY) ||
 import { COMPARISONS, FEATURE_PAGES } from '../src/lib/seoPages.js';
 
 const STATIC = [
-  '/', '/blog', '/Help', '/PrivacyPolicy', '/Terms',
+  '/', '/blog', '/Help', '/About', '/PrivacyPolicy', '/Terms',
   '/features', '/compare',
   ...FEATURE_PAGES.map((f) => `/features/${f.slug}`),
   ...COMPARISONS.map((c) => `/compare/${c.slug}`),

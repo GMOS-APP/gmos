@@ -686,7 +686,7 @@ export default function Help() {
 
             {/* Footer links */}
             <footer className="border-t border-zinc-200 dark:border-zinc-800 pt-6 text-xs text-zinc-400 dark:text-zinc-600">
-              <Link to={createPageUrl('About')} className="hover:underline">Attributions</Link>
+              <Link to={createPageUrl('About')} className="hover:underline">About &amp; Attributions</Link>
               <span className="mx-2">·</span>
               <Link to={createPageUrl('PrivacyPolicy')} className="hover:underline">Privacy</Link>
               <span className="mx-2">·</span>

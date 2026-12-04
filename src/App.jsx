@@ -14,6 +14,7 @@ import PageLoader from '@/components/common/PageLoader';
 const PublicPlayerView = lazy(() => import('@/pages/PublicPlayerView'));
 const PrivacyPolicy = lazy(() => import('@/pages/PrivacyPolicy'));
 const Terms = lazy(() => import('@/pages/Terms'));
+const About = lazy(() => import('@/pages/About'));
 const Help = lazy(() => import('@/pages/Help'));
 const AdminConsole = lazy(() => import('@/pages/AdminConsole'));
 const Blog = lazy(() => import('@/pages/Blog'));
@@ -115,6 +116,7 @@ function App() {
                 <Route path="/player-view/public" element={<PublicPlayerView />} />
                 <Route path="/PrivacyPolicy" element={<PrivacyPolicy />} />
                 <Route path="/Terms" element={<Terms />} />
+                <Route path="/About" element={<About />} />
                 <Route path="/Help" element={<Help />} />
                 <Route path="/blog" element={<Blog />} />
                 <Route path="/blog/:slug" element={<BlogPost />} />

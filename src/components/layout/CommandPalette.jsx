@@ -11,7 +11,7 @@ import {
   CommandDialog, CommandInput, CommandList, CommandEmpty,
   CommandGroup, CommandItem,
 } from '@/components/ui/command';
-import { CalendarDays, Plus, Dices, Compass, HelpCircle, Shapes, ShieldCheck, Monitor } from 'lucide-react';
+import { CalendarDays, Plus, Dices, Compass, HelpCircle, Shapes, ShieldCheck, Monitor, Info } from 'lucide-react';
 import { RETRO_WORDS, isRetroSaved } from '@/lib/retroTheme';
 
 // The shadcn command primitives are untyped JS; alias the ones used by the
@@ -286,6 +286,17 @@ export default function CommandPalette({ open, onOpenChange, campaignId, onStart
               <span>{isRetroSaved() ? 'Back to the future' : 'Party like it’s 1998…'}</span>
             </AnyItem>
           </AnyGroup>
+        )}
+
+        {(matches('about') || matches('legal') || matches('attribution') || matches('license') || matches('licence') || matches('credits') || matches('srd') || matches('copyright')) && (
+          // @ts-ignore -- the cmdk wrappers in components/ui are untyped
+          <CommandGroup heading="About">
+            {/* @ts-ignore -- untyped cmdk wrapper */}
+            <CommandItem value="open-about" onSelect={() => run(createPageUrl('About'))}>
+              <Info className="text-amber-500" />
+              <span>About GM/OS &amp; Legal Attributions</span>
+            </CommandItem>
+          </CommandGroup>
         )}
 
         {(matches('manual') || matches('help') || matches('docs') || matches('guide') ||

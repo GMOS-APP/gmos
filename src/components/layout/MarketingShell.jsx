@@ -132,6 +132,7 @@ export default function MarketingShell({ children, width = 'default' }) {
             <Link to="/compare" className="mk-monolink" style={{ textDecoration: 'none' }}>Compare</Link>
             <Link to="/blog" className="mk-monolink" style={{ textDecoration: 'none' }}>Field notes</Link>
             <Link to="/Help" className="mk-monolink" style={{ textDecoration: 'none' }}>User manual</Link>
+            <Link to="/About" className="mk-monolink" style={{ textDecoration: 'none' }}>About &amp; Attributions</Link>
             <Link to="/PrivacyPolicy" className="mk-monolink" style={{ textDecoration: 'none' }}>Privacy</Link>
             <Link to="/Terms" className="mk-monolink" style={{ textDecoration: 'none' }}>Terms</Link>
             <span className="mk-muted" style={{ marginLeft: 'auto', minHeight: 44, display: 'inline-flex', alignItems: 'center' }}>© {new Date().getFullYear()} GM/OS</span>
