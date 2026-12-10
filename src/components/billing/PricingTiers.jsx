@@ -1,5 +1,5 @@
 import React from 'react';
-import { Check, Loader2, Lock } from 'lucide-react';
+import { Check, Loader2, Tag } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { PAID_TIERS, FREE_TIER, PLUS_BENEFITS, BETA_PRICING_NOTE } from '@/lib/plans';
@@ -15,9 +15,9 @@ export default function PricingTiers({ onSelect, currentPlan, loadingTier, ctaLa
   const tiers = showFree ? [FREE_TIER, ...PAID_TIERS] : PAID_TIERS;
   return (
     <div className="space-y-5">
-      {/* Founding-member / beta lock-in banner */}
+      {/* Founding-member / beta pricing banner (no price-lock promise) */}
       <div className="gm-callout mx-auto max-w-2xl flex items-center gap-2.5 px-4 py-2.5">
-        <Lock className="w-4 h-4 text-amber-500 flex-shrink-0" />
+        <Tag className="w-4 h-4 text-amber-500 flex-shrink-0" />
         <p className="text-xs text-zinc-700 dark:text-zinc-300">
           <span className="font-semibold">Founding-member beta pricing.</span> {BETA_PRICING_NOTE}
         </p>

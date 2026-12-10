@@ -57,7 +57,8 @@ export const PAID_TIERS = [
 ];
 
 // Founding-member framing shown above the pricing grid during beta.
-export const BETA_PRICING_NOTE = 'Lock in your rate before it rises at launch — it never goes up while you stay subscribed.';
+// No price-lock promise: renewals are at the then-current price (Terms §Billing).
+export const BETA_PRICING_NOTE = 'Prices rise at launch.';
 
 // Human label for a stored plan value.
 export const PLAN_LABELS = {
