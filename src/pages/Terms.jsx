@@ -10,7 +10,7 @@ import { getStaticPage } from '@/lib/seoPages';
 export default function Terms() {
   useSeo(getStaticPage('/Terms'));
   return (
-    <LegalShell title="Terms of Service" updated="December 11, 2026">
+    <LegalShell title="Terms of Service" updated="December 10, 2026">
       <P>
         These Terms govern your use of GM/OS, operated by <strong>Hook &amp; Quill LLC</strong> (Pennsylvania, USA)
         (“we”, “us”). By creating an account or using the service, you agree to these Terms. Our{' '}
