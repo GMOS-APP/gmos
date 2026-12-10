@@ -59,6 +59,9 @@ export function AudioPlayerProvider({ children }) {
       playerRef.current = new YT.Player('gmos-yt-audio', {
         height: '0',
         width: '0',
+        // Privacy-enhanced mode: the embed loads from youtube-nocookie.com, which
+        // sets no tracking cookies until the user plays something.
+        host: 'https://www.youtube-nocookie.com',
         playerVars: { playsinline: 1 },
         events: {
           onReady: (e) => { e.target.setVolume(volumeRef.current); resolve(); },

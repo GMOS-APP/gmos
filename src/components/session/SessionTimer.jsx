@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Session, Campaign } from '@/api/entities';
 import { Clock, Play, Square } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { track } from '@/lib/analytics';
 
 export default function SessionTimer({ session }) {
   const [elapsed, setElapsed] = useState(0);
@@ -31,6 +32,7 @@ export default function SessionTimer({ session }) {
     mutationFn: async () => {
       await Session.update(session.id, { start_time: new Date().toISOString(), status: 'in_progress' });
       if (session.campaign_id) await Campaign.update(session.campaign_id, { active_mode: 'session' });
+      track('session_run', { phase: 'started' });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['session'] });
@@ -43,6 +45,7 @@ export default function SessionTimer({ session }) {
     mutationFn: async () => {
       await Session.update(session.id, { end_time: new Date().toISOString(), status: 'completed' });
       if (session.campaign_id) await Campaign.update(session.campaign_id, { active_mode: 'debrief' });
+      track('session_run', { phase: 'completed' });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['session'] });

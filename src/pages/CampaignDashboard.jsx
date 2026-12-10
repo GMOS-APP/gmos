@@ -27,6 +27,7 @@ import LinkTile from '@/components/dashboard/LinkTile';
 import DashboardGrid from '@/components/dashboard/DashboardGrid';
 import { formatPlayDate } from '@/lib/playDate';
 import { DemoCampaignCredit } from '@/components/legal/LazyGMAttribution';
+import { track } from '@/lib/analytics';
 
 // Derived from the single source so colors/icons/labels can't drift.
 const STATUS_COLORS = {
@@ -162,6 +163,7 @@ export default function CampaignDashboard() {
     setTogglingShare(true);
     try {
       await Campaign.update(campaignId, { is_shared: !campaign.is_shared });
+      if (!campaign.is_shared) track('player_view_shared', { source: 'dashboard' });
       queryClient.invalidateQueries({ queryKey: ['campaign', campaignId] });
     } finally {
       setTogglingShare(false);

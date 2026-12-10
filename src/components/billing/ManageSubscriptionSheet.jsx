@@ -56,6 +56,7 @@ export default function ManageSubscriptionSheet({ open, onOpenChange }) {
     try {
       await functions.invoke('createBillingPortal', { action });
       track(action === 'cancel' ? 'subscription_cancel' : 'subscription_resume');
+      if (action === 'cancel') track('plan_canceled', { plan: status?.plan || 'unknown' });
       await load();
       refreshRef.current();
       toast({

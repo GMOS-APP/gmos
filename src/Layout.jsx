@@ -19,6 +19,7 @@ import useDocumentTitle, { pageLabel } from '@/lib/useDocumentTitle';
 import { createPageUrl } from '@/utils';
 import { useReadOnlyCampaigns } from '@/lib/useReadOnly';
 import ReadOnlyBanner from '@/components/billing/ReadOnlyBanner';
+import { consumeTourRequest } from '@/lib/demoSetup';
 import { useHotkeys } from '@/lib/useHotkeys';
 import { useHotkeysEnabled } from '@/lib/useHotkeysEnabled';
 import { useWindowMode } from '@/lib/useWindowMode';
@@ -83,6 +84,11 @@ export default function Layout({ children, currentPageName }) {
   const [createOpen, setCreateOpen] = useState(false);
   const [tourOpen, setTourOpen] = useState(false);
   const startTour = () => { setPaletteOpen(false); setHelpOpen(false); setTourOpen(true); };
+
+  // "Open the demo" on the welcome screen asks for the guided tour on arrival.
+  useEffect(() => {
+    if (isCampaignPage && consumeTourRequest()) setTourOpen(true);
+  }, [isCampaignPage]);
 
   const hotkeysEnabled = useHotkeysEnabled();
   const hotkeysActive = isCampaignPage && !!campaignId && hotkeysEnabled;

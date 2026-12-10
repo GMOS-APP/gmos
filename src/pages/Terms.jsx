@@ -10,11 +10,11 @@ import { getStaticPage } from '@/lib/seoPages';
 export default function Terms() {
   useSeo(getStaticPage('/Terms'));
   return (
-    <LegalShell title="Terms of Service" updated="December 10, 2026">
+    <LegalShell title="Terms of Service" updated="December 11, 2026">
       <P>
         These Terms govern your use of GM/OS, operated by <strong>Hook &amp; Quill LLC</strong> (Pennsylvania, USA)
         (“we”, “us”). By creating an account or using the service, you agree to these Terms. Our{' '}
-        <Link to={createPageUrl('PrivacyPolicy')} className="text-amber-600 dark:text-amber-400 hover:underline">Privacy Policy</Link>{' '}
+        <Link to={createPageUrl('PrivacyPolicy')} className="text-amber-700 dark:text-amber-400 hover:underline">Privacy Policy</Link>{' '}
         explains how we handle your personal information.
       </P>
 
@@ -28,7 +28,7 @@ export default function Terms() {
       <UL>
         <li>You must provide accurate information and are responsible for activity under your account.</li>
         <li>Keep your credentials secure; notify us of any unauthorised use.</li>
-        <li>You must be old enough to form a binding contract in your jurisdiction.</li>
+        <li>You must be 13 or older to use GM/OS, or 16 or older if you are in the European Economic Area or the United Kingdom.</li>
       </UL>
 
       <H2>Your content</H2>
@@ -46,7 +46,7 @@ export default function Terms() {
         GM/OS incorporates open-licensed material, including the System Reference Document 5.1 and the Lazy GM’s
         Resource Document. <SrdNotice /> <LazyGMNotice /> Maps imported from Dyson Logos are used under his commercial
         map license. See the{' '}
-        <Link to={`${createPageUrl('About')}#attributions`} className="text-amber-600 dark:text-amber-400 hover:underline">attributions</Link>{' '}
+        <Link to={`${createPageUrl('About')}#attributions`} className="text-amber-700 dark:text-amber-400 hover:underline">attributions</Link>{' '}
         for details and applicable licenses. Such content remains the property of its respective authors.
       </P>
 
@@ -80,7 +80,9 @@ export default function Terms() {
       <P>
         <strong>Auto-renewal &amp; cancellation.</strong> Monthly and yearly subscriptions renew automatically at the
         then-current price at the end of each billing period until you cancel. You can cancel at any time from Account
-        settings (“Manage billing”), which opens the Stripe customer portal. When you cancel, your paid access continues
+        settings (“Manage billing”), which opens the in-app billing panel: choose “Cancel subscription” and confirm. The
+        same panel lets you update your card and view receipts, and links to Stripe’s billing portal for anything
+        else. When you cancel, your paid access continues
         until the end of the period you have already paid for and is not renewed afterward.
       </P>
       <P>

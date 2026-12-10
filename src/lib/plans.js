@@ -30,6 +30,7 @@ export const PAID_TIERS = [
     price: '$3.99',
     regularPrice: '$5.99',
     cadence: '/mo',
+    interval: 'month',
     blurb: 'Billed monthly. Cancel anytime.',
     offer: `${TRIAL_DAYS} days free`,
   },
@@ -39,6 +40,7 @@ export const PAID_TIERS = [
     price: '$37.99',
     regularPrice: '$57.99',
     cadence: '/yr',
+    interval: 'year',
     blurb: 'Best value — save 20% vs monthly.',
     badge: 'Save 20%',
     highlight: true,
@@ -55,6 +57,21 @@ export const PAID_TIERS = [
     offer: `${LIFETIME_GUARANTEE_DAYS}-day money-back guarantee`,
   },
 ];
+
+/**
+ * The renewal terms shown next to every buy button, derived from the tier so
+ * the picker, checkout and pricing cards never drift apart.
+ * Subscriptions: "Free for 14 days, then $3.99/month until you cancel."
+ * Lifetime: "One-time payment, no renewal. 14-day money-back guarantee."
+ * @param {string} tierId @param {number|null} [trialDays] days free (0/null = none)
+ */
+export function renewalNote(tierId, trialDays = 0) {
+  const tier = PAID_TIERS.find((t) => t.id === tierId);
+  if (!tier) return '';
+  if (tier.id === 'lifetime') return `One-time payment, no renewal. ${LIFETIME_GUARANTEE_DAYS}-day money-back guarantee.`;
+  const price = `${tier.price}/${tier.interval}`;
+  return trialDays ? `Free for ${trialDays} days, then ${price} until you cancel.` : `${price}, renews until you cancel.`;
+}
 
 // Founding-member framing shown above the pricing grid during beta.
 // No price-lock promise: renewals are at the then-current price (Terms §Billing).

@@ -15,7 +15,7 @@ export default function LegalShell({ title, updated, children }) {
             GM<span className="text-amber-500">/</span>OS
           </Link>
           <div className="flex items-center gap-4">
-            <BackButton fallback="/" fallbackLabel="Home" className="inline-flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300" />
+            <BackButton fallback="/" fallbackLabel="Home" className="inline-flex items-center gap-1.5 text-xs text-zinc-600 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-300" />
             <AccountMenu compact />
           </div>
         </div>
@@ -23,13 +23,13 @@ export default function LegalShell({ title, updated, children }) {
 
       <main className="max-w-3xl mx-auto px-4 sm:px-6 py-10">
         <h1 className="text-3xl font-bold text-zinc-900 dark:text-zinc-100">{title}</h1>
-        <p className="text-xs text-zinc-500 dark:text-zinc-500 mt-1">Last updated: {updated}</p>
+        <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">Last updated: {updated}</p>
 
         <div className="legal-body mt-8 space-y-6 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
           {children}
         </div>
 
-        <footer className="mt-12 pt-6 border-t border-zinc-200 dark:border-zinc-800/70 text-xs text-zinc-400 dark:text-zinc-600">
+        <footer className="mt-12 pt-6 border-t border-zinc-200 dark:border-zinc-800/70 text-xs text-zinc-600 dark:text-zinc-400">
           <Link to={createPageUrl('PrivacyPolicy')} className="hover:underline">Privacy Policy</Link>
           <span className="mx-2">·</span>
           <Link to={createPageUrl('Terms')} className="hover:underline">Terms of Service</Link>

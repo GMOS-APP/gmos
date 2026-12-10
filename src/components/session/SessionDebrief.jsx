@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Save, Loader2, Plus, X, CheckCircle2, Clock, CalendarDays } from 'lucide-react';
 import { formatPlayDate } from '@/lib/playDate';
 import D20Debrief from '@/components/d20/D20Debrief';
+import FirstSessionNudge from '@/components/billing/FirstSessionNudge';
 
 export default function SessionDebrief({ session, notes = [], entities = [], campaignId }) {
   const queryClient = useQueryClient();
@@ -109,6 +110,9 @@ ${text}` : text));
           </div>
         </div>
       </div>
+
+      {/* Once, for a Free GM who has just finished a session (never the demo). */}
+      {session?.status === 'completed' && !campaign?.is_demo && <FirstSessionNudge />}
 
       <D20Debrief
         session={session}

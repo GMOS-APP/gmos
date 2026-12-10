@@ -16,6 +16,7 @@ import SessionHeader from '@/components/session/SessionHeader';
 import { CampaignProvider } from '@/lib/CampaignContext';
 import QueryError from '@/components/common/QueryError';
 import { Maximize2 } from 'lucide-react';
+import { track } from '@/lib/analytics';
 
 const PREP_FIELD_MAP = [
   { keys: ['strong start', 'opening', 'hook', 'inciting'],                field: 'strong_start' },
@@ -430,6 +431,7 @@ export default function SessionPage() {
                         await Session.update(targetSession.id, { status: 'completed', end_time: new Date().toISOString() });
                         await Campaign.update(campaignId, { active_mode: 'debrief' });
                       }
+                      track('session_run', { phase: 'completed' });
                       queryClient.invalidateQueries();
                       setDebriefStarted(true);
                     } finally {

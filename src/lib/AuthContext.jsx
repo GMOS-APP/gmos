@@ -2,10 +2,11 @@ import React, { createContext, useState, useContext, useEffect } from 'react';
 import { supabase } from '@/api/supabaseClient';
 import { queryClientInstance } from '@/lib/query-client';
 import { track } from '@/lib/analytics';
+import { beginDemoSetup, endDemoSetup } from '@/lib/demoSetup';
 
 const AuthContext = createContext();
 
-async function fetchOrCreateProfile(userId, setProfile) {
+async function fetchOrCreateProfile(userId, setProfile, authProvider = 'email') {
   if (!userId) {
     setProfile({ plan: 'free', planExpiresAt: null, isAdmin: false });
     return;
@@ -29,9 +30,15 @@ async function fetchOrCreateProfile(userId, setProfile) {
   if (inserted && inserted.length > 0) {
     // Seed the demo, then refresh the campaign list so a brand-new user sees it
     // appear instead of the empty state (the invoke lands after first render).
+    track('signed_up', { provider: authProvider });
+    beginDemoSetup();
     supabase.functions.invoke('create-demo')
-      .then(() => queryClientInstance.invalidateQueries({ queryKey: ['campaigns'] }))
-      .catch(console.error);
+      .then(({ error }) => {
+        if (!error) track('demo_created', { source: 'signup' });
+        return queryClientInstance.invalidateQueries({ queryKey: ['campaigns'] });
+      })
+      .catch(console.error)
+      .finally(endDemoSetup);
     recordSignupCountry();
   }
 }
@@ -67,7 +74,7 @@ export const AuthProvider = ({ children }) => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       setUser(session?.user ?? null);
       setIsAuthenticated(!!session);
-      fetchOrCreateProfile(session?.user?.id ?? null, setProfile).finally(() => {
+      fetchOrCreateProfile(session?.user?.id ?? null, setProfile, session?.user?.app_metadata?.provider).finally(() => {
         setIsLoadingAuth(false);
       });
     }).catch(() => setIsLoadingAuth(false));
@@ -76,7 +83,7 @@ export const AuthProvider = ({ children }) => {
       setUser(session?.user ?? null);
       setIsAuthenticated(!!session);
       if (_event === 'SIGNED_IN') track('signed_in', { provider: session?.user?.app_metadata?.provider || 'email' });
-      fetchOrCreateProfile(session?.user?.id ?? null, setProfile);
+      fetchOrCreateProfile(session?.user?.id ?? null, setProfile, session?.user?.app_metadata?.provider);
     });
 
     return () => subscription.unsubscribe();

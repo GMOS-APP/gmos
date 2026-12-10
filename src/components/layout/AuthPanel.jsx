@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { supabase } from '@/api/supabaseClient';
 import { Button } from '@/components/ui/button';
 import { Loader2 } from 'lucide-react';
@@ -76,6 +77,12 @@ export default function AuthPanel({ id }) {
           );
         })}
       </div>
+
+      <p className="mt-5 font-mono text-[11px] leading-relaxed tracking-[0.04em] text-zinc-600 dark:text-zinc-400">
+        By continuing you agree to the{' '}
+        <Link to="/Terms" className="underline underline-offset-2 hover:text-zinc-950 dark:hover:text-zinc-100">Terms</Link> and{' '}
+        <Link to="/PrivacyPolicy" className="underline underline-offset-2 hover:text-zinc-950 dark:hover:text-zinc-100">Privacy Policy</Link>.
+      </p>
 
       {error && <p className="mt-4 text-sm text-red-500 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">{error}</p>}
     </div>
