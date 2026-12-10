@@ -5,6 +5,10 @@ name: Production smoke test
 # human decision (Vercel → Deployments → Instant Rollback).
 on:
   deployment_status:
+  # Also run on a schedule so an outage between deploys is noticed.
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -12,12 +16,13 @@ permissions:
 
 jobs:
   smoke:
-    if: github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production'
+    if: github.event_name != 'deployment_status' || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
       GH_TOKEN: ${{ github.token }}
       SITE: https://gmos.app
+      API: https://suofaewpbrzbixplwzvs.supabase.co
     steps:
       - name: Check live endpoints
         run: |
@@ -28,16 +33,42 @@ jobs:
             done
             echo "FAIL $1 (expected '$2')"; return 1
           }
+          check_main_script() { # the entry script referenced by / must load
+            for i in 1 2 3 4 5 6; do
+              src="$(curl -fsSL --max-time 20 "$SITE/" 2>/dev/null | grep -oE 'src="/assets/[^"]+\.js"' | head -n1 | sed -e 's/^src="//' -e 's/"$//')"
+              if [ -n "$src" ] && [ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$SITE$src")" = 200 ]; then echo "ok  $SITE$src"; return 0; fi
+              sleep 20
+            done
+            echo "FAIL main script referenced by $SITE/ ($src)"; return 1
+          }
+          check_function_boots() { # player-view (verify_jwt=false) answers a bogus token with 404 {"error":"Not found"}
+            for i in 1 2 3 4 5 6; do
+              out="$(curl -s -w '\n%{http_code}' --max-time 20 -X POST -H 'Content-Type: application/json' -d '{"token":"smoke-check"}' "$API/functions/v1/player-view")"
+              code="$(printf '%s' "$out" | tail -n1)"
+              if [ "$code" = 404 ] && printf '%s' "$out" | grep -q '"error":"Not found"'; then echo "ok  player-view boots"; return 0; fi
+              sleep 20
+            done
+            echo "FAIL player-view (last status $code)"; return 1
+          }
           fail=0
           check "$SITE/" 'id="root"' || fail=1
           check "$SITE/sitemap.xml" '<urlset' || fail=1
           check "$SITE/rss.xml" '<rss' || fail=1
+          check_main_script || fail=1
+          check_function_boots || fail=1
           exit $fail
 
       - name: Open incident
         if: failure()
         run: |
           gh label create prod-incident -R "$GITHUB_REPOSITORY" --color B60205 --description "Production smoke test failed" 2>/dev/null || true
-          gh issue create -R "$GITHUB_REPOSITORY" --label prod-incident \
-            --title "Production smoke test failed for ${GITHUB_SHA::7}" \
-            --body "The smoke test failed after deployment of ${{ github.event.deployment.sha }} (${{ github.event.deployment_status.environment_url }}). See ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}. Consider an instant rollback in Vercel."
+          # Don't pile up duplicates: if an incident is already open, just comment.
+          open="$(gh issue list -R "$GITHUB_REPOSITORY" --label prod-incident --state open --json number --jq '.[0].number')"
+          url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          if [ -n "$open" ]; then
+            gh issue comment "$open" -R "$GITHUB_REPOSITORY" --body "Smoke test still failing (${{ github.event_name }}). See $url."
+          else
+            gh issue create -R "$GITHUB_REPOSITORY" --label prod-incident \
+              --title "Production smoke test failed (${GITHUB_SHA::7})" \
+              --body "The smoke test failed (trigger: ${{ github.event_name }}). See $url. Consider an instant rollback in Vercel."
+          fi

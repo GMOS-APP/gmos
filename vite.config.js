@@ -59,6 +59,23 @@ export default defineConfig({
       devOptions: { enabled: false },
     }),
   ],
+  build: {
+    rollupOptions: {
+      output: {
+        // Split big, rarely-changing libraries out of the entry chunk so it
+        // shrinks and the vendor chunks stay cached across deploys. Only
+        // libraries every visit needs are grouped here; page-only libraries
+        // (recharts, markdown, ...) already live in their lazy page chunks.
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return undefined;
+          if (/node_modules[\\/](@supabase|iceberg-js)[\\/]/.test(id)) return 'vendor-supabase';
+          if (/node_modules[\\/](react-router|react-router-dom|@remix-run)[\\/]/.test(id)) return 'vendor-router';
+          if (/node_modules[\\/](react-dom|scheduler)[\\/]/.test(id)) return 'vendor-react-dom';
+          return undefined;
+        },
+      },
+    },
+  },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

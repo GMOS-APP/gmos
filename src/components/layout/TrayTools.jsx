@@ -1,13 +1,14 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { createPortal } from 'react-dom';
-import { Dices, Timer, Wand2, ListChecks, X, Wrench, ChevronLeft } from 'lucide-react';
+import { Dices, Timer, Wand2, ListChecks, X, Wrench } from 'lucide-react';
 import DiceRoller from '@/components/session/DiceRoller';
 import StandaloneTimer from '@/components/dashboard/StandaloneTimer';
 import NameGenerator from '@/components/tools/NameGenerator';
 import QuickTableRoll from '@/components/tools/QuickTableRoll';
-import { Drawer, DrawerContent, DrawerTitle } from '@/components/ui/drawer';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 import { cn } from '@/lib/utils';
+
+const TrayToolsSheet = lazy(() => import('./TrayToolsSheet'));
 
 // Quick GM tools. On desktop they're system-tray icons that open a floating
 // window; on mobile a single "Tools" icon opens a bottom sheet.
@@ -74,41 +75,19 @@ export default function TrayTools({ campaignId }) {
         document.body
       )}
 
-      {/* Mobile bottom sheet */}
+      {/* Mobile bottom sheet (lazy: keeps the drawer library out of the main bundle) */}
       {!wide && (
-        <Drawer open={mobileOpen} onOpenChange={(o) => { setMobileOpen(o); if (!o) setActive(null); }}>
-          <DrawerContent className="bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800">
-            <div className="px-4 pb-8 pt-2 max-h-[80vh] overflow-y-auto">
-              {!tool ? (
-                <>
-                  <DrawerTitle className="text-sm font-semibold uppercase tracking-widest text-zinc-500 dark:text-zinc-400 mb-3 px-1">Tools</DrawerTitle>
-                  <div className="grid grid-cols-2 gap-2">
-                    {TOOLS.map(({ id, label, Icon }) => (
-                      <button
-                        key={id}
-                        onClick={() => setActive(id)}
-                        className="flex flex-col items-center gap-2 p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 hover:border-amber-500/40 hover:bg-amber-500/5 transition-colors"
-                      >
-                        <Icon className="w-6 h-6 text-amber-500" />
-                        <span className="text-sm text-zinc-700 dark:text-zinc-300">{label}</span>
-                      </button>
-                    ))}
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div className="flex items-center gap-2 mb-3">
-                    <button onClick={() => setActive(null)} className="flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200">
-                      <ChevronLeft className="w-4 h-4" /> Tools
-                    </button>
-                    <DrawerTitle className="ml-auto text-sm font-semibold text-zinc-700 dark:text-zinc-300">{tool.label}</DrawerTitle>
-                  </div>
-                  <div>{tool.render(campaignId)}</div>
-                </>
-              )}
-            </div>
-          </DrawerContent>
-        </Drawer>
+        <Suspense fallback={null}>
+          <TrayToolsSheet
+            open={mobileOpen}
+            onOpenChange={(o) => { setMobileOpen(o); if (!o) setActive(null); }}
+            tools={TOOLS}
+            tool={tool}
+            campaignId={campaignId}
+            onSelect={setActive}
+            onBack={() => setActive(null)}
+          />
+        </Suspense>
       )}
     </>
   );

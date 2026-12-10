@@ -297,6 +297,7 @@ Deno.serve(async (req) => {
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   } catch (error) {
+    console.error('player-view failed:', String((error as Error)?.message).slice(0, 200));
     return Response.json({ error: (error as Error).message }, { status: 500, headers: corsHeaders });
   }
 });

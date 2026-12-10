@@ -308,6 +308,7 @@ Deno.serve(async (req) => {
   try {
     event = await stripe.webhooks.constructEventAsync(body, sig, WEBHOOK_SECRET, undefined, cryptoProvider) as unknown as StripeEvent;
   } catch (err) {
+    console.error('stripe-webhook signature check failed:', String((err as Error)?.message).slice(0, 200));
     return new Response(`Invalid signature: ${(err as Error).message}`, { status: 400 });
   }
 

@@ -1,4 +1,5 @@
 import { supabase } from './supabaseClient';
+import { fetchAllPages } from '@/lib/fetchAllPages';
 import { guardWrite, readOnlyFromDbError } from '@/lib/readOnly';
 
 function parseSort(sortStr) {
@@ -11,31 +12,38 @@ function parseSort(sortStr) {
 function createEntityAPI(tableName) {
   return {
     async list(sortBy) {
-      let q = supabase.from(tableName).select('*');
-      if (sortBy) {
-        const { column, ascending } = parseSort(sortBy);
-        q = q.order(column, { ascending });
-      }
-      const { data, error } = await q;
-      if (error) throw error;
-      return data || [];
+      return fetchAllPages(() => {
+        let q = supabase.from(tableName).select('*');
+        if (sortBy) {
+          const { column, ascending } = parseSort(sortBy);
+          q = q.order(column, { ascending });
+        }
+        // Stable tiebreaker so pages never skip or repeat rows.
+        return q.order('id', { ascending: true });
+      });
     },
 
     async filter(query = {}, sortBy = null, limit = null) {
-      let q = supabase.from(tableName).select('*');
-      for (const [key, val] of Object.entries(query)) {
-        if (val !== undefined && val !== null) {
-          q = q.eq(key, val);
+      const build = () => {
+        let q = supabase.from(tableName).select('*');
+        for (const [key, val] of Object.entries(query)) {
+          if (val !== undefined && val !== null) {
+            q = q.eq(key, val);
+          }
         }
+        if (sortBy) {
+          const { column, ascending } = parseSort(sortBy);
+          q = q.order(column, { ascending });
+        }
+        return q;
+      };
+      if (limit) {
+        const { data, error } = await build().limit(limit);
+        if (error) throw error;
+        return data || [];
       }
-      if (sortBy) {
-        const { column, ascending } = parseSort(sortBy);
-        q = q.order(column, { ascending });
-      }
-      if (limit) q = q.limit(limit);
-      const { data, error } = await q;
-      if (error) throw error;
-      return data || [];
+      // No explicit limit: fetch every row in 1000-row pages.
+      return fetchAllPages(() => build().order('id', { ascending: true }));
     },
 
     async create(payload) {
