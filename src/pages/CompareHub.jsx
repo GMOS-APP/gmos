@@ -12,15 +12,15 @@ export default function CompareHub() {
     <MarketingShell>
       <PageHead
         crumbs={[{ label: 'GM/OS', to: '/' }, { label: 'Compare' }]}
-        title="How GM/OS compares"
-        lede="Shopping for a TTRPG campaign manager? Here is an honest look at how GM/OS stacks up against the popular worldbuilding and dungeon master tools — built for D&D 5e and any tabletop RPG, and including where each rival is the better pick."
+        title={COMPARE_HUB.h1}
+        lede={COMPARE_HUB.lede}
         ctaLocation="compare_hub"
       />
 
       <section style={{ marginTop: 64 }}>
         <SectionTitle num="01">Against the usual stack</SectionTitle>
         <p className="mk-body" style={{ margin: '-12px 0 24px', fontSize: 17 }}>
-          Most tools are a wiki you fill in before the game. GM/OS is built to run the game too.
+          {COMPARE_HUB.genericIntro}
         </p>
         <div className="mk-table-wrap">
           <table className="mk-table" style={{ minWidth: 560 }}>

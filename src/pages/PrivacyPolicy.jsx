@@ -1,7 +1,10 @@
 import React from 'react';
 import LegalShell, { H2, P, UL } from '@/components/layout/LegalShell';
+import { useSeo } from '@/lib/useSeo';
+import { getStaticPage } from '@/lib/seoPages';
 
 export default function PrivacyPolicy() {
+  useSeo(getStaticPage('/PrivacyPolicy'));
   return (
     <LegalShell title="Privacy Policy" updated="December 9, 2026">
       <P>

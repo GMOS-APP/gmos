@@ -6,21 +6,156 @@
 // Keep copy honest and specific — Google penalises thin "doorway" pages, and the
 // competitor-strength sections build trust. Every claim maps to a real feature.
 
-export const SITE = 'https://gmos.app';
+import {
+  PAID_TIERS, FREE_TIER, TRIAL_DAYS, LIFETIME_GUARANTEE_DAYS, BETA_PRICING_NOTE, RISK_REVERSAL, PLUS_BENEFITS,
+} from './plans.js';
 
-// GM/OS's own pricing — stated concretely (we own these numbers).
-export const PRICING_BLURB = 'GM/OS is free for one campaign with every GM tool (no credit card). GM/OS+ adds unlimited campaigns and Ask D20, the AI co-GM: $3.99/mo, $37.99/yr, or $49.99 once for lifetime.';
+export const SITE = 'https://gmos.app';
+export const DEFAULT_OG_IMAGE = `${SITE}/og.png`;
+export const DEFAULT_OG_ALT = 'GM/OS wordmark on a dark background, with the line "A dedicated space for Game Masters" and the words Prep, NPCs, Sessions, Maps and Dice.';
+
+// Per-page share images (1200x630 JPEG in public/og/, made by scripts/make-og-images.mjs).
+export const ogImage = (name) => `${SITE}/og/${name}.jpg`;
+
+// GM/OS's own pricing, built from plans.js so the numbers have one home.
+const tier = (id) => PAID_TIERS.find((t) => t.id === id);
+export const PRICING_BLURB = `GM/OS is free for one campaign with every GM tool (no credit card). GM/OS+ adds unlimited campaigns and Ask D20, the AI co-GM: ${tier('monthly').price}/mo, ${tier('yearly').price}/yr, or ${tier('lifetime').price} once for lifetime.`;
 
 // Hub-page metadata (shared by the hub components and the build prerender).
 export const COMPARE_HUB = {
   path: '/compare',
   title: 'GM/OS vs Other Campaign Managers | Compare',
   description: 'See how GM/OS compares to other TTRPG campaign managers — World Anvil, Kanka, LegendKeeper, Notion, and Obsidian — for D&D 5e and any tabletop RPG. Free to start.',
+  h1: 'How GM/OS compares',
+  lede: 'Shopping for a TTRPG campaign manager? Here is an honest look at how GM/OS stacks up against the popular worldbuilding and dungeon master tools — built for D&D 5e and any tabletop RPG, and including where each rival is the better pick.',
+  genericIntro: 'Most tools are a wiki you fill in before the game. GM/OS is built to run the game too.',
+  image: ogImage('compare'),
+  imageAlt: 'GM/OS compared with other campaign managers: the page title over a GM/OS screenshot.',
 };
 export const FEATURES_HUB = {
   path: '/features',
   title: 'Dungeon Master Tools & Features | GM/OS',
   description: 'Every tool GM/OS gives a game master: an initiative tracker, a live battle map, a relationship map, guided session prep, an online DM screen, NPC tracking, and a player view. Free to start.',
+  h1: 'Game master tools, all in one place',
+  lede: 'GM/OS bundles the dungeon master tools you would otherwise juggle across half a dozen tabs — worldbuilding, prep, and everything you need at the table.',
+  image: ogImage('features'),
+  imageAlt: 'GM/OS dungeon master tools: the page title over a GM/OS screenshot.',
+};
+
+// Public pages whose text lives in their own React page. They are prerendered
+// to their own HTML (title, description, canonical, share tags) so the SPA
+// catch-all no longer has to stand in for them with the homepage's tags.
+export const PRICING_PAGE = {
+  path: '/pricing',
+  title: 'GM/OS Pricing: Free Plan, Monthly, Yearly and Lifetime',
+  description: 'GM/OS is free for one campaign with every GM tool. GM/OS+ adds unlimited campaigns and Ask D20, the AI co-GM, on a monthly, yearly or lifetime plan. See every price and what each plan includes.',
+  image: ogImage('pricing'),
+  imageAlt: 'GM/OS pricing: the page title over a GM/OS screenshot.',
+};
+export const STATIC_PAGES = [
+  {
+    path: '/About',
+    title: 'About GM/OS: a Game Master Operating System | GM/OS',
+    description: 'What GM/OS is, who makes it, and the credits behind it: the Lazy GM method from Sly Flourish, the D&D 5e SRD, and Dyson Logos maps.',
+    h1: 'About GM/OS',
+  },
+  {
+    path: '/Help',
+    title: 'GM/OS User Manual: How to Use GM/OS | GM/OS',
+    description: 'The GM/OS user manual: building your world, prepping and running sessions, the battle map, sharing a player view, Ask D20 and managing your account.',
+    h1: 'How to use GM/OS',
+  },
+  {
+    path: '/Terms',
+    title: 'Terms of Service | GM/OS',
+    description: 'The terms for using GM/OS, including billing, your content, acceptable use and the third-party material credited in the app.',
+    h1: 'Terms of Service',
+  },
+  {
+    path: '/PrivacyPolicy',
+    title: 'Privacy Policy | GM/OS',
+    description: 'How GM/OS collects, uses and protects your data, and how to export or delete it.',
+    h1: 'Privacy Policy',
+  },
+];
+export const getStaticPage = (path) => STATIC_PAGES.find((p) => p.path === path);
+
+export const BLOG_INDEX = {
+  path: '/blog',
+  title: 'Field notes — GM tips & deep dives | GM/OS',
+  description: 'GM tips, prep methods, and feature deep-dives for running better tabletop RPG sessions, from the team behind GM/OS.',
+};
+export const BLOG_LD = {
+  '@context': 'https://schema.org',
+  '@type': 'Blog',
+  name: 'GM/OS Field notes',
+  description: BLOG_INDEX.description,
+  url: `${SITE}/blog`,
+  publisher: { '@type': 'Organization', name: 'GM/OS', url: SITE },
+};
+
+// Homepage ("/"): shown to signed-out visitors by LandingPage, prerendered into
+// dist/index.html with the same tags and structured data.
+export const HOME_PAGE = {
+  path: '/',
+  title: 'GM/OS — TTRPG & D&D Campaign Manager | Game Master OS',
+  description: 'GM/OS is a TTRPG campaign manager and dungeon master toolkit — built for D&D 5e and any tabletop RPG: worldbuilding, guided session prep, a live battle map, initiative, dice, and a player view you control. Free to start.',
+  h1: 'Prep less. Run better.',
+  lede: "A TTRPG campaign manager and a full set of dungeon master tools in one — built for D&D 5e and any tabletop RPG. Unlike a wiki or a stack of docs, it's built for the table.",
+};
+
+export const HOME_FAQ = [
+  { id: 'free', q: 'Is the free plan really free?', a: 'Yes. Free gives you one campaign with every GM tool (prep, world, maps, initiative, the battle map and the player view), no limits within it, and no credit card to start.' },
+  { id: 'systems', q: 'Which game systems does it support?', a: "It's built around D&D 5e and the Lazy GM prep method, but the world, notes, maps, and player-view tools are system-agnostic — they work for most tabletop RPGs." },
+  { id: 'players', q: 'Do my players need an account?', a: 'No. The Player View is a private share link — your players just open it in a browser. Only you (the GM) need an account.' },
+  { id: 'trial', q: 'Is there a free trial?', a: `Yes. Monthly and Yearly start with ${TRIAL_DAYS} days free (one trial per customer). We take a card at checkout and only charge it when the trial ends; cancel before then and you pay nothing. Lifetime has a ${LIFETIME_GUARANTEE_DAYS}-day money-back guarantee.` },
+  { id: 'cancel', q: 'Can I cancel anytime?', a: 'Yes. Manage or cancel your plan from your account in a click. Monthly and yearly plans stay active until the end of the period you paid for.' },
+  { id: 'data', q: 'Is my data mine to keep?', a: 'Always. You can export a complete backup of any campaign to a file at any time, and import it back whenever you like.' },
+  { id: 'plans', q: "What's the difference between the plans?", a: 'Every plan has every GM tool. Free covers one campaign. GM/OS+ (Monthly, Yearly or Lifetime) removes the campaign limit and adds Ask D20, the AI co-GM. Lifetime is a one-time payment for all of it, forever.' },
+  { id: 'd20', q: 'What is Ask D20?', a: "D20, the GM/OS mascot, doubles as an AI co-GM on GM/OS+. Ask for an NPC on the fly, a random encounter, plot hooks or names, and the answer fits your campaign. D20 suggests; nothing is added unless you click. It's opt-in and runs on Anthropic's Claude, with a fair-use allowance of 300 asks a month. Every ask costs real money to run, which is why it's the one part of GM/OS that's paid." },
+];
+export const PRICING_FAQ = HOME_FAQ.filter((f) => ['free', 'trial', 'cancel', 'plans', 'd20', 'data'].includes(f.id));
+
+// Structured data. Organization + WebSite give search engines the brand name and
+// a square logo; SoftwareApplication carries the offers (built from plans.js).
+export const ORGANIZATION_LD = {
+  '@context': 'https://schema.org', '@type': 'Organization',
+  name: 'GM/OS', url: `${SITE}/`, logo: `${SITE}/icon-512.png`,
+};
+export const WEBSITE_LD = {
+  '@context': 'https://schema.org', '@type': 'WebSite',
+  name: 'GM/OS', url: `${SITE}/`,
+};
+export const SOFTWARE_LD = {
+  '@context': 'https://schema.org', '@type': 'SoftwareApplication',
+  name: 'GM/OS',
+  alternateName: ['Game Master Operating System', 'GM OS', 'DM OS'],
+  applicationCategory: 'GameApplication',
+  operatingSystem: 'Web',
+  url: `${SITE}/`,
+  description: 'GM/OS is a TTRPG campaign manager and dungeon master toolkit — built for D&D 5e and any tabletop RPG: worldbuilding, guided session prep, a live battle map, an initiative tracker, dice, a relationship map, and a player view you control.',
+  offers: [FREE_TIER, ...PAID_TIERS].map((t) => ({
+    '@type': 'Offer', price: t.price.replace('$', ''), priceCurrency: 'USD', name: t.name,
+  })),
+};
+export const faqLd = (faq) => ({
+  '@context': 'https://schema.org', '@type': 'FAQPage',
+  mainEntity: faq.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+});
+export const breadcrumbLd = (crumbs) => ({
+  '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+  itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: c.item })),
+});
+export const homeJsonLd = () => [SOFTWARE_LD, ORGANIZATION_LD, WEBSITE_LD, faqLd(HOME_FAQ)];
+
+// What the pricing page shows (all from plans.js).
+export const PRICING_COPY = {
+  tiers: [FREE_TIER, ...PAID_TIERS],
+  benefits: PLUS_BENEFITS,
+  betaNote: BETA_PRICING_NOTE,
+  riskReversal: RISK_REVERSAL,
+  h1: 'Pricing: free to start, GM/OS+ when you need more',
+  intro: 'Every GM tool is on every plan. Free covers one campaign with no card. GM/OS+ lifts the campaign limit and adds Ask D20, the AI co-GM, because each ask has a real running cost.',
 };
 
 // Generic "GM/OS vs Others" comparison — a category-level table for the compare
@@ -328,6 +463,133 @@ export const FEATURE_PAGES = [
     ],
     related: ['npc-tracker', 'battle-map', 'relationship-map'],
   },
+  {
+    slug: 'lazy-dm-prep-tool',
+    metaTitle: 'Lazy DM Prep Tool: Lazy GM Session Prep | GM/OS',
+    metaDescription:
+      'A Lazy DM prep tool: GM/OS turns the Lazy GM steps from Sly Flourish into a guided session prep flow, with a printable prep sheet and Markdown import/export. Free to start.',
+    h1: 'A Lazy DM prep tool, from the first scene to the last reward',
+    intro:
+      "If you run your games the Lazy GM way, you already know the point: prep what you will actually use, and no more. GM/OS turns that method into a guided flow. Start a session with Lazy RPG Prep, and the New Session dialog walks you through your characters, a strong start, potential scenes, secrets and clues, locations, NPCs, monsters and rewards, then saves all of it to the session so it is waiting on the Prep tab.",
+    bullets: [
+      { title: 'Eight guided steps', body: 'Characters, strong start, scenes, secrets and clues, locations, NPCs, monsters and rewards, each with a short hint on what to write and how much of it you need.' },
+      { title: 'Ten secrets, not a script', body: 'The secrets and clues step nudges you toward about ten short, abstract lines you can drop in wherever the party looks, instead of a plot you have to railroad.' },
+      { title: 'Link what you already built', body: 'On the Prep tab, attach the NPCs, locations, creatures and threads from your world so their notes and stat blocks are one click away at the table.' },
+      { title: 'Take it with you', body: 'Print a clean prep sheet, export your prep as a Markdown file, or paste prep in from Obsidian or other notes and let the section headers map to the right fields.' },
+    ],
+    sections: [
+      {
+        title: 'What happens to the prep afterward',
+        paragraphs: [
+          'The prep is not a throwaway checklist. It is attached to the session, so switching to Run puts your strong start, scenes and linked entities beside the dice roller, initiative tracker and session notes. After the game, the Debrief tab takes the summary and key events, and the primer you write becomes the recap for next time.',
+          'GM/OS also has a four-step Quick Wizard (goals, opening, scenes) and a blank manual session, for the weeks when even eight steps is too many.',
+        ],
+      },
+      {
+        title: 'Ideas on demand, only if you ask',
+        paragraphs: [
+          'On GM/OS+, the Strong Start step can offer three openings from D20, the in-app co-GM, for you to pick from. Nothing is filled in until you click one, and D20 is opt-in.',
+        ],
+      },
+    ],
+    credit: 'lazygm',
+    faq: [
+      { q: 'Is this the official Lazy GM tool?', a: "No. GM/OS is an independent app that adapts the Lazy GM prep method from Michael E. Shea's Lazy GM's Resource Document (Sly Flourish), which he released under a Creative Commons license. GM/OS is not made or endorsed by him." },
+      { q: 'Does it work for systems other than D&D?', a: 'The prep flow does. Strong starts, scenes, secrets, locations and NPCs are system-neutral. Only the monster step mentions D&D challenge ratings in its hint.' },
+      { q: 'Is the prep tool free?', a: PRICING_BLURB },
+    ],
+    related: ['session-prep', 'dm-screen', 'npc-tracker'],
+  },
+  {
+    slug: 'pathfinder-2e-campaign-manager',
+    metaTitle: 'Pathfinder 2e Campaign Manager for GMs | GM/OS',
+    metaDescription:
+      'A Pathfinder 2e campaign manager for the prep and the table: Pathfinder wording for characters (ancestry, class, background), linked NPCs, sessions, maps and a player view. Free to start.',
+    h1: 'A Pathfinder 2e campaign manager for your world and your sessions',
+    intro:
+      "Pick Pathfinder 2e when you create a campaign and GM/OS sets it up for it: character pages use Pathfinder's words (ancestry, class, background) and carry the six ability scores, and you get the same twelve linked entity types, session prep, relationship map, campaign and battle maps and player view every campaign has. It is a campaign manager and a place to run the table, not a rules engine.",
+    bullets: [
+      { title: 'Pathfinder wording', body: 'Player characters and NPCs use ancestry, class and background instead of race, class and background, and carry ability scores.' },
+      { title: 'Twelve linked entity types', body: 'NPCs, creatures, locations, factions, items, deities, events, lore, encounters, shops, threads and player characters, with @-mentions that link them.' },
+      { title: 'Prep, run and debrief', body: 'Guided session prep, a GM screen with dice, notes and a combat tracker, then a debrief that feeds the next session.' },
+      { title: 'Ask D20 speaks Pathfinder', body: 'On GM/OS+, D20 is told to use Pathfinder 2e terms (creature level instead of CR, threat levels, the three-action economy, traits) when it suggests creatures or encounters.' },
+    ],
+    sections: [
+      {
+        title: 'What it does not do for Pathfinder',
+        paragraphs: [
+          'GM/OS does not ship Pathfinder rules content: the SRD and D&D Beyond importers are for D&D 5e only, so creatures and items are entered by hand. The combat tracker\'s condition list and the encounter balancer follow 5e conventions, so for Pathfinder treat them as a starting point and keep the real numbers in your notes.',
+          'If you want a different feel, a Custom / Other campaign has no ability scores or CR fields, and you can define your own entity types and fields.',
+        ],
+      },
+    ],
+    faq: [
+      { q: 'Does GM/OS include Pathfinder 2e rules or stat blocks?', a: 'No. It ships no Pathfinder rules content and has no Pathfinder importer. You write creatures, items and rules notes yourself, and keep them linked to the rest of your campaign.' },
+      { q: 'Can I run a Pathfinder 2e campaign on the free plan?', a: PRICING_BLURB },
+      { q: 'Do my players need accounts?', a: 'No. The player view and the live battle map work from a browser link; only the GM needs an account.' },
+    ],
+    related: ['npc-tracker', 'session-prep', 'initiative-tracker'],
+  },
+  {
+    slug: 'random-tables',
+    metaTitle: 'Random Tables for GMs: Build and Roll Them | GM/OS',
+    metaDescription:
+      'Build random tables for your campaign (encounters, names, loot, plot hooks, events) and roll them with one click during play. Part of the GM/OS game master toolkit. Free to start.',
+    h1: 'Random tables for GMs, one click from your campaign',
+    intro:
+      "Random tables are a GM's shortcut for the moment the party does something you did not plan. GM/OS keeps them inside the campaign: write a table once, tag it as encounters, names, loot, plot hooks, events or your own category, and press Roll when you need an answer. Each campaign has its own set, so a table of Harrowmere tavern names never mixes with your next game.",
+    bullets: [
+      { title: 'Six categories', body: 'Encounters, names, loot, plot hooks, events and custom, with a filter so you can find the right table mid-game.' },
+      { title: 'Roll in one click', body: 'Press Roll for a result picked at random from the table\'s entries, and Roll Again for another.' },
+      { title: 'Plain lists, easy to write', body: 'A table is a name, an optional description and a list of results. Add entries one at a time and edit or remove them whenever.' },
+      { title: 'Part of the campaign', body: 'Tables travel with the campaign in its backup export, next to your NPCs, locations and sessions.' },
+    ],
+    sections: [
+      {
+        title: 'How rolling works',
+        paragraphs: [
+          'Every entry in a table is equally likely, so for a weighted result add the entry more than once. GM/OS does not currently use dice ranges such as d66 or weights.',
+          'For rolling dice themselves, the GM screen has a dice roller with modifiers and advantage or disadvantage, and the command palette can roll inline.',
+        ],
+      },
+    ],
+    faq: [
+      { q: 'Does GM/OS come with ready-made random tables?', a: 'No. Tables are ones you write for your own campaign, so they match your setting.' },
+      { q: 'Can my players see my random tables?', a: 'No. Tables are part of your GM workspace and are not shown in the player view.' },
+      { q: 'Are random tables free?', a: PRICING_BLURB },
+    ],
+    related: ['dm-screen', 'session-prep', 'npc-tracker'],
+  },
+  {
+    slug: 'alongside-roll20-foundry-owlbear',
+    metaTitle: 'GM/OS with Roll20, Foundry VTT or Owlbear Rodeo | GM/OS',
+    metaDescription:
+      'Use GM/OS alongside Roll20, Foundry VTT or Owlbear Rodeo: keep your world, prep and session notes in GM/OS and run the tabletop in the virtual tabletop you already use. Free to start.',
+    h1: 'Use GM/OS alongside Roll20, Foundry or Owlbear Rodeo',
+    intro:
+      "GM/OS is not trying to replace your virtual tabletop. Roll20, Foundry VTT and Owlbear Rodeo are built to put maps, tokens and character sheets in front of your players. GM/OS is where the rest of the job lives: the world you have built, the prep for tonight, the notes you take mid-session and the debrief afterward. Keep it open in a second tab or on a second screen while the VTT runs the table.",
+    bullets: [
+      { title: 'World and prep in one place', body: 'NPCs, locations, factions and threads linked together, with guided session prep that is ready when you sit down.' },
+      { title: 'A GM screen beside your VTT', body: 'Session notes with @-mentions, a dice roller, a combat tracker with HP and conditions, and entity lookup, all in one tab.' },
+      { title: 'A player view for the rest', body: 'Share a link that shows only the NPCs, locations and lore you mark visible, without your secrets.' },
+      { title: 'A battle map if you want one', body: 'GM/OS has its own simple token battle map, still in alpha. Use it for a quick fight, or ignore it and keep using your VTT.' },
+    ],
+    sections: [
+      {
+        title: 'How it fits together',
+        paragraphs: [
+          'There is no direct integration with Roll20, Foundry VTT or Owlbear Rodeo: GM/OS does not import from or export to them. They run side by side in separate browser tabs. Map images work in both, because you can upload an image or paste an image link in GM/OS and in your VTT.',
+          'Roll20, Foundry VTT and Owlbear Rodeo are trademarks of their respective owners. GM/OS is not affiliated with or endorsed by any of them.',
+        ],
+      },
+    ],
+    faq: [
+      { q: 'Is GM/OS a virtual tabletop?', a: 'Not a full one. It has a basic real-time battle map with tokens, but no character sheet automation or rules scripting. Use it for prep and for running the session around your VTT.' },
+      { q: 'Does GM/OS connect to Roll20, Foundry or Owlbear Rodeo?', a: 'No. There is no import, export or sync with them. You keep both open and move what you need by hand.' },
+      { q: 'Does it cost anything to use next to my VTT?', a: PRICING_BLURB },
+    ],
+    related: ['battle-map', 'dm-screen', 'player-view'],
+  },
 ];
 
 export const getComparison = (slug) => COMPARISONS.find((c) => c.slug === slug);
@@ -344,7 +606,31 @@ export const comparisonFaq = (data) => [
   { q: `What does GM/OS do that ${data.competitor} doesn't?`, a: data.gmosWins.slice(0, 2).join(' ') },
 ];
 
-export const featureFaq = (data) => [
+// Share image for a feature / comparison page (generated; see ogImage above).
+export const featureImage = (data) => ogImage(`feature-${data.slug}`);
+export const comparisonImage = (data) => ogImage(`compare-${data.slug}`);
+
+const FEATURE_SHOTS = {
+  'session-prep': 'session-prep',
+  'lazy-dm-prep-tool': 'session-prep',
+  'relationship-map': 'relationship-map',
+  'npc-tracker': 'npc-tracker',
+  'pathfinder-2e-campaign-manager': 'npc-tracker',
+  'player-view': 'world',
+};
+export const ogAlt = (headline) => `${headline.replace(/\.$/, '')}: GM/OS page title over a GM/OS screenshot.`;
+
+// Every OG image the site references, with the headline drawn on it and the
+// product screenshot (public/marketing/<shot>-light.webp) behind it.
+export const OG_TARGETS = [
+  { name: 'features', headline: 'Dungeon master tools', kicker: 'FEATURES', shot: 'workspace' },
+  { name: 'compare', headline: 'GM/OS vs other campaign managers', kicker: 'COMPARE', shot: 'workspace' },
+  { name: 'pricing', headline: 'Free to start. GM/OS+ when you need more.', kicker: 'PRICING', shot: 'workspace' },
+  ...FEATURE_PAGES.map((f) => ({ name: `feature-${f.slug}`, headline: f.h1, kicker: 'FEATURES', shot: FEATURE_SHOTS[f.slug] || 'workspace' })),
+  ...COMPARISONS.map((c) => ({ name: `compare-${c.slug}`, headline: c.h1, kicker: 'COMPARE', shot: 'workspace' })),
+];
+
+export const featureFaq = (data) => data.faq || [
   { q: `Is the ${featureLabel(data).toLowerCase()} free?`, a: PRICING_BLURB },
   { q: 'Do my players need an account?', a: 'No. GM/OS shares a player-facing view and the live battle map through a browser link — only you, the GM, need an account.' },
   { q: 'Which game systems does it work with?', a: "GM/OS is built around D&D 5e and the Lazy GM prep method, and its world, notes, maps, and player tools are system-agnostic — they work for most tabletop RPGs, plus custom entity types you define." },

@@ -8,6 +8,8 @@ import { LazyGMNotice, LAZY_GM } from '@/components/legal/LazyGMAttribution';
 import { createPageUrl } from '@/utils';
 import { Map, BookOpen, ExternalLink, Share2, List, Users, Calendar } from 'lucide-react';
 import ThemeToggle from '@/components/ui/ThemeToggle';
+import { useSeo } from '@/lib/useSeo';
+import { getStaticPage } from '@/lib/seoPages';
 
 const FEATURES = [
   {
@@ -84,6 +86,7 @@ const ATTRIBUTIONS = [
 ];
 
 export default function About() {
+  useSeo(getStaticPage('/About'));
   // Public page (license attributions must be readable without an account).
   const { isAuthenticated } = useAuth();
   const { hash } = useLocation();

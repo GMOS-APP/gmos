@@ -1,8 +1,8 @@
 /*
  * Public marketing design system ("A1 refined"): landing, features, compare
- * and the blog. Scoped under .mk so none of it leaks into the app. Fonts come
- * from the Google Fonts link in index.html (Archivo + JetBrains Mono); the
- * browser only downloads them on pages that use them.
+ * and the blog. Scoped under .mk so none of it leaks into the app. Fonts are
+ * self-hosted (@font-face in src/index.css, files in public/fonts/: Archivo +
+ * JetBrains Mono); the browser only downloads them on pages that use them.
  *
  * The accent follows the app's runtime accent (--accent-500, admin-themeable).
  */

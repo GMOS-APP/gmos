@@ -4,7 +4,7 @@ import MarketingShell, { MarketingCTA, SectionTitle } from '@/components/layout/
 import { PageHead, IndexList, Faq } from '@/components/marketing/PageParts';
 import PageNotFound from '@/lib/PageNotFound';
 import { useSeo } from '@/lib/useSeo';
-import { getComparison, COMPARISONS, PRICING_BLURB, SITE, comparisonFaq } from '@/lib/seoPages';
+import { getComparison, COMPARISONS, PRICING_BLURB, SITE, comparisonFaq, comparisonImage, ogAlt } from '@/lib/seoPages';
 
 /** @param {{ title: string, items: string[], mark: string, muted?: boolean }} props */
 function TradeOffs({ title, items, mark, muted = false }) {
@@ -35,6 +35,8 @@ export default function ComparisonPage() {
     title: data.metaTitle,
     description: data.metaDescription,
     path: `/compare/${data.slug}`,
+    image: comparisonImage(data),
+    imageAlt: ogAlt(data.h1),
     jsonLd: [
       {
         '@context': 'https://schema.org', '@type': 'FAQPage',
@@ -48,7 +50,7 @@ export default function ComparisonPage() {
         ],
       },
     ],
-  } : { title: 'Not found | GM/OS' });
+  } : { title: 'Not found | GM/OS', noindex: true });
 
   if (!data) return <PageNotFound />;
 

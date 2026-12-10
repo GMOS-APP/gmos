@@ -4,8 +4,11 @@ import { LazyGMNotice } from '@/components/legal/LazyGMAttribution';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import LegalShell, { H2, P, UL } from '@/components/layout/LegalShell';
+import { useSeo } from '@/lib/useSeo';
+import { getStaticPage } from '@/lib/seoPages';
 
 export default function Terms() {
+  useSeo(getStaticPage('/Terms'));
   return (
     <LegalShell title="Terms of Service" updated="December 10, 2026">
       <P>

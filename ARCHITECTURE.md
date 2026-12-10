@@ -22,6 +22,7 @@ server — the "backend" is Supabase plus a set of Deno edge functions.
   recharts, canvas-confetti, lucide-react (icons)
 - **Backend**: Supabase project `suofaewpbrzbixplwzvs` (us-east-1)
 - **Hosting**: Vercel (`gmos.app`), auto-deployed from `main` through CI; see §12
+- **Public-page SEO**: after `vite build`, `scripts/prerender-*.mjs` write per-route HTML (head tags, JSON-LD and the page text) for the marketing pages and blog; unknown URLs get a noindex shell. See "SEO & prerender" in `CLAUDE.md`.
 
 Language is **JavaScript with JSDoc** type-checking (not TypeScript) for app code;
 edge functions are TypeScript/Deno. `npm run typecheck` runs `tsc` over

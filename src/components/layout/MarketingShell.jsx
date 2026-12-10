@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { SrdNotice } from '@/components/legal/SrdNotice';
+import { SrdNotice, TrademarkNotice } from '@/components/legal/SrdNotice';
 import { LazyGMNotice } from '@/components/legal/LazyGMAttribution';
 import { Link, useLocation } from 'react-router-dom';
 import ThemeToggle from '@/components/ui/ThemeToggle';
@@ -14,7 +14,7 @@ import '@/components/marketing/marketing.css';
 const NAV = [
   { num: '01', label: 'Features', to: '/features', match: '/features' },
   { num: '02', label: 'Compare', to: '/compare', match: '/compare' },
-  { num: '03', label: 'Pricing', to: { pathname: '/', hash: '#pricing' }, match: null },
+  { num: '03', label: 'Pricing', to: '/pricing', match: '/pricing' },
   { num: '04', label: 'Field notes', to: '/blog', match: '/blog' },
 ];
 
@@ -132,6 +132,7 @@ export default function MarketingShell({ children, width = 'default' }) {
           <nav aria-label="Footer" className="mk-label" style={{ marginTop: 36, paddingTop: 16, borderTop: '1px solid var(--mk-rule)', display: 'flex', gap: '4px 24px', flexWrap: 'wrap', fontSize: 11, letterSpacing: '0.08em' }}>
             <Link to="/features" className="mk-monolink" style={{ textDecoration: 'none' }}>Features</Link>
             <Link to="/compare" className="mk-monolink" style={{ textDecoration: 'none' }}>Compare</Link>
+            <Link to="/pricing" className="mk-monolink" style={{ textDecoration: 'none' }}>Pricing</Link>
             <Link to="/blog" className="mk-monolink" style={{ textDecoration: 'none' }}>Field notes</Link>
             <Link to="/Help" className="mk-monolink" style={{ textDecoration: 'none' }}>User manual</Link>
             <Link to="/About" className="mk-monolink" style={{ textDecoration: 'none' }}>About &amp; Attributions</Link>
@@ -144,6 +145,9 @@ export default function MarketingShell({ children, width = 'default' }) {
             <SrdNotice linkClassName="underline underline-offset-2 break-all" />{' '}
             <Link to="/About#attributions" className="underline underline-offset-2">All attributions</Link>
           </p>
+          <div className="mk-muted" style={{ margin: '10px 0 0', fontSize: 12, lineHeight: 1.6, maxWidth: 760 }}>
+            <TrademarkNotice showNamed className="m-0" />
+          </div>
         </div>
       </footer>
     </div>

@@ -3,7 +3,7 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClientInstance } from '@/lib/query-client'
 import NavigationTracker from '@/lib/NavigationTracker'
 import { pagesConfig } from './pages.config'
-import { BrowserRouter as Router, Route, Routes, useNavigate } from 'react-router-dom';
+import { BrowserRouter as Router, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { UpgradeProvider } from '@/components/billing/UpgradeProvider';
 import { consumeNext } from '@/lib/postLogin';
 import { Suspense, lazy, useEffect } from 'react';
@@ -24,6 +24,7 @@ const CompareHub = lazy(() => import('@/pages/CompareHub'));
 const ComparisonPage = lazy(() => import('@/pages/ComparisonPage'));
 const FeaturesHub = lazy(() => import('@/pages/FeaturesHub'));
 const FeaturePage = lazy(() => import('@/pages/FeaturePage'));
+const Pricing = lazy(() => import('@/pages/Pricing'));
 import AccentSync from '@/lib/AccentSync';
 import ChangelogDialog from '@/components/layout/ChangelogDialog';
 import EasterEggHost from '@/components/easter/EasterEggHost';
@@ -44,6 +45,7 @@ const LayoutWrapper = ({ children, currentPageName }) => Layout ?
 
 const AuthenticatedApp = () => {
   const { isAuthenticated, isLoadingAuth } = useAuth();
+  const { pathname } = useLocation();
 
   if (isLoadingAuth) {
     return (
@@ -54,7 +56,12 @@ const AuthenticatedApp = () => {
   }
 
   if (!isAuthenticated) {
-    return <LandingPage />;
+    // Signed out, "/" and the member pages (deep links that send you to sign in)
+    // show the landing page; any other URL is a real not-found, not a copy of
+    // the homepage (which crawlers would treat as a soft 404).
+    const first = pathname.replace(/^\/+/, '').split('/')[0].toLowerCase();
+    const known = first === '' || Object.keys(Pages).some((k) => k.toLowerCase() === first);
+    return known ? <LandingPage /> : <PageNotFound />;
   }
 
   return (
@@ -126,6 +133,7 @@ function App() {
                 <Route path="/compare/:slug" element={<ComparisonPage />} />
                 <Route path="/features" element={<FeaturesHub />} />
                 <Route path="/features/:slug" element={<FeaturePage />} />
+                <Route path="/pricing" element={<Pricing />} />
                 <Route path="/login" element={<Login />} />
                 <Route path="/admin/*" element={<AdminConsole />} />
                 <Route path="/*" element={<AuthenticatedApp />} />

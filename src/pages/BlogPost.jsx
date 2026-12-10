@@ -74,7 +74,7 @@ export default function BlogPost() {
         ],
       },
     ],
-  } : { title: 'GM/OS Blog', path: `/blog/${slug}` });
+  } : { title: 'GM/OS Blog', path: `/blog/${slug}`, noindex: notes !== null });
 
   const read = post ? readingLabel(post.body) : '';
 

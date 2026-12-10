@@ -4,6 +4,8 @@ import AccountMenu from '@/components/layout/AccountMenu';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import useDocumentTitle from '@/lib/useDocumentTitle';
+import { useSeo } from '@/lib/useSeo';
+import { getStaticPage } from '@/lib/seoPages';
 import { useWindowManager } from '@/lib/WindowManager';
 import { Search, Rocket, FolderOpen, Monitor, Command, Boxes, Network,
   Map as MapIcon, CalendarClock, Dices, Share2, UserCog, Sparkles, X,
@@ -603,6 +605,8 @@ export default function Help() {
   // contents links scroll the window rather than the page.
   const inWindow = !!useWindowManager();
   useDocumentTitle(inWindow ? undefined : 'User manual');
+  const seo = getStaticPage('/Help');
+  useSeo({ ...seo, enabled: !inWindow });
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
 

@@ -13,8 +13,8 @@ export default function FeaturesHub() {
     <MarketingShell>
       <PageHead
         crumbs={[{ label: 'GM/OS', to: '/' }, { label: 'Features' }]}
-        title="Game master tools, all in one place"
-        lede="GM/OS bundles the dungeon master tools you would otherwise juggle across half a dozen tabs — worldbuilding, prep, and everything you need at the table."
+        title={FEATURES_HUB.h1}
+        lede={FEATURES_HUB.lede}
         ctaLocation="features_hub"
       />
       <figure style={{ margin: '48px 0 0' }}>

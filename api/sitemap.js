@@ -13,7 +13,7 @@ import { COMPARISONS, FEATURE_PAGES } from '../src/lib/seoPages.js';
 
 const STATIC = [
   '/', '/blog', '/Help', '/About', '/PrivacyPolicy', '/Terms',
-  '/features', '/compare',
+  '/features', '/compare', '/pricing',
   ...FEATURE_PAGES.map((f) => `/features/${f.slug}`),
   ...COMPARISONS.map((c) => `/compare/${c.slug}`),
 ];

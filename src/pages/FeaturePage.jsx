@@ -5,7 +5,8 @@ import { PageHead, IndexList, Faq, Specs } from '@/components/marketing/PagePart
 import Shot, { hasShot } from '@/components/marketing/Shot';
 import PageNotFound from '@/lib/PageNotFound';
 import { useSeo } from '@/lib/useSeo';
-import { getFeaturePage, PRICING_BLURB, SITE, featureFaq, featureLabel } from '@/lib/seoPages';
+import { LazyGMNotice } from '@/components/legal/LazyGMAttribution';
+import { getFeaturePage, PRICING_BLURB, SITE, featureFaq, featureLabel, featureImage, ogAlt } from '@/lib/seoPages';
 
 // Renders a single feature landing page (e.g. /features/initiative-tracker) from
 // the shared seoPages data. Public, pre-auth, prerendered for SEO at build.
@@ -19,6 +20,8 @@ export default function FeaturePage() {
     title: data.metaTitle,
     description: data.metaDescription,
     path: `/features/${data.slug}`,
+    image: featureImage(data),
+    imageAlt: ogAlt(data.h1),
     jsonLd: [
       {
         '@context': 'https://schema.org', '@type': 'FAQPage',
@@ -32,7 +35,7 @@ export default function FeaturePage() {
         ],
       },
     ],
-  } : { title: 'Not found | GM/OS' });
+  } : { title: 'Not found | GM/OS', noindex: true });
 
   if (!data) return <PageNotFound />;
 
@@ -60,6 +63,15 @@ export default function FeaturePage() {
         <p className="mk-mono mk-muted" style={{ margin: '16px 0 0', fontSize: 12, lineHeight: 1.6 }}>{PRICING_BLURB}</p>
       </section>
 
+      {(data.sections || []).map((sec) => (
+        <section key={sec.title} style={{ marginTop: 64 }}>
+          <h2 className="mk-h3" style={{ fontSize: 24 }}>{sec.title}</h2>
+          {sec.paragraphs.map((p) => (
+            <p key={p} className="mk-body" style={{ margin: '12px 0 0', fontSize: 17, lineHeight: 1.6, maxWidth: 760 }}>{p}</p>
+          ))}
+        </section>
+      ))}
+
       <section style={{ marginTop: 64 }}>
         <SectionTitle num="02">Questions</SectionTitle>
         <Faq items={faq} />
@@ -70,6 +82,12 @@ export default function FeaturePage() {
           <SectionTitle num="03">Related tools</SectionTitle>
           <IndexList items={related.map((f) => ({ to: `/features/${f.slug}`, title: featureLabel(f) }))} />
         </section>
+      )}
+
+      {data.credit === 'lazygm' && (
+        <p className="mk-muted" style={{ margin: '48px 0 0', fontSize: 13, lineHeight: 1.6, maxWidth: 760 }}>
+          <LazyGMNotice linkClassName="underline underline-offset-2" />
+        </p>
       )}
 
       <MarketingCTA />
