@@ -114,8 +114,19 @@ function dispatch(action) {
   });
 }
 
+// The same message twice in a row (e.g. the read-only notice from the data layer
+// and a page's own "Couldn't save" toast carrying that error's text) shows once.
+let lastDescription = null;
+let lastShownAt = 0;
+
 function toast({ ...props }) {
   const id = genId();
+
+  const now = Date.now();
+  if (typeof props.description === 'string' && props.description === lastDescription && now - lastShownAt < 4000) {
+    return { id, dismiss: () => {}, update: () => {} };
+  }
+  if (typeof props.description === 'string') { lastDescription = props.description; lastShownAt = now; }
 
   const update = (props) =>
     dispatch({

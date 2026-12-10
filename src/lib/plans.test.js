@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { isCampaignLimitError, PAID_TIERS, FREE_CAMPAIGN_LIMIT } from './plans'
+import { isCampaignLimitError, PAID_TIERS, FREE_CAMPAIGN_LIMIT, readOnlyState } from './plans'
 import { PRICING_BLURB } from './seoPages'
 
 describe('isCampaignLimitError', () => {
@@ -24,5 +24,28 @@ describe('pricing consistency', () => {
   })
   it('SEO pricing copy matches the checkout tiers', () => {
     for (const tier of PAID_TIERS) expect(PRICING_BLURB).toContain(tier.price)
+  })
+})
+
+describe('readOnlyState', () => {
+  const own = (id) => ({ id, is_demo: false })
+  const demo = { id: 'demo', is_demo: true }
+  it('locks every own campaign when a Free account is over the limit', () => {
+    const s = readOnlyState('free', [own('a'), own('b'), demo])
+    expect(s.over).toBe(true)
+    expect(s.count).toBe(2)
+    expect(s.toDelete).toBe(1)
+    expect([...s.lockedIds].sort()).toEqual(['a', 'b'])
+    expect(s.lockedIds.has('demo')).toBe(false)
+  })
+  it('does not lock at or under the limit, or on a paid plan', () => {
+    expect(readOnlyState('free', [own('a'), demo]).over).toBe(false)
+    expect(readOnlyState('free', []).over).toBe(false)
+    expect(readOnlyState('monthly', [own('a'), own('b'), own('c')]).lockedIds.size).toBe(0)
+    expect(readOnlyState('lifetime', [own('a'), own('b')]).over).toBe(false)
+  })
+  it('treats a missing plan as Free', () => {
+    expect(readOnlyState(undefined, [own('a'), own('b')]).over).toBe(true)
+    expect(readOnlyState(null, null).over).toBe(false)
   })
 })

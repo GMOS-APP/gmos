@@ -69,7 +69,10 @@ export default function PlayerBattleMap({ token, onHasMap }) {
     const next = tokensRef.current.map((t) => (t.id === id ? { ...t, x, y } : t));
     setTokens(next);
     channel.sendMove(id, x, y);
-    supabase.functions.invoke('battle-map', { body: { token, action: 'move', mapId: map.id, tokenId: id, x, y } }).catch(() => {});
+    supabase.functions.invoke('battle-map', { body: { token, action: 'move', mapId: map.id, tokenId: id, x, y } })
+      // Refused (read-only campaign): snap tokens back to the saved positions.
+      .then(({ error }) => { if (error) load(); })
+      .catch(() => {});
   };
   const onPing = (x, y) => {
     const p = { id: `p_${Date.now().toString(36)}`, x, y, color: '#22d3ee' };

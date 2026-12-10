@@ -23,7 +23,8 @@ import { DEFAULT_SYSTEM_ID, SYSTEMS } from '@/lib/systems';
 import { useEntityTypes, systemDefaultTypeKeys } from '@/lib/entityTypes';
 import UpgradeModal from '@/components/billing/UpgradeModal';
 import BetaBadge from '@/components/common/BetaBadge';
-import { FREE_CAMPAIGN_LIMIT, isCampaignLimitError } from '@/lib/plans';
+import { FREE_CAMPAIGN_LIMIT, isCampaignLimitError, readOnlyState } from '@/lib/plans';
+import ReadOnlyBanner from '@/components/billing/ReadOnlyBanner';
 import { useToast } from '@/components/ui/use-toast';
 import { greeting, displayName, pickResume, buildActivity, checklist } from '@/lib/welcome';
 import { useWelcomeData } from '@/components/welcome/useWelcomeData';
@@ -53,7 +54,7 @@ export default function CampaignList() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { user, isPlus } = useAuth();
+  const { user, isPlus, plan } = useAuth();
   const [showCreate, setShowCreate] = useState(false);
   const [showUpgrade, setShowUpgrade] = useState(false);
   const [form, setForm] = useState({ name: '', background: '', setting: '', hook: '', system: DEFAULT_SYSTEM_ID });
@@ -135,6 +136,8 @@ export default function CampaignList() {
     handleLoadDemo();
   };
   const atFreeLimit = !isPlus && realCampaignCount >= FREE_CAMPAIGN_LIMIT;
+  // Over the limit (e.g. after a plan ends): every own campaign is read-only.
+  const readOnly = useMemo(() => readOnlyState(plan, campaigns), [plan, campaigns]);
   const handleNewCampaign = () => (atFreeLimit ? setShowUpgrade(true) : setShowCreate(true));
 
   // Welcome screen: resume card, activity feed and getting-started checklist.
@@ -187,6 +190,12 @@ export default function CampaignList() {
         <PlusPill source="home" />
         <AccountMenu />
       </div>
+
+      {readOnly.over && (
+        <div className="w-full max-w-6xl mb-6 rounded-lg overflow-hidden border border-amber-500/40 [&>[data-read-only-banner]]:border-b-0">
+          <ReadOnlyBanner state={readOnly} />
+        </div>
+      )}
 
       {/* Hero */}
       <div className="text-center mb-8 sm:mb-10 max-w-xl">
@@ -305,6 +314,7 @@ export default function CampaignList() {
                     exporting={exportingId === c.id}
                     onExport={handleExport}
                     onDelete={(id) => deleteMutation.mutate(id)}
+                    readOnly={readOnly.lockedIds.has(c.id)}
                   />
                 </motion.div>
               ))}

@@ -8,7 +8,7 @@ import QuickNoteInput from '@/components/session/QuickNoteInput';
 import { useCampaignEntityTypes } from '@/lib/entityTypes';
 import { useWindowManager, paramsOf } from '@/lib/WindowManager';
 
-export default function QuickCapture({ campaignId, open, onOpenChange }) {
+export default function QuickCapture({ campaignId, open, onOpenChange, readOnly = false }) {
   const cardRef = useRef(null);
   const navigate = useNavigate();
   const wm = useWindowManager();
@@ -56,7 +56,8 @@ export default function QuickCapture({ campaignId, open, onOpenChange }) {
     },
   });
 
-  if (!campaignId) return null;
+  // Read-only campaign (Free account over the limit): no quick capture.
+  if (!campaignId || readOnly) return null;
 
   function handleSelect(type) {
     onOpenChange(false);

@@ -91,6 +91,7 @@ const SECTIONS = [
           ] },
           { type: 'p', text: 'Everything except the name is optional and can be edited later in Settings. Click Create and you land on the new campaign\'s dashboard.' },
           { type: 'tip', text: 'The free plan includes one campaign of your own. The demo does not count toward it. GM/OS+ removes the limit.' },
+          { type: 'p', text: 'If a GM/OS+ plan or trial ends while you have more campaigns than the free plan allows, all of them become read-only: you can open, export and delete them, but not edit them, and your players’ Player View stays up. Upgrade, or delete campaigns down to one, to edit again. The demo isn’t affected.' },
         ],
       },
       {

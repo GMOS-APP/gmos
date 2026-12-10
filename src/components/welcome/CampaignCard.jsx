@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { MoreHorizontal, Trash2, Download } from 'lucide-react';
+import { MoreHorizontal, Trash2, Download, Lock } from 'lucide-react';
 import { createPageUrl } from '@/utils';
 import { cn } from '@/lib/utils';
 import * as menuUI from '@/components/ui/dropdown-menu';
@@ -10,9 +10,9 @@ const { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger
 
 /**
  * One campaign on the welcome screen (moved unchanged from CampaignList).
- * @param {{ c: any, exporting: boolean, onExport: (e: any, c: any) => void, onDelete: (id: string) => void }} props
+ * @param {{ c: any, exporting: boolean, onExport: (e: any, c: any) => void, onDelete: (id: string) => void, readOnly?: boolean }} props
  */
-export default function CampaignCard({ c, exporting, onExport, onDelete }) {
+export default function CampaignCard({ c, exporting, onExport, onDelete, readOnly = false }) {
   return (
     <Link
       to={createPageUrl('CampaignDashboard') + `?id=${c.id}`}
@@ -60,6 +60,12 @@ export default function CampaignCard({ c, exporting, onExport, onDelete }) {
           {c.is_demo && (
             <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-500 border border-zinc-300 dark:border-zinc-700 shrink-0">
               Demo
+            </span>
+          )}
+          {readOnly && (
+            <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/40 shrink-0">
+              <Lock className="w-2.5 h-2.5" aria-hidden="true" />
+              Read-only
             </span>
           )}
         </div>
