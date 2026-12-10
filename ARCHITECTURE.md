@@ -149,8 +149,9 @@ windows** on a "desktop"; on **mobile** they render full-screen.
 ## 6. Supabase backend
 
 **Client**: `src/api/supabaseClient.js` — `createClient(url, anonKey)`. Both are
-`.trim()`'d (see Gotchas). Auth in `src/lib/AuthContext.jsx` (Google OAuth +
-email/password; email signups are currently disabled).
+`.trim()`'d (see Gotchas). Auth in `src/lib/AuthContext.jsx` (OAuth only: Google
+and Discord; each button shows once Supabase reports the provider enabled, see
+`src/lib/authProviders.js`).
 
 **Data access**: `src/api/entities.js` exposes a generic `createEntityAPI(table)`
 with `list/filter/create/update/delete` (auto-sets `created_by` on create). Named
@@ -278,7 +279,7 @@ Automated: `npm run verify` (lint → typecheck ratchet → vitest → migration
 Validate by running the app and observing the surface that changed. Pattern used
 throughout:
 - Build + run; drive the changed surface (click/keyboard/HTTP) and capture output.
-- For **auth-gated UI** (Google-only OAuth can't be driven headless): render the
+- For **auth-gated UI** (OAuth sign-in can't be driven headless): render the
   target component from `App.jsx`'s **unauthenticated branch** as a throwaway
   `__Harness`, seed the React Query cache / `window.history` query params, and
   drive it with a headless browser. Tear the harness down before shipping

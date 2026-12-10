@@ -62,7 +62,7 @@ The UI takes its visual language from Teenage Engineering hardware (the K.O. II 
 | Forms | React Hook Form + Zod |
 | UI | Tailwind CSS, shadcn/ui (Radix UI), Framer Motion, cmdk |
 | Backend | Supabase (auth, PostgreSQL, storage) |
-| Auth | Supabase Auth — Google OAuth + email/password |
+| Auth | Supabase Auth — Google and Discord OAuth |
 | Edge Functions | TypeScript/Deno on Supabase |
 | External Data | Open5e API (monsters, magic items, spells), D&D Beyond |
 | Deployment | Vercel (app) + Supabase (DB, edge functions), fully automated from `main` |

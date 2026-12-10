@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import D20AccountControls from '@/components/d20/D20AccountControls';
 import { useD20Availability } from '@/lib/useD20';
+import { providerLabel } from '@/lib/authProviders';
 
 function Section({ icon: Icon, title, description, children }) {
   return (
@@ -162,12 +163,12 @@ export default function AccountSettings() {
           <div className="flex items-center justify-between gap-3">
             <span className="text-sm text-zinc-800 dark:text-zinc-200 truncate">{user?.email}</span>
             <span className="text-[11px] font-medium px-2 py-0.5 rounded-full border border-zinc-200 dark:border-zinc-700 text-zinc-500 dark:text-zinc-400 capitalize flex-shrink-0">
-              {provider === 'google' ? 'Google sign-in' : 'Email & password'}
+              {provider === 'email' ? 'Email & password' : `${providerLabel(provider)} sign-in`}
             </span>
           </div>
-          {provider === 'google' && (
+          {provider !== 'email' && (
             <p className="text-xs text-zinc-500 dark:text-zinc-500 mt-2">
-              Your email and sign-in are managed by Google. Change them in your Google account.
+              Your email and sign-in are managed by {providerLabel(provider)}. Change them in your {providerLabel(provider)} account.
             </p>
           )}
         </Section>
