@@ -3,6 +3,7 @@ import MapCredit from '@/components/legal/MapCredit';
 import { usePageParams } from '@/lib/usePageParams';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { CampaignMap as CampaignMapEntity, WorldEntity, UploadFile } from '@/api/entities';
+import { UPLOAD_ACCEPT } from '@/lib/uploads';
 import {
   Plus, Pencil, Check, Trash2, Upload, Map, ChevronLeft, ImageOff, BookImage,
 } from 'lucide-react';
@@ -110,10 +111,16 @@ export default function CampaignMap() {
   const handleUpload = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    e.target.value = '';
     setUploading(true);
-    const { file_url } = await UploadFile({ file });
-    setNewMapForm(f => ({ ...f, image_url: file_url }));
-    setUploading(false);
+    try {
+      const { file_url } = await UploadFile({ file });
+      setNewMapForm(f => ({ ...f, image_url: file_url }));
+    } catch (err) {
+      alert(err?.message || 'Upload failed');
+    } finally {
+      setUploading(false);
+    }
   };
 
   const openDetail = (mapId) => {
@@ -432,7 +439,7 @@ export default function CampaignMap() {
                 >
                   {uploading ? '...' : <Upload className="w-4 h-4" />}
                 </Button>
-                <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleUpload} />
+                <input ref={fileRef} type="file" accept={UPLOAD_ACCEPT} className="hidden" onChange={handleUpload} />
               </div>
               {newMapForm.image_url && (
                 <img

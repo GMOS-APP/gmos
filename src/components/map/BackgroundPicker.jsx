@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { UploadFile } from '@/api/entities';
+import { UPLOAD_ACCEPT } from '@/lib/uploads';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Upload, Link2, Loader2, Map } from 'lucide-react';
 import DysonLogosImporter from './DysonLogosImporter';
@@ -36,7 +37,7 @@ export default function BackgroundPicker({ open, onOpenChange, onSelect }) {
 
         <label className="inline-flex items-center justify-center gap-1.5 text-sm px-3 py-2 rounded-md bg-amber-500 hover:bg-amber-400 text-zinc-950 font-medium cursor-pointer">
           {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />} Upload an image
-          <input type="file" accept="image/*" className="hidden" onChange={onFile} />
+          <input type="file" accept={UPLOAD_ACCEPT} className="hidden" onChange={onFile} />
         </label>
 
         <div className="flex items-center gap-2 my-1">

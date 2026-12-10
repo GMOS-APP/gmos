@@ -1,10 +1,13 @@
 // delete-account — Right to erasure / "right to be forgotten" (GDPR Art. 17,
 // CCPA, LGPD). Permanently and irreversibly deletes the authenticated user's
-// content across every table, their profile row, and their Supabase Auth
-// identity. Requires an explicit confirmation in the body as defence in depth.
+// content across every table (campaigns and everything in them, including
+// battle maps, party inventory and player notes), their uploaded images, the
+// feedback they sent, the newsletter sign-up for their email, their profile
+// row, and their Supabase Auth identity (Ask D20 usage rows go with it through
+// on delete cascade). Requires an explicit confirmation in the body as defence in depth.
 // Best-effort cancels a Stripe subscription if one is on file and a Stripe key
 // is configured.
-import { createClient } from 'npm:@supabase/supabase-js@2';
+import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
 
 const ALLOWED_ORIGINS = ['https://gmos.app', 'https://gm-os.app', 'https://gamemasteros.com', 'https://trisdenc.github.io'];
 const isAllowedOrigin = (o: string | null): o is string =>
@@ -28,6 +31,46 @@ const DELETE_ORDER = [
   'world_entities', 'sessions', 'relationships', 'campaign_maps',
   'quick_notes', 'random_tables', 'entity_types', 'campaigns',
 ];
+// Campaign content players can add through the share link (created_by is empty
+// then). Deleting the campaigns cascades to these too; they're deleted by
+// campaign first so the counts are reported.
+const CAMPAIGN_TABLES = ['battle_maps', 'party_inventory', 'player_notes'];
+
+// An ilike pattern that matches the email itself (LIKE wildcards in it become
+// single-character wildcards); only exact case-insensitive matches are deleted.
+const emailPattern = (email: string) => email.replace(/[\\%*]/g, '_');
+
+/**
+ * Deletes the user's files in the 'uploads' bucket: their "<user id>/" folder
+ * and older root-level files they uploaded (owner_id), found through the
+ * service-role-only public.user_upload_objects(). If that lookup isn't there,
+ * falls back to listing their folder; root-level files can't be found that way.
+ */
+async function deleteUploads(admin: SupabaseClient, userId: string): Promise<number> {
+  let removed = 0;
+  let previous = '';
+  for (let round = 0; round < 200; round++) {
+    let names: string[];
+    const { data, error } = await admin.rpc('user_upload_objects', { p_user: userId }).range(0, 999);
+    if (!error) {
+      names = ((data || []) as Array<{ name: string }>).map((o) => o.name);
+    } else {
+      const { data: files, error: listError } = await admin.storage.from('uploads').list(userId, { limit: 1000 });
+      if (listError) throw new Error(`Failed listing uploads: ${listError.message}`);
+      names = (files || []).map((f: { name: string }) => `${userId}/${f.name}`);
+    }
+    if (!names.length) return removed;
+    const key = names.join('\n');
+    if (key === previous) throw new Error('Failed deleting uploads: files are still there');
+    previous = key;
+    for (let i = 0; i < names.length; i += 100) {
+      const { error: removeError } = await admin.storage.from('uploads').remove(names.slice(i, i + 100));
+      if (removeError) throw new Error(`Failed deleting uploads: ${removeError.message}`);
+    }
+    removed += names.length;
+  }
+  throw new Error('Failed deleting uploads: too many files');
+}
 
 Deno.serve(async (req) => {
   const CORS_HEADERS = cors(req.headers.get('Origin'));
@@ -52,6 +95,11 @@ Deno.serve(async (req) => {
     }
 
     const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+    const deleted: Record<string, number> = {};
+
+    // Uploaded files first: if storage fails, nothing else has been touched and
+    // the user can simply try again.
+    deleted.uploads = await deleteUploads(admin, user.id);
 
     // Best-effort: cancel a Stripe subscription so billing stops on erasure.
     let stripe_cancelled = false;
@@ -71,11 +119,41 @@ Deno.serve(async (req) => {
     }
 
     // Delete all content this user owns.
-    const deleted: Record<string, number> = {};
+    const { data: owned, error: ownedError } = await admin.from('campaigns').select('id').eq('created_by', user.id);
+    if (ownedError) throw new Error(`Failed reading campaigns: ${ownedError.message}`);
+    const campaignIds = (owned || []).map((c: { id: string }) => c.id);
+    for (const table of CAMPAIGN_TABLES) {
+      if (!campaignIds.length) { deleted[table] = 0; continue; }
+      const { data, error } = await admin.from(table).delete().in('campaign_id', campaignIds).select('id');
+      if (error) throw new Error(`Failed deleting ${table}: ${error.message}`);
+      deleted[table] = data?.length ?? 0;
+    }
     for (const table of DELETE_ORDER) {
       const { data, error } = await admin.from(table).delete().eq('created_by', user.id).select('id');
       if (error) throw new Error(`Failed deleting ${table}: ${error.message}`);
       deleted[table] = data?.length ?? 0;
+    }
+
+    // Feedback and bug reports the user sent.
+    {
+      const { data, error } = await admin.from('feedback').delete().eq('created_by', user.id).select('id');
+      if (error) throw new Error(`Failed deleting feedback: ${error.message}`);
+      deleted.feedback = data?.length ?? 0;
+    }
+
+    // Newsletter sign-up for the account's email (exact, case-insensitive match).
+    const email = (user.email || '').trim().toLowerCase();
+    deleted.newsletter_subscribers = 0;
+    if (email) {
+      const { data: subs, error } = await admin.from('newsletter_subscribers').select('id, email')
+        .ilike('email', emailPattern(email));
+      if (error) throw new Error(`Failed reading newsletter_subscribers: ${error.message}`);
+      const ids = (subs || []).filter((s: { email: string }) => s.email.trim().toLowerCase() === email).map((s: { id: string }) => s.id);
+      if (ids.length) {
+        const { error: delError } = await admin.from('newsletter_subscribers').delete().in('id', ids);
+        if (delError) throw new Error(`Failed deleting newsletter_subscribers: ${delError.message}`);
+        deleted.newsletter_subscribers = ids.length;
+      }
     }
 
     // Delete the profile row.

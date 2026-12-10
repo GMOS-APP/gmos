@@ -11,6 +11,10 @@
 // - The caller must have opted in (user_metadata.d20_consent_at).
 // - One d20_usage row per ask (token counts only, never prompt or reply text),
 //   written with the service role; it drives the monthly cap and burst limit.
+//   The row is reserved as 'pending' before the model is called and counted by
+//   both checks, so parallel asks can't all slip through; it gets its tokens and
+//   final status when the ask ends. A pending row left by a crash stops counting
+//   for the burst limit after a minute and for the monthly cap after 15 minutes.
 // - "propose_*" tools are never run here: they stream to the browser as cards,
 //   and only the GM's click turns one into campaign data.
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
@@ -41,6 +45,7 @@ const DEFAULTS: Settings = { d20_access: 'admins', d20_model: 'claude-haiku-5-5'
 const MODES = ['chat', 'npc', 'encounter', 'ideas', 'names', 'strong_start', 'debrief'] as const;
 type Mode = typeof MODES[number];
 const BURST_LIMIT = 6; // asks per minute
+const STALE_PENDING_MS = 15 * 60_000; // a 'pending' usage row older than this is a crashed ask
 const MAX_ROUNDS = 4; // lookup rounds per ask
 const MAX_MESSAGE = 2000;
 const MAX_HISTORY = 10;
@@ -453,8 +458,24 @@ Deno.serve(async (req) => {
     const monthStart = new Date();
     monthStart.setUTCDate(1);
     monthStart.setUTCHours(0, 0, 0, 0);
-    const { count: usedCount } = await admin.from('d20_usage').select('id', { count: 'exact', head: true })
-      .eq('user_id', user.id).neq('status', 'error').gte('created_at', monthStart.toISOString());
+    // Asks this month: everything except errors and pending rows left by a crash.
+    // With upTo, only rows up to that id (the caller's own reserved row).
+    const countMonth = (upTo?: number) => {
+      const stale = new Date(Date.now() - STALE_PENDING_MS).toISOString();
+      let q = admin.from('d20_usage').select('id', { count: 'exact', head: true })
+        .eq('user_id', user.id).neq('status', 'error').gte('created_at', monthStart.toISOString())
+        .or(`status.neq.pending,created_at.gte."${stale}"`);
+      if (upTo != null) q = q.lte('id', upTo);
+      return q;
+    };
+    // Asks in the last minute, whatever their status.
+    const countBurst = (upTo?: number) => {
+      let q = admin.from('d20_usage').select('id', { count: 'exact', head: true })
+        .eq('user_id', user.id).gte('created_at', new Date(Date.now() - 60_000).toISOString());
+      if (upTo != null) q = q.lte('id', upTo);
+      return q;
+    };
+    const { count: usedCount } = await countMonth();
     const used = usedCount || 0;
 
     if (body.action === 'status') {
@@ -465,8 +486,7 @@ Deno.serve(async (req) => {
     if (plusOnly) return fail(403, 'plus_only', 'Ask D20 is part of GM/OS+.', { plus: false });
     if (!consented) return fail(403, 'consent', 'Turn on D20 first.');
     if (used >= limit) return fail(429, 'quota', 'That\'s all of this month\'s asks.', { used, limit, plus: isPlus });
-    const { count: recent } = await admin.from('d20_usage').select('id', { count: 'exact', head: true })
-      .eq('user_id', user.id).gte('created_at', new Date(Date.now() - 60_000).toISOString());
+    const { count: recent } = await countBurst();
     if ((recent || 0) >= BURST_LIMIT) return fail(429, 'slow_down', 'D20 needs a breather. Try again in a minute.');
     if (!apiKey) return fail(503, 'not_configured', 'D20 isn\'t set up yet.');
 
@@ -557,15 +577,51 @@ Deno.serve(async (req) => {
     const effort = mode === 'encounter' || mode === 'debrief' ? 'medium' : 'low';
     const anthropic = new Anthropic({ apiKey });
 
+    // Reserve this ask before calling the model, then recount up to the reserved
+    // row: asks sent at the same time each see the others, so only the ones that
+    // fit go ahead. If the reservation fails (for example the database doesn't
+    // allow 'pending' yet), fall back to writing the row at the end as before.
+    const { data: reserved, error: reserveError } = await admin.from('d20_usage')
+      .insert({ user_id: user.id, campaign_id: campaignId, mode, model, status: 'pending' })
+      .select('id').single();
+    if (reserveError) console.error('d20-assist', 'reserve', reserveError.message);
+    const usageId: number | null = reserveError || !reserved ? null : Number(reserved.id);
+    let usedNow = used + 1;
+    if (usageId != null) {
+      const [{ count: monthCount }, { count: burstCount }] = await Promise.all([countMonth(usageId), countBurst(usageId)]);
+      usedNow = Math.max(monthCount || 0, 1);
+      if (usedNow > limit || (burstCount || 0) > BURST_LIMIT) {
+        await admin.from('d20_usage').delete().eq('id', usageId);
+        return usedNow > limit
+          ? fail(429, 'quota', 'That\'s all of this month\'s asks.', { used: Math.min(usedNow - 1, limit), limit, plus: isPlus })
+          : fail(429, 'slow_down', 'D20 needs a breather. Try again in a minute.');
+      }
+    }
+
     const enc = new TextEncoder();
+    // Set when the browser goes away: the current model call is stopped and the
+    // ask still counts (it was made), instead of being logged as an error.
+    let closed = false;
+    let current: { abort: () => void } | null = null;
     const stream = new ReadableStream({
+      cancel() {
+        closed = true;
+        current?.abort();
+      },
       async start(controller) {
-        const send = (event: string, data: unknown) =>
-          controller.enqueue(enc.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`));
+        const send = (event: string, data: unknown) => {
+          if (closed) return;
+          try {
+            controller.enqueue(enc.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`));
+          } catch {
+            closed = true;
+          }
+        };
         const usage = { input: 0, output: 0, cache_read: 0, cache_write: 0 };
         let status = 'ok';
         try {
           for (let round = 0; round <= MAX_ROUNDS; round++) {
+            if (closed) break;
             const s = anthropic.messages.stream({
               model,
               max_tokens: mode === 'debrief' ? 8000 : 4000,
@@ -575,6 +631,7 @@ Deno.serve(async (req) => {
               output_config: { effort },
               messages,
             });
+            current = s;
             s.on('text', (d) => send('text', { d }));
             const msg = await s.finalMessage();
             usage.input += msg.usage.input_tokens || 0;
@@ -616,33 +673,39 @@ Deno.serve(async (req) => {
             messages.push({ role: 'user', content: results });
           }
         } catch (err) {
-          status = 'error';
-          let code = 'failed';
-          if (err instanceof Anthropic.RateLimitError || err instanceof Anthropic.InternalServerError) code = 'busy';
-          else if (err instanceof Anthropic.AuthenticationError || err instanceof Anthropic.PermissionDeniedError) code = 'not_configured';
-          else if (err instanceof Anthropic.APIError) code = 'upstream';
-          console.error('d20-assist', code, err instanceof Error ? err.message : String(err));
-          send('error', {
-            code,
-            message: code === 'busy' ? 'D20 is swamped right now. Try again in a moment.'
-              : code === 'not_configured' ? 'D20 isn\'t set up yet.'
-              : 'D20 dropped the dice. Try again.',
-          });
+          // If the browser left mid-answer and the call was stopped, the ask was
+          // made, so it counts (status stays 'ok') and there is no one to tell.
+          if (!closed) {
+            status = 'error';
+            let code = 'failed';
+            if (err instanceof Anthropic.RateLimitError || err instanceof Anthropic.InternalServerError) code = 'busy';
+            else if (err instanceof Anthropic.AuthenticationError || err instanceof Anthropic.PermissionDeniedError) code = 'not_configured';
+            else if (err instanceof Anthropic.APIError) code = 'upstream';
+            console.error('d20-assist', code, err instanceof Error ? err.message : String(err));
+            send('error', {
+              code,
+              message: code === 'busy' ? 'D20 is swamped right now. Try again in a moment.'
+                : code === 'not_configured' ? 'D20 isn\'t set up yet.'
+                : 'D20 dropped the dice. Try again.',
+            });
+          }
         }
 
-        await admin.from('d20_usage').insert({
-          user_id: user.id,
-          campaign_id: campaignId,
-          mode,
-          model,
+        const result = {
           input_tokens: usage.input,
           output_tokens: usage.output,
           cache_read_tokens: usage.cache_read,
           cache_write_tokens: usage.cache_write,
           status,
-        });
-        send('done', { used: status === 'error' ? used : used + 1, limit, plus: isPlus });
-        controller.close();
+        };
+        const { error: logError } = usageId != null
+          ? await admin.from('d20_usage').update(result).eq('id', usageId)
+          : await admin.from('d20_usage').insert({ user_id: user.id, campaign_id: campaignId, mode, model, ...result });
+        if (logError) console.error('d20-assist', 'usage', logError.message);
+        send('done', { used: status === 'error' ? usedNow - 1 : usedNow, limit, plus: isPlus });
+        try {
+          controller.close();
+        } catch { /* the browser already went away */ }
       },
     });
 

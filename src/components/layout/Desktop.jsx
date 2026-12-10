@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useWindowManager } from '@/lib/WindowManager';
 import { UploadFile } from '@/api/entities';
+import { UPLOAD_ACCEPT } from '@/lib/uploads';
 import Window from './Window';
 import { LayoutGrid, Check, Upload, Loader2, Link2 } from 'lucide-react';
 
@@ -220,7 +221,7 @@ export default function Desktop({ dashboardUrl }) {
             </div>
           )}
 
-          <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={onFileChange} />
+          <input ref={fileRef} type="file" accept={UPLOAD_ACCEPT} className="hidden" onChange={onFileChange} />
         </div>
       )}
     </div>

@@ -25,6 +25,13 @@ const OWNED_TABLES = [
   'campaigns', 'world_entities', 'sessions', 'relationships',
   'campaign_maps', 'quick_notes', 'random_tables', 'entity_types',
 ];
+// Campaign content that players can add through the share link (created_by is
+// empty then), so it's collected by the user's campaigns instead.
+const CAMPAIGN_TABLES = ['battle_maps', 'party_inventory', 'player_notes'];
+
+// An ilike pattern that matches the email itself (LIKE wildcards in it become
+// single-character wildcards); callers keep only exact case-insensitive matches.
+const emailPattern = (email: string) => email.replace(/[\\%*]/g, '_');
 
 Deno.serve(async (req) => {
   const CORS_HEADERS = cors(req.headers.get('Origin'));
@@ -55,6 +62,45 @@ Deno.serve(async (req) => {
       .select('created_at, campaign_id, mode, model, input_tokens, output_tokens, cache_read_tokens, cache_write_tokens, status')
       .eq('user_id', user.id).order('created_at', { ascending: false });
     data.d20_usage = d20Usage || [];
+
+    const campaignIds = ((data.campaigns as Array<{ id: string }>) || []).map((c) => c.id);
+    for (const table of CAMPAIGN_TABLES) {
+      const { data: rows } = campaignIds.length
+        ? await admin.from(table).select('*').in('campaign_id', campaignIds)
+        : { data: [] };
+      data[table] = rows || [];
+    }
+
+    // Feedback and bug reports the user sent.
+    const { data: feedback } = await admin.from('feedback').select('*').eq('created_by', user.id)
+      .order('created_date', { ascending: false });
+    data.feedback = feedback || [];
+
+    // Newsletter sign-up for the account's email, if any.
+    const email = (user.email || '').trim().toLowerCase();
+    if (email) {
+      const { data: subs } = await admin.from('newsletter_subscribers').select('email, source, created_at')
+        .ilike('email', emailPattern(email));
+      data.newsletter_subscribers = (subs || []).filter((s: { email: string }) => s.email.trim().toLowerCase() === email);
+    } else {
+      data.newsletter_subscribers = [];
+    }
+
+    // Uploaded images: the user's folder plus older root-level files they uploaded.
+    const uploads: Array<Record<string, unknown>> = [];
+    for (let from = 0; from < 100000; from += 1000) {
+      const { data: page, error } = await admin.rpc('user_upload_objects', { p_user: user.id }).range(from, from + 999);
+      if (error) {
+        console.error('export-account', 'uploads', error.message);
+        break;
+      }
+      for (const o of (page || []) as Array<{ name: string; size: number | null; mimetype: string | null; created_at: string }>) {
+        uploads.push({ ...o, url: admin.storage.from('uploads').getPublicUrl(o.name).data.publicUrl });
+      }
+      if (!page || page.length < 1000) break;
+    }
+    data.uploads = uploads;
+
     const { data: profile } = await admin
       .from('user_profiles').select('*').eq('id', user.id).maybeSingle();
 
@@ -70,7 +116,9 @@ Deno.serve(async (req) => {
 
     return Response.json({
       export_kind: 'gm-os-account',
-      export_version: '1.0',
+      // 1.1 adds battle_maps, party_inventory, player_notes, feedback,
+      // newsletter_subscribers and uploads.
+      export_version: '1.1',
       exported_at: new Date().toISOString(),
       account,
       user_profile: profile ?? null,
