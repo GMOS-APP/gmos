@@ -88,6 +88,8 @@ The UI takes its visual language from Teenage Engineering hardware (the K.O. II 
    ```
    VITE_SUPABASE_URL=your_supabase_project_url
    VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
+   # optional: report browser errors to Sentry (build time; unset = no reporting)
+   # VITE_SENTRY_DSN=https://<key>@<host>.ingest.sentry.io/<project>
    ```
 
 4. Start the dev server:

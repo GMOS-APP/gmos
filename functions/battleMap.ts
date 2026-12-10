@@ -73,6 +73,7 @@ Deno.serve(async (req) => {
 
     return json({ error: 'Unknown action' }, 400);
   } catch (error) {
+    console.error('battle-map failed:', String((error as Error)?.message).slice(0, 200));
     return json({ error: (error as Error).message }, 500);
   }
 });

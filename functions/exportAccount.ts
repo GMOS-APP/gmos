@@ -77,6 +77,7 @@ Deno.serve(async (req) => {
       data,
     }, { headers: CORS_HEADERS });
   } catch (error) {
+    console.error('export-account failed:', String((error as Error)?.message).slice(0, 200));
     return Response.json({ error: (error as Error).message }, { status: 500, headers: CORS_HEADERS });
   }
 });

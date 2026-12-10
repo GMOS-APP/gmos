@@ -58,6 +58,7 @@ Deno.serve(async (req) => {
     .select();
 
   if (campaignErr || !campaignRows?.length) {
+    console.error('create-demo campaign insert failed:', String(campaignErr?.message).slice(0, 200));
     return Response.json({ error: 'campaign_insert_failed', detail: campaignErr?.message }, { status: 500, headers: corsHeaders });
   }
 
@@ -279,6 +280,7 @@ Deno.serve(async (req) => {
     .select();
 
   if (entitiesErr || !entities?.length) {
+    console.error('create-demo entities insert failed:', String(entitiesErr?.message).slice(0, 200));
     return Response.json({ error: 'entities_insert_failed', detail: entitiesErr?.message }, { status: 500, headers: corsHeaders });
   }
 

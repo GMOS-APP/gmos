@@ -1004,6 +1004,7 @@ Deno.serve(async (req) => {
     return json({ error: 'Unknown action' }, 400);
   } catch (e) {
     if (e instanceof Response) return e;
+    console.error('admin-api failed:', String(errMsg(e)).slice(0, 200));
     return json({ error: errMsg(e) }, 500);
   }
 });

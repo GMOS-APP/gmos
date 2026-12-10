@@ -85,6 +85,7 @@ Deno.serve(async (req) => {
       random_tables: randomTables || [],
     }, { headers: CORS_HEADERS });
   } catch (error) {
+    console.error('export-campaign failed:', String(error?.message).slice(0, 200));
     return Response.json({ error: error.message }, { status: 500, headers: CORS_HEADERS });
   }
 });

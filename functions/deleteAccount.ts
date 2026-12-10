@@ -87,6 +87,7 @@ Deno.serve(async (req) => {
 
     return Response.json({ ok: true, deleted, stripe_cancelled }, { headers: CORS_HEADERS });
   } catch (error) {
+    console.error('delete-account failed:', String((error as Error)?.message).slice(0, 200));
     return Response.json({ error: (error as Error).message }, { status: 500, headers: CORS_HEADERS });
   }
 });

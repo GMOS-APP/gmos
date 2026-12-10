@@ -186,6 +186,7 @@ Deno.serve(async (req) => {
 
     return Response.json({ character: mappedData, liveStats }, { headers: CORS_HEADERS });
   } catch (error) {
+    console.error('import-dndbeyond failed:', String(error?.message).slice(0, 200));
     return Response.json({ error: error.message }, { status: 500, headers: CORS_HEADERS });
   }
 });

@@ -147,6 +147,7 @@ Deno.serve(async (req) => {
   } catch (error) {
     // A customer from the other Stripe mode (or deleted) has no billing account here.
     if ((error as { code?: string }).code === 'resource_missing') return json({ error: 'no_customer' }, 400);
+    console.error('create-billing-portal failed:', String((error as Error)?.message).slice(0, 200));
     return json({ error: (error as Error).message }, 500);
   }
 });

@@ -1,8 +1,10 @@
-import React, { useEffect, useState } from 'react';
-import DeepDelve from './DeepDelve';
+import React, { useEffect, useState, Suspense, lazy } from 'react';
 import { applySavedRetro, isRetroSaved, setRetro } from '@/lib/retroTheme';
 import './retro98.css';
 import './retro98-elements.css';
+
+// Loaded on demand: the minigame (and confetti) isn't needed until it's opened.
+const DeepDelve = lazy(() => import('./DeepDelve'));
 
 // Re-apply the hidden retro theme before the first paint of the app.
 applySavedRetro();
@@ -58,7 +60,11 @@ export default function EasterEggHost() {
 
   return (
     <>
-      {open && <DeepDelve onClose={() => setOpen(false)} />}
+      {open && (
+        <Suspense fallback={null}>
+          <DeepDelve onClose={() => setOpen(false)} />
+        </Suspense>
+      )}
       {booting && <RetroBoot onDone={() => setBooting(false)} />}
     </>
   );
