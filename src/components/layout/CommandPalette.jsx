@@ -46,7 +46,7 @@ function rollDice({ count, sides, mod }) {
   return { rolls, total: rolls.reduce((a, b) => a + b, 0) + mod };
 }
 
-export default function CommandPalette({ open, onOpenChange, campaignId, onStartTour }) {
+export default function CommandPalette({ open, onOpenChange, campaignId, onStartTour, readOnly = false }) {
   const [query, setQuery] = useState('');
   const navigate = useNavigate();
   const wm = useWindowManager();
@@ -200,7 +200,7 @@ export default function CommandPalette({ open, onOpenChange, campaignId, onStart
           </CommandGroup>
         )}
 
-        {createItems.length > 0 && (
+        {!readOnly && createItems.length > 0 && (
           <CommandGroup heading="Create">
             {createItems.map(({ type, label, Icon }) => (
               <CommandItem

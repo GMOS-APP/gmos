@@ -92,3 +92,21 @@ export function isCampaignLimitError(error) {
   const msg = error.message || error.error || (typeof error === 'string' ? error : '');
   return /CAMPAIGN_LIMIT_REACHED/.test(msg) || /Free plan is limited to 1 campaign/i.test(msg);
 }
+
+// Over the Free limit => read-only. When a Free account has more own (non-demo)
+// campaigns than FREE_CAMPAIGN_LIMIT (e.g. after a trial or subscription ends),
+// every one of them is read-only: view, export and delete only. The demo never
+// counts and stays editable. Deleting down to the limit or upgrading unlocks
+// them. The database enforces the same rule (public.campaign_locked + the
+// read_only_over_limit_* policies); this mirrors it for the UI.
+export function readOnlyState(plan, campaigns = []) {
+  const own = (campaigns || []).filter((c) => c && !c.is_demo);
+  const over = (plan || 'free') === 'free' && own.length > FREE_CAMPAIGN_LIMIT;
+  return {
+    over,
+    count: own.length,
+    limit: FREE_CAMPAIGN_LIMIT,
+    toDelete: over ? own.length - FREE_CAMPAIGN_LIMIT : 0,
+    lockedIds: new Set(over ? own.map((c) => c.id) : []),
+  };
+}

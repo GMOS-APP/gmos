@@ -1,4 +1,5 @@
 import { supabase } from './supabaseClient';
+import { guardWrite, readOnlyFromDbError } from '@/lib/readOnly';
 
 function parseSort(sortStr) {
   if (!sortStr) return null;
@@ -38,28 +39,31 @@ function createEntityAPI(tableName) {
     },
 
     async create(payload) {
+      guardWrite(tableName, 'create', { payload });
       const { data: { user } } = await supabase.auth.getUser();
       const { data, error } = await supabase
         .from(tableName)
         .insert({ ...payload, created_by: user?.id })
         .select()
         .single();
-      if (error) throw error;
+      if (error) throw readOnlyFromDbError(tableName, error) || error;
       return data;
     },
 
     async update(id, payload) {
+      guardWrite(tableName, 'update', { id, payload });
       const { data, error } = await supabase
         .from(tableName)
         .update({ ...payload, updated_date: new Date().toISOString() })
         .eq('id', id)
         .select()
         .single();
-      if (error) throw error;
+      if (error) throw readOnlyFromDbError(tableName, error) || error;
       return data;
     },
 
     async delete(id) {
+      guardWrite(tableName, 'delete', { id });
       const { error } = await supabase.from(tableName).delete().eq('id', id);
       if (error) throw error;
     },

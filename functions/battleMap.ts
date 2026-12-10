@@ -49,6 +49,10 @@ Deno.serve(async (req) => {
     }
 
     if (action === 'move') {
+      // Read-only campaign (Free account over the campaign limit): no moves.
+      const { data: locked } = await admin.rpc('campaign_locked', { cid: campaignId });
+      if (locked) return json({ error: 'This campaign is read-only right now, so tokens can’t be moved.', code: 'read_only' }, 403);
+
       const { mapId, tokenId } = body;
       if (!mapId || !tokenId) return json({ error: 'mapId and tokenId are required' }, 400);
       const x = pct(body.x);

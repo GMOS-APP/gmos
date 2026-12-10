@@ -276,6 +276,10 @@ Deno.serve(async (req) => {
       .order('session_number', { ascending: false })
       .limit(50);
 
+    // Read-only while the GM's Free account is over the campaign limit: players
+    // see a notice, and party-inventory / battle-map refuse writes.
+    const { data: locked } = await admin.rpc('campaign_locked', { cid: campaign.id });
+
     return Response.json(
       {
         campaign: {
@@ -283,6 +287,7 @@ Deno.serve(async (req) => {
           player_notice: str(campaign.player_notice) || null,
           // The demo is adapted CC BY 4.0 material: the page shows its credit.
           is_demo: campaign.is_demo === true,
+          read_only: locked === true,
         },
         entities: safeEntities,
         party,

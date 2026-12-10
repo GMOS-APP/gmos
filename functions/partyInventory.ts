@@ -46,6 +46,11 @@ Deno.serve(async (req) => {
       return json({ items: items || [], currency: campaign.party_currency || {}, notes: notes || [] });
     }
 
+    // Every other action writes. A campaign on a Free account over the campaign
+    // limit is read-only (public.campaign_locked), for players too.
+    const { data: locked } = await admin.rpc('campaign_locked', { cid: campaign.id });
+    if (locked) return json({ error: 'This campaign is read-only right now, so changes can’t be saved.', code: 'read_only' }, 403);
+
     if (action === 'note-add') {
       const n = body.note || {};
       const content = str(n.content, 2000)?.trim();

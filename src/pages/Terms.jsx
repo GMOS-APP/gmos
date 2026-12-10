@@ -7,7 +7,7 @@ import LegalShell, { H2, P, UL } from '@/components/layout/LegalShell';
 
 export default function Terms() {
   return (
-    <LegalShell title="Terms of Service" updated="December 4, 2026">
+    <LegalShell title="Terms of Service" updated="December 10, 2026">
       <P>
         These Terms govern your use of GM/OS, operated by <strong>Hook &amp; Quill LLC</strong> (Pennsylvania, USA)
         (“we”, “us”). By creating an account or using the service, you agree to these Terms. Our{' '}
@@ -66,6 +66,13 @@ export default function Terms() {
         campaign limit and include Ask D20 (below). Paid plans are offered as a recurring <strong>subscription</strong> (billed monthly or yearly)
         and as a one-time <strong>lifetime license</strong>. Prices are shown at the time of purchase, and all payments
         are processed by <strong>Stripe</strong> — we never receive or store your card details.
+      </P>
+      <P>
+        <strong>When a paid plan ends.</strong> If your account returns to the free plan while you have more campaigns
+        than the free plan allows, all of those campaigns become <strong>read-only</strong>: you can still open, export and
+        delete them, but not edit them. They become editable again when you upgrade, or when you delete campaigns down to
+        the free plan&apos;s limit. The demo campaign does not count toward the limit and is not affected. We never delete
+        your campaigns because a plan ended.
       </P>
       <P>
         <strong>Auto-renewal &amp; cancellation.</strong> Monthly and yearly subscriptions renew automatically at the

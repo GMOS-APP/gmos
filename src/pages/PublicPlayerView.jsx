@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import AccountMenu from '@/components/layout/AccountMenu';
 import { supabase } from '@/api/supabaseClient';
-import { Eye, Loader2, Backpack, Megaphone, CalendarDays, Users as UsersIcon, BookOpen, Dices } from 'lucide-react';
+import { Eye, Loader2, Backpack, Megaphone, CalendarDays, Users as UsersIcon, BookOpen, Dices, Lock } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { ENTITY_TYPE_META } from '@/lib/entityColors';
 import { COLOR_PRESETS, resolveIcon, buildCustomMeta } from '@/lib/entityTypes';
@@ -193,8 +193,18 @@ export default function PublicPlayerView() {
     (s) => s.previous_session_recap && (s.status === 'debriefed' || s.status === 'completed')
   );
 
-  // Party inventory mutations via the token-authenticated edge function.
-  const invCall = (payload) => supabase.functions.invoke('party-inventory', { body: { token, ...payload } });
+  // Party inventory mutations via the token-authenticated edge function. Changes
+  // show at once; if the campaign is read-only the function refuses (403), so
+  // show the notice and reload the real list.
+  const invCall = async (payload) => {
+    const res = await supabase.functions.invoke('party-inventory', { body: { token, ...payload } });
+    if (res.error && res.error.context?.status === 403) {
+      setCampaign((c) => (c ? { ...c, read_only: true } : c));
+      const { data: invData } = await supabase.functions.invoke('party-inventory', { body: { token, action: 'list' } });
+      if (invData && !invData.error) { setInv(invData.items || []); setCurrency(invData.currency || {}); setPnotes(invData.notes || []); }
+    }
+    return res;
+  };
   const addItem = async (item) => {
     const { data } = await invCall({ action: 'add', item });
     if (data?.item) setInv(prev => [...prev, data.item]);
@@ -328,6 +338,12 @@ export default function PublicPlayerView() {
 
         {/* SIDEBAR */}
         <aside className="space-y-6 min-w-0">
+          {campaign?.read_only && (
+            <div role="status" className="gm-callout p-4 flex items-start gap-2.5">
+              <Lock className="w-4 h-4 text-amber-500 flex-shrink-0 mt-0.5" aria-hidden="true" />
+              <p className="text-sm text-zinc-800 dark:text-zinc-200 leading-relaxed">This campaign is read-only right now, so party items, notes and token moves aren’t saved. Your GM can unlock it.</p>
+            </div>
+          )}
           {campaign?.player_notice && (
             <div className="gm-callout p-4 flex items-start gap-2.5">
               <Megaphone className="w-4 h-4 text-amber-500 flex-shrink-0 mt-0.5" />

@@ -17,6 +17,8 @@ import Desktop from '@/components/layout/Desktop';
 import { WindowManagerProvider, useWindowManager, titleOf } from '@/lib/WindowManager';
 import useDocumentTitle, { pageLabel } from '@/lib/useDocumentTitle';
 import { createPageUrl } from '@/utils';
+import { useReadOnlyCampaigns } from '@/lib/useReadOnly';
+import ReadOnlyBanner from '@/components/billing/ReadOnlyBanner';
 import { useHotkeys } from '@/lib/useHotkeys';
 import { useHotkeysEnabled } from '@/lib/useHotkeysEnabled';
 import { useWindowMode } from '@/lib/useWindowMode';
@@ -56,6 +58,11 @@ export default function Layout({ children, currentPageName }) {
   const isCampaignPage = CAMPAIGN_PAGES.includes(currentPageName);
   // The page that loaded becomes the first window on the desktop.
   const seedUrl = `${createPageUrl(currentPageName)}${window.location.search}`;
+
+  // Free account over the campaign limit: its campaigns are read-only (banner +
+  // write guard; the database enforces it too). See src/lib/readOnly.js.
+  const readOnly = useReadOnlyCampaigns(isCampaignPage ? campaignId : null);
+  const campaignReadOnly = !!campaignId && readOnly.lockedIds.has(campaignId);
 
   const { data: campaign } = useQuery({
     queryKey: ['campaign', campaignId],
@@ -147,6 +154,7 @@ export default function Layout({ children, currentPageName }) {
       />
 
       <AnnouncementBanner />
+      {campaignReadOnly && <ReadOnlyBanner state={readOnly} showManage />}
 
       <div className="flex flex-1 overflow-hidden min-h-0">
         {/* Mobile drawer backdrop */}
@@ -181,8 +189,8 @@ export default function Layout({ children, currentPageName }) {
         campaignId={campaignId}
         onDock={() => setMode('docked')}
       />
-      <QuickCapture campaignId={campaignId} open={createOpen} onOpenChange={setCreateOpen} />
-      <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} campaignId={campaignId} onStartTour={startTour} />
+      <QuickCapture campaignId={campaignId} open={createOpen} onOpenChange={setCreateOpen} readOnly={campaignReadOnly} />
+      <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} campaignId={campaignId} onStartTour={startTour} readOnly={campaignReadOnly} />
       <ShortcutsHelp open={helpOpen} onOpenChange={setHelpOpen} onStartTour={startTour} />
       <Tour open={tourOpen} onOpenChange={setTourOpen} campaignId={campaignId} />
     </div>
