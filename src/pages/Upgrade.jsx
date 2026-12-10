@@ -32,18 +32,18 @@ export default function Upgrade() {
   // Checkout opens in a modal (Stripe embedded checkout); billing management in
   // a slide-out. Both stay inside GM/OS.
   const handleSelect = (tier) => {
-    track('checkout_started', { tier });
+    track('checkout_started', { tier, source: 'upgrade_page' });
     setCheckoutTier(tier);
   };
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-3xl mx-auto">
-      <BackButton fallback={createPageUrl('CampaignList')} fallbackLabel="Back to campaigns" className="inline-flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300 mb-6" />
+      <BackButton fallback={createPageUrl('CampaignList')} fallbackLabel="Back to campaigns" className="inline-flex items-center gap-1.5 text-xs text-zinc-600 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-300 mb-6" />
 
       <h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-100 mb-1">
         {isPlus ? 'Your plan' : 'Upgrade GM/OS'}
       </h1>
-      <p className="text-sm text-zinc-500 dark:text-zinc-500 mb-8">
+      <p className="text-sm text-zinc-600 dark:text-zinc-400 mb-8">
         {isPlus
           ? `You're on the ${PLAN_LABELS[plan] || plan} plan — thank you for supporting GM/OS.`
           : trialDays
@@ -91,15 +91,15 @@ export default function Upgrade() {
       <ManageSubscriptionSheet open={manageOpen} onOpenChange={setManageOpen} />
 
       {!isPlus && (
-        <p className="mt-6 text-xs text-zinc-500 dark:text-zinc-500 leading-relaxed text-center max-w-xl mx-auto">
+        <p className="mt-6 text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed text-center max-w-xl mx-auto">
           By subscribing, you agree that <strong>monthly and yearly plans renew automatically</strong> at the
           then-current price until you cancel — cancel anytime from Manage&nbsp;billing.
           {trialDays ? <> A free trial needs a card; you’re charged when it ends unless you cancel before then.</> : null}{' '}
           Lifetime is a one-time payment with a {LIFETIME_GUARANTEE_DAYS}-day money-back guarantee.
           Payments are processed securely by Stripe. See our{' '}
-          <Link to={createPageUrl('Terms')} className="text-amber-600 dark:text-amber-400 hover:underline">Terms</Link>{' '}
+          <Link to={createPageUrl('Terms')} className="text-amber-700 dark:text-amber-400 hover:underline">Terms</Link>{' '}
           and{' '}
-          <Link to={createPageUrl('PrivacyPolicy')} className="text-amber-600 dark:text-amber-400 hover:underline">Privacy Policy</Link>.
+          <Link to={createPageUrl('PrivacyPolicy')} className="text-amber-700 dark:text-amber-400 hover:underline">Privacy Policy</Link>.
         </p>
       )}
     </div>

@@ -20,6 +20,7 @@ import {
 import D20AccountControls from '@/components/d20/D20AccountControls';
 import { useD20Availability } from '@/lib/useD20';
 import { providerLabel } from '@/lib/authProviders';
+import { track } from '@/lib/analytics';
 
 function Section({ icon: Icon, title, description, children }) {
   return (
@@ -51,6 +52,16 @@ export default function AccountSettings() {
   useEffect(() => {
     if (params.get('checkout') !== 'success') return;
     toast({ title: 'Thanks for upgrading!', description: 'Activating your plan…' });
+    // Hosted-checkout fallback return (the embedded modal tracks its own): once,
+    // trial vs paid decided from the subscription status. No personal data.
+    try {
+      if (sessionStorage.getItem('gmos_checkout_tracked') !== '1') {
+        sessionStorage.setItem('gmos_checkout_tracked', '1');
+        functions.invoke('createBillingPortal', { action: 'status' }).then(({ data }) => {
+          track(data?.subscription?.status === 'trialing' ? 'trial_started' : 'purchase', { tier: data?.plan || 'unknown', source: 'hosted_return' });
+        }).catch(() => {});
+      }
+    } catch { /* tracking is best-effort */ }
     let tries = 0;
     const tick = async () => {
       await refreshProfile();

@@ -16,6 +16,7 @@ import { cn } from '@/lib/utils';
 import { getEntityColors } from '@/lib/entityColors';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 import EntityAvatar from '@/components/entity/EntityAvatar';
+import { track } from '@/lib/analytics';
 
 function InlineTimer({ session }) {
   const [elapsed, setElapsed] = useState(0);
@@ -156,6 +157,7 @@ export default function GMScreen({ session, entities, campaignId, onMinimize }) 
   const endSession = async () => {
     await Session.update(session.id, { status: 'completed', end_time: new Date().toISOString() });
     await Campaign.update(campaignId, { active_mode: 'debrief' });
+    track('session_run', { phase: 'completed' });
     queryClient.invalidateQueries();
   };
 

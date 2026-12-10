@@ -190,6 +190,9 @@
 .mk-price-hot:hover { background: var(--mk-accent); filter: brightness(1.06); }
 .mk-price-amount { margin: 8px 0 4px; font-weight: 800; font-stretch: 75%; font-size: 48px; line-height: 1; }
 .mk-price-was { font-family: var(--mk-mono); font-size: 11px; opacity: 0.75; }
+.mk-price-hot .mk-price-was { opacity: 1; } /* ink on signal orange needs full strength (WCAG AA) */
+.mk-offer { color: #C42F0A; } /* small text on paper: darker orange for 4.5:1 */
+.dark .mk-offer { color: var(--mk-accent); }
 @media (max-width: 420px) { .mk-price { padding: 14px; } .mk-price-amount { font-size: 36px; } }
 
 /* ---------- Q&A ---------- */

@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Save, Loader2, PlayCircle, ChevronLeft } from 'lucide-react';
 import { useNotifications } from '@/lib/NotificationContext';
 import { useCampaign } from '@/lib/CampaignContext';
+import { track } from '@/lib/analytics';
 
 export default function SessionHeader({ formData, setFormData, saving, saved, handleSave, session, isRunMode, campaignId, sessionNum }) {
   const queryClient = useQueryClient();
@@ -52,6 +53,7 @@ export default function SessionHeader({ formData, setFormData, saving, saved, ha
             onClick={async () => {
               await Session.update(session.id, { status: 'in_progress', start_time: new Date().toISOString() });
               await Campaign.update(campaignId, { active_mode: 'session' });
+              track('session_run', { phase: 'started' });
               queryClient.invalidateQueries();
               notes?.notify({ title: `Session #${sessionNum} started`, type: 'session', campaign: campaign?.name });
             }}
@@ -67,6 +69,7 @@ export default function SessionHeader({ formData, setFormData, saving, saved, ha
             onClick={async () => {
               await Session.update(session.id, { status: 'completed', end_time: new Date().toISOString() });
               await Campaign.update(campaignId, { active_mode: 'debrief' });
+              track('session_run', { phase: 'completed' });
               queryClient.invalidateQueries();
               notes?.notify({ title: `Session #${sessionNum} ended`, body: 'Time to debrief.', type: 'session', campaign: campaign?.name });
             }}

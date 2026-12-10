@@ -1,0 +1,8 @@
+{
+  "entries": [
+    { "type": "improved", "text": "The upgrade window and checkout now say exactly what you'll pay and when: \"Free for 14 days, then $3.99/month until you cancel\" for subscriptions, and \"One-time payment, no renewal\" for Lifetime, with a link to the Terms. The sign-in card also links the Terms and Privacy Policy." },
+    { "type": "improved", "text": "New accounts now see \"Setting up your demo campaign…\" while it is being created, then an \"Open the demo\" button that opens it and starts the guided tour." },
+    { "type": "improved", "text": "The background audio player now uses YouTube's privacy-enhanced mode, and small grey and orange text on the pricing cards and legal pages is easier to read." },
+    { "type": "improved", "text": "The Terms now state the minimum age (13, or 16 in the EU and UK) and describe canceling from the in-app billing panel. The Privacy Policy matches the same age rule and lists crash reporting and the YouTube player." }
+  ]
+}

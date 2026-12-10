@@ -14,6 +14,7 @@ import { useBattleMapChannel } from '@/lib/useBattleMapChannel';
 import { getEntityColors } from '@/lib/entityColors';
 import AlphaBadge from '@/components/common/AlphaBadge';
 import { cn } from '@/lib/utils';
+import { track } from '@/lib/analytics';
 
 const TYPE_HEX = { player_character: '#22d3ee', npc: '#a78bfa', creature: '#f87171' };
 const KIND_OF = { player_character: 'pc', npc: 'npc', creature: 'monster' };
@@ -56,6 +57,7 @@ export default function BattleMap() {
   };
   const enableShare = async () => {
     await Campaign.update(campaignId, { is_shared: true });
+    track('player_view_shared', { source: 'battle_map' });
     qc.invalidateQueries({ queryKey: ['campaign', campaignId] });
   };
 

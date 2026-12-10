@@ -6,7 +6,7 @@ import { getStaticPage } from '@/lib/seoPages';
 export default function PrivacyPolicy() {
   useSeo(getStaticPage('/PrivacyPolicy'));
   return (
-    <LegalShell title="Privacy Policy" updated="December 9, 2026">
+    <LegalShell title="Privacy Policy" updated="December 10, 2026">
       <P>
         This Privacy Policy explains how GM/OS (“we”, “us”) collects, uses, and protects your personal information,
         and the rights you have over it. GM/OS is operated by <strong>Hook &amp; Quill LLC</strong> (Pennsylvania,
@@ -49,6 +49,8 @@ export default function PrivacyPolicy() {
         <li><strong>Google</strong> and <strong>Discord</strong> — sign-in (OAuth), whichever you choose. They share your email address, display name and profile picture with us; we never see your password.</li>
         <li><strong>Anthropic</strong> — AI model provider for the optional D20 assistant, used only when you ask D20 something. Under Anthropic&apos;s commercial terms, data sent through its API is not used to train its models.</li>
         <li><strong>Vercel</strong> — hosting of the web application and privacy-friendly, cookieless usage analytics.</li>
+        <li><strong>Sentry</strong> — crash reports, so we can fix errors: the error message, the page path (without its query string) and your browser version. Email addresses are removed and no names or campaign text are sent.</li>
+        <li><strong>YouTube</strong> (Google) — only if you play a YouTube link in the tray audio player. The player loads from YouTube&apos;s privacy-enhanced domain (youtube-nocookie.com).</li>
       </UL>
 
       <H2>Where your data is processed</H2>
@@ -89,13 +91,14 @@ export default function PrivacyPolicy() {
       <P>
         We use only strictly necessary browser storage: your authentication session and interface preferences (such as
         theme and layout). Our usage analytics are cookieless and store no identifiers in your browser, and we set no
-        advertising or analytics cookies — so no consent banner is required.
+        advertising or analytics cookies — so no consent banner is required. Fonts are served by GM/OS itself, not loaded
+        from Google Fonts.
       </P>
 
       <H2>Children</H2>
       <P>
-        GM/OS is not directed to children under 16 (or the minimum age in your jurisdiction), and we do not knowingly
-        collect their data.
+        GM/OS is not for children under 13, or under 16 in the European Economic Area and the United Kingdom. We do not
+        knowingly collect personal information from anyone below that age, and we delete it if we learn we have.
       </P>
 
       <H2>Security</H2>

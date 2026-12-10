@@ -71,7 +71,7 @@ export default function AccountMenu({ className = '', compact = false }) {
             {initialOf(user)}
           </span>
           {!compact && (
-            <span className={cn('hidden sm:inline font-mono text-[10px] font-semibold uppercase tracking-wider', isPlus ? 'text-amber-600 dark:text-amber-400' : 'text-zinc-500')}>
+            <span className={cn('hidden sm:inline font-mono text-[10px] font-semibold uppercase tracking-wider', isPlus ? 'text-amber-600 dark:text-amber-400' : 'text-zinc-600 dark:text-zinc-400')}>
               {isPlus ? 'GM/OS+' : 'Free'}
             </span>
           )}

@@ -2,7 +2,7 @@ import React from 'react';
 import { Check, Loader2, Tag } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { PAID_TIERS, FREE_TIER, PLUS_BENEFITS, BETA_PRICING_NOTE } from '@/lib/plans';
+import { PAID_TIERS, FREE_TIER, PLUS_BENEFITS, BETA_PRICING_NOTE, renewalNote } from '@/lib/plans';
 
 /**
  * Pricing cards. By default monthly / yearly / lifetime; pass showFree to
@@ -45,17 +45,17 @@ export default function PricingTiers({ onSelect, currentPlan, loadingTier, ctaLa
             <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{tier.name}</h3>
             <div className="mt-2 flex items-baseline gap-1">
               <span className="text-3xl font-bold text-zinc-900 dark:text-zinc-100">{tier.price}</span>
-              <span className="text-xs text-zinc-500 dark:text-zinc-500">{tier.cadence}</span>
+              <span className="text-xs text-zinc-600 dark:text-zinc-400">{tier.cadence}</span>
             </div>
             {tier.regularPrice && (
-              <p className="mt-1 text-[11px] text-zinc-400 dark:text-zinc-600">
+              <p className="mt-1 text-[11px] text-zinc-600 dark:text-zinc-400">
                 <span className="line-through">{tier.regularPrice}{tier.id === 'lifetime' ? '' : tier.cadence}</span> after beta
               </p>
             )}
-            <p className="mt-1.5 text-xs text-zinc-500 dark:text-zinc-500 min-h-[2rem]">{tier.blurb}</p>
-            {tier.offer && (tier.id === 'lifetime' || trialDays) && (
-              <p className="mt-1 text-[11px] font-semibold text-amber-600 dark:text-amber-400">
-                {tier.id === 'lifetime' ? tier.offer : `${trialDays} days free, then ${tier.price}${tier.cadence}`}
+            <p className="mt-1.5 text-xs text-zinc-600 dark:text-zinc-400 min-h-[2rem]">{tier.blurb}</p>
+            {tier.id !== 'free' && (
+              <p className="mt-1 text-[11px] font-semibold text-amber-700 dark:text-amber-400">
+                {renewalNote(tier.id, trialDays)}
               </p>
             )}
             <Button

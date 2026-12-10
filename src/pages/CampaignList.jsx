@@ -37,6 +37,11 @@ import TipsPanel from '@/components/welcome/TipsPanel';
 import PlusPanel from '@/components/welcome/PlusPanel';
 import AccountMenu, { PlusPill } from '@/components/layout/AccountMenu';
 import EmptyState from '@/components/common/EmptyState';
+import { useDemoSetup, requestTourOnNextPage } from '@/lib/demoSetup';
+import { track } from '@/lib/analytics';
+
+// any-typed alias for new buttons (shadcn is untyped JS; keeps the typecheck ratchet flat).
+const AnyButton = /** @type {any} */ (Button);
 
 // True when a thrown error — from a direct insert or from a functions.invoke
 // (FunctionsHttpError carries the body in .context) — is the campaign-limit signal.
@@ -102,6 +107,7 @@ export default function CampaignList() {
     }
   };
 
+  const settingUpDemo = useDemoSetup();
   const [loadingDemo, setLoadingDemo] = useState(false);
   const handleLoadDemo = async () => {
     setLoadingDemo(true);
@@ -111,6 +117,7 @@ export default function CampaignList() {
         headers: session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : undefined,
       });
       if (error) throw error;
+      track('demo_created', { source: 'manual' });
       await queryClient.invalidateQueries({ queryKey: ['campaigns'] });
     } catch (err) {
       if (await isLimitError(err)) setShowUpgrade(true);
@@ -129,7 +136,19 @@ export default function CampaignList() {
   // too. The bundled demo doesn't count, so a new user always gets one real
   // campaign of their own on top of it.
   const realCampaignCount = campaigns.filter((c) => !c.is_demo).length;
-  const hasDemo = campaigns.some((c) => c.is_demo);
+  const demo = campaigns.find((c) => c.is_demo);
+  const hasDemo = !!demo;
+  // One-time "Open the demo" prompt: opens the demo campaign and starts the tour.
+  const [demoCtaGone, setDemoCtaGone] = useState(() => {
+    try { return localStorage.getItem('gmos_demo_cta_done') === '1'; } catch { return true; }
+  });
+  const openDemo = () => {
+    try { localStorage.setItem('gmos_demo_cta_done', '1'); } catch { /* ignore */ }
+    setDemoCtaGone(true);
+    track('demo_opened', { source: 'welcome' });
+    requestTourOnNextPage();
+    navigate(createPageUrl('CampaignDashboard') + `?id=${demo.id}`);
+  };
   // Loading the demo rebuilds it from scratch, so ask before wiping one that exists.
   const requestLoadDemo = () => {
     if (hasDemo && !window.confirm('Reset the demo campaign? It will be rebuilt from scratch and any changes you made to it will be lost.')) return;
@@ -163,6 +182,7 @@ export default function CampaignList() {
     },
     onSuccess: (created) => {
       queryClient.invalidateQueries({ queryKey: ['campaigns'] });
+      track('campaign_created', { system: form.system });
       setShowCreate(false);
       setForm({ name: '', background: '', setting: '', hook: '', system: DEFAULT_SYSTEM_ID });
       // Straight into the new campaign, where the tour is offered.
@@ -267,6 +287,18 @@ export default function CampaignList() {
           </div>
         </div>
 
+        {hasDemo && !demoCtaGone && !isLoading && realCampaignCount === 0 && sessionsRun === 0 && (
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/40 bg-amber-500/5 px-4 py-3">
+            <p className="text-sm text-zinc-700 dark:text-zinc-300">
+              <span className="font-semibold text-zinc-900 dark:text-zinc-100">Your demo campaign is ready.</span>{' '}
+              Open it for a 30-second guided tour.
+            </p>
+            <AnyButton onClick={openDemo} size="sm" className="bg-amber-500 hover:bg-amber-400 text-zinc-950 font-semibold h-9">
+              <BookOpen className="w-4 h-4 mr-1.5" /> Open the demo
+            </AnyButton>
+          </div>
+        )}
+
         {/* Campaign list */}
         {isError ? (
           <QueryError error={error} onRetry={refetch} title="Couldn't load your campaigns"
@@ -276,6 +308,10 @@ export default function CampaignList() {
             {[1, 2].map((i) => (
               <div key={i} className="h-36 rounded-xl bg-zinc-200 dark:bg-zinc-900 animate-pulse" />
             ))}
+          </div>
+        ) : campaigns.length === 0 && settingUpDemo ? (
+          <div role="status" className="flex items-center justify-center gap-2 py-16 text-sm text-zinc-600 dark:text-zinc-400 border border-dashed border-zinc-300 dark:border-zinc-800 rounded-xl">
+            <Loader2 className="w-4 h-4 animate-spin" /> Setting up your demo campaign…
           </div>
         ) : campaigns.length === 0 ? (
           /* Empty state */

@@ -1,11 +1,11 @@
 import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Check, ArrowRight } from 'lucide-react';
 import * as dialogUI from '@/components/ui/dialog';
 import { functions } from '@/api/entities';
 import { useAuth } from '@/lib/AuthContext';
-import { PAID_TIERS, PLUS_BENEFITS, TRIAL_DAYS, LIFETIME_GUARANTEE_DAYS } from '@/lib/plans';
+import { PAID_TIERS, PLUS_BENEFITS, TRIAL_DAYS, renewalNote } from '@/lib/plans';
 import { createPageUrl } from '@/utils';
 import { track } from '@/lib/analytics';
 import { loginHref } from '@/lib/postLogin';
@@ -40,11 +40,6 @@ export function usePlusOffer() {
 
 export const useUpgrade = () => useContext(UpgradeContext);
 
-function tierOffer(tier, trialDays) {
-  if (tier.id === 'lifetime') return `${LIFETIME_GUARANTEE_DAYS}-day money-back guarantee`;
-  return trialDays ? `${trialDays} days free, then ${tier.price}${tier.cadence}` : `${tier.price}${tier.cadence}`;
-}
-
 /** Compact plan picker: one click from anywhere in the app straight into checkout. */
 function QuickUpgradeDialog({ open, onOpenChange, onPick, trialDays }) {
   return (
@@ -75,7 +70,7 @@ function QuickUpgradeDialog({ open, onOpenChange, onPick, trialDays }) {
                   <span className="text-sm text-zinc-600 dark:text-zinc-400">{t.price}{t.cadence === 'once' ? ' once' : t.cadence}</span>
                   {t.badge && <span className="text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">{t.badge}</span>}
                 </span>
-                <span className="block text-xs text-zinc-500 mt-0.5">{tierOffer(t, trialDays)}</span>
+                <span className="block text-xs text-zinc-500 mt-0.5">{renewalNote(t.id, trialDays)}</span>
               </span>
               <ArrowRight className="w-4 h-4 text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-zinc-100 flex-shrink-0" />
             </button>
@@ -88,6 +83,10 @@ function QuickUpgradeDialog({ open, onOpenChange, onPick, trialDays }) {
             </li>
           ))}
         </ul>
+        <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+          Subscriptions cancel anytime from Manage subscription.{' '}
+          <Link to={createPageUrl('Terms')} onClick={() => onOpenChange(false)} className="underline hover:text-zinc-900 dark:hover:text-zinc-100">Terms</Link>
+        </p>
       </DialogContent>
     </Dialog>
   );
@@ -117,7 +116,7 @@ export function UpgradeProvider({ children }) {
   }, [isAuthenticated, isPlus, navigate]);
 
   const pick = (t) => {
-    track('checkout_started', { tier: t, from: 'quick_upgrade', page: pathname });
+    track('checkout_started', { tier: t, source: 'quick_upgrade', page: pathname });
     setPickerOpen(false);
     setTier(t);
   };

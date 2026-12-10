@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { isCampaignLimitError, PAID_TIERS, FREE_CAMPAIGN_LIMIT, readOnlyState } from './plans'
+import { isCampaignLimitError, PAID_TIERS, FREE_CAMPAIGN_LIMIT, readOnlyState, renewalNote } from './plans'
 import { PRICING_BLURB } from './seoPages'
 
 describe('isCampaignLimitError', () => {
@@ -47,5 +47,18 @@ describe('readOnlyState', () => {
   it('treats a missing plan as Free', () => {
     expect(readOnlyState(undefined, [own('a'), own('b')]).over).toBe(true)
     expect(readOnlyState(null, null).over).toBe(false)
+  })
+})
+
+describe('renewalNote', () => {
+  it('states the trial, price and renewal for subscriptions', () => {
+    expect(renewalNote('monthly', 14)).toBe('Free for 14 days, then $3.99/month until you cancel.')
+    expect(renewalNote('yearly', 14)).toBe('Free for 14 days, then $37.99/year until you cancel.')
+  })
+  it('states the renewal without a trial', () => {
+    expect(renewalNote('monthly', 0)).toBe('$3.99/month, renews until you cancel.')
+  })
+  it('says lifetime never renews', () => {
+    expect(renewalNote('lifetime', 14)).toBe('One-time payment, no renewal. 14-day money-back guarantee.')
   })
 })

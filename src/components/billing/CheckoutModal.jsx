@@ -4,7 +4,9 @@ import * as dialogUI from '@/components/ui/dialog';
 import { functions } from '@/api/entities';
 import { useAuth } from '@/lib/AuthContext';
 import { loadStripeJs } from '@/lib/stripeJs';
-import { PAID_TIERS, LIFETIME_GUARANTEE_DAYS } from '@/lib/plans';
+import { Link } from 'react-router-dom';
+import { PAID_TIERS, renewalNote } from '@/lib/plans';
+import { createPageUrl } from '@/utils';
 import { track } from '@/lib/analytics';
 
 // shadcn primitives are untyped JS; any-typed aliases keep the typecheck ratchet flat.
@@ -44,7 +46,8 @@ export default function CheckoutModal({ tier, onClose, onUpgraded }) {
       try {
         const { data } = await functions.invoke('createCheckout', { tier, embedded: true });
         if (cancelled) return;
-        setTrialDays(Number(data?.trialDays) || 0);
+        const days = tier === 'lifetime' ? 0 : Number(data?.trialDays) || 0; // a trial applies to subscriptions only
+        setTrialDays(days);
         if (data?.url) { window.location.href = data.url; return; } // fallback: hosted page
         if (!data?.clientSecret || !data?.publishableKey) throw new Error('Checkout is unavailable right now.');
         const StripeCtor = await loadStripeJs();
@@ -52,7 +55,11 @@ export default function CheckoutModal({ tier, onClose, onUpgraded }) {
         const stripe = StripeCtor(data.publishableKey);
         checkout = await stripe.initEmbeddedCheckout({
           fetchClientSecret: async () => data.clientSecret,
-          onComplete: () => { track('checkout_completed', { tier, embedded: true }); setPhase('done'); },
+          onComplete: () => {
+            track('checkout_completed', { tier, embedded: true });
+            track(days > 0 ? 'trial_started' : 'purchase', { tier, source: 'embedded' });
+            setPhase('done');
+          },
         });
         if (cancelled) { checkout.destroy(); return; }
         checkout.mount(mountRef.current);
@@ -86,11 +93,10 @@ export default function CheckoutModal({ tier, onClose, onUpgraded }) {
         <DialogHeader>
           <DialogTitle>{trialDays ? `Start your ${trialDays}-day free trial · ${label}` : `Upgrade to GM/OS+ · ${label}`}</DialogTitle>
           <DialogDescription>
-            {trialDays
-              ? `Nothing is charged today. Your first payment is in ${trialDays} days; cancel before then from Manage subscription and you won’t pay.`
-              : tier === 'lifetime'
-                ? `Secure payment by Stripe. ${LIFETIME_GUARANTEE_DAYS}-day money-back guarantee.`
-                : 'Secure payment by Stripe. You can cancel anytime from Manage subscription.'}
+            {trialDays ? 'Nothing is charged today. ' : 'Secure payment by Stripe. '}
+            {renewalNote(tier, trialDays)}
+            {tier !== 'lifetime' && ' Cancel anytime from Manage subscription.'}{' '}
+            <Link to={createPageUrl('Terms')} target="_blank" rel="noopener" className="underline hover:text-zinc-900 dark:hover:text-zinc-100">Terms</Link>
           </DialogDescription>
         </DialogHeader>
 

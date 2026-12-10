@@ -12,6 +12,7 @@ import PlayerBattleMap from '@/components/map/PlayerBattleMap';
 import useDocumentTitle from '@/lib/useDocumentTitle';
 import ThemeToggle from '@/components/ui/ThemeToggle';
 import RevealedCard from '@/components/player/RevealedCard';
+import { track } from '@/lib/analytics';
 import { DemoCampaignCredit } from '@/components/legal/LazyGMAttribution';
 
 // Built-in player-facing types, derived from the single source.
@@ -411,7 +412,7 @@ export default function PublicPlayerView() {
 
       <footer className="max-w-[1500px] mx-auto px-4 sm:px-6 pb-8 pt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-500">
         <span>{sessions.length} session{sessions.length !== 1 ? 's' : ''} played · {visible.length} revealed {visible.length !== 1 ? 'entries' : 'entry'}</span>
-        <a href="/" className="hover:text-zinc-800 dark:hover:text-zinc-200">Run your own campaign with GM<span className="text-amber-500">/</span>OS →</a>
+        <a href="/?utm_source=player_view&utm_medium=referral&utm_campaign=share" onClick={() => track('player_view_referral_clicked')} className="hover:text-zinc-800 dark:hover:text-zinc-200">Run your own campaign with GM<span className="text-amber-500">/</span>OS →</a>
         {campaign?.is_demo && <DemoCampaignCredit className="basis-full" />}
       </footer>
 

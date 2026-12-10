@@ -175,7 +175,7 @@ export default function LandingPage() {
                   <span className="mk-label">{t.name}</span>
                   <p className="mk-price-amount">{t.price}</p>
                   <p style={{ margin: 0, fontSize: 14 }}>{PRICE_NOTES[t.id] || t.blurb}</p>
-                  {t.offer && <p style={{ margin: '6px 0 0', fontSize: 12, fontWeight: 700 }} className={t.id === 'lifetime' ? undefined : 'mk-accent'}>{t.offer}</p>}
+                  {t.offer && <p style={{ margin: '6px 0 0', fontSize: 12, fontWeight: 700 }} className={t.id === 'lifetime' ? undefined : 'mk-offer'}>{t.offer}</p>}
                   {t.regularPrice && <p className="mk-price-was" style={{ margin: '6px 0 0' }}><s>{t.regularPrice}</s> after beta</p>}
                 </Link>
               ))}
