@@ -150,8 +150,8 @@ windows** on a "desktop"; on **mobile** they render full-screen.
 
 **Client**: `src/api/supabaseClient.js` — `createClient(url, anonKey)`. Both are
 `.trim()`'d (see Gotchas). Auth in `src/lib/AuthContext.jsx` (OAuth only: Google
-and Discord; each button shows once Supabase reports the provider enabled, see
-`src/lib/authProviders.js`).
+and Discord; a button works once Supabase reports the provider enabled, and
+Discord reads "Coming soon" until then, see `src/lib/authProviders.js`).
 
 **Data access**: `src/api/entities.js` exposes a generic `createEntityAPI(table)`
 with `list/filter/create/update/delete` (auto-sets `created_by` on create). Named

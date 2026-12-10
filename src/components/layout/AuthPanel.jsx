@@ -3,6 +3,7 @@ import { supabase } from '@/api/supabaseClient';
 import { Button } from '@/components/ui/button';
 import { Loader2 } from 'lucide-react';
 import { useAuthProviders } from '@/lib/authProviders';
+import { cn } from '@/lib/utils';
 
 function GoogleIcon() {
   return (
@@ -26,14 +27,20 @@ function DiscordIcon() {
 
 const PROVIDERS = [
   { key: 'google', label: 'Google', Icon: GoogleIcon },
-  { key: 'discord', label: 'Discord', Icon: DiscordIcon },
+  // soon: shown as a disabled "Coming soon" button until Supabase enables it.
+  { key: 'discord', label: 'Discord', Icon: DiscordIcon, soon: true },
 ];
+
+// Not switched on yet: dashed and muted, but kept fully opaque so the
+// "Coming soon" label stays readable.
+const SOON = 'disabled:opacity-100 border-dashed border-zinc-400 dark:border-zinc-600 text-zinc-500 dark:text-zinc-400';
 
 const BUTTON = 'w-full h-12 rounded-none border-[1.5px] bg-white dark:bg-zinc-900 border-zinc-950 dark:border-zinc-400 text-zinc-950 dark:text-zinc-100 font-semibold hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2';
 
-// Sign-in card (OAuth only), used by the landing and /login pages. Each
-// provider's button shows only once Supabase reports it enabled; Google shows
-// by default. Every provider returns to the site root (see postLogin.js).
+// Sign-in card (OAuth only), used by the landing and /login pages. A provider
+// works only once Supabase reports it enabled (Google is assumed on); until
+// then a `soon` provider shows as a disabled "Coming soon" button and any other
+// is hidden. Every provider returns to the site root (see postLogin.js).
 export default function AuthPanel({ id }) {
   const { providers } = useAuthProviders();
   const [loading, setLoading] = useState(null);
@@ -58,12 +65,16 @@ export default function AuthPanel({ id }) {
       <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-zinc-600 dark:text-zinc-400 mb-6">Free to start · no card required</p>
 
       <div className="flex flex-col gap-3">
-        {PROVIDERS.filter((p) => providers[p.key]).map(({ key, label, Icon }) => (
-          <Button key={key} type="button" onClick={() => signIn(key)} disabled={!!loading} variant="outline" className={BUTTON}>
-            {loading === key ? <Loader2 className="w-4 h-4 animate-spin" /> : <Icon />}
-            Continue with {label}
-          </Button>
-        ))}
+        {PROVIDERS.filter((p) => providers[p.key] || p.soon).map(({ key, label, Icon }) => {
+          const on = providers[key];
+          return (
+            <Button key={key} type="button" onClick={() => signIn(key)} disabled={!on || !!loading} variant="outline" className={cn(BUTTON, !on && SOON)}>
+              {loading === key ? <Loader2 className="w-4 h-4 animate-spin" /> : <span className={cn('flex', !on && 'opacity-50 grayscale')}><Icon /></span>}
+              Continue with {label}
+              {!on && <span className="font-mono text-[10px] font-normal uppercase tracking-[0.08em] text-zinc-700 dark:text-zinc-300">· Coming soon</span>}
+            </Button>
+          );
+        })}
       </div>
 
       {error && <p className="mt-4 text-sm text-red-500 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">{error}</p>}
