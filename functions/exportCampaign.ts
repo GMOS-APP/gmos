@@ -53,6 +53,9 @@ Deno.serve(async (req) => {
       { data: campaignMaps },
       { data: quickNotes },
       { data: randomTables },
+      { data: battleMaps },
+      { data: partyInventory },
+      { data: playerNotes },
     ] = await Promise.all([
       admin.from('campaigns').select('*').eq('id', campaign_id),
       admin.from('world_entities').select('*').eq('campaign_id', campaign_id),
@@ -61,6 +64,9 @@ Deno.serve(async (req) => {
       admin.from('campaign_maps').select('*').eq('campaign_id', campaign_id),
       admin.from('quick_notes').select('*').eq('campaign_id', campaign_id),
       admin.from('random_tables').select('*').eq('campaign_id', campaign_id),
+      admin.from('battle_maps').select('*').eq('campaign_id', campaign_id),
+      admin.from('party_inventory').select('*').eq('campaign_id', campaign_id),
+      admin.from('player_notes').select('*').eq('campaign_id', campaign_id),
     ]);
 
     const campaign = campaigns?.[0];
@@ -73,8 +79,10 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Forbidden' }, { status: 403, headers: CORS_HEADERS });
     }
 
+    // 2.1 adds battle_maps, party_inventory and player_notes; import-campaign
+    // still accepts 2.0 files (the new arrays default to empty).
     return Response.json({
-      export_version: '2.0',
+      export_version: '2.1',
       exported_at: new Date().toISOString(),
       campaign,
       world_entities: worldEntities || [],
@@ -83,6 +91,9 @@ Deno.serve(async (req) => {
       campaign_maps: campaignMaps || [],
       quick_notes: quickNotes || [],
       random_tables: randomTables || [],
+      battle_maps: battleMaps || [],
+      party_inventory: partyInventory || [],
+      player_notes: playerNotes || [],
     }, { headers: CORS_HEADERS });
   } catch (error) {
     console.error('export-campaign failed:', String(error?.message).slice(0, 200));

@@ -1,0 +1,8 @@
+{
+  "entries": [
+    { "type": "improved", "text": "Campaign backups now include battle maps, the party inventory and player notes, and restoring a backup brings them back too." },
+    { "type": "improved", "text": "Downloading your account data now also includes your battle maps, party inventory, player notes, the feedback you've sent, your newsletter sign-up and a list of the images you've uploaded. Deleting your account now removes those too." },
+    { "type": "improved", "text": "Image uploads (maps, backgrounds, wallpapers) take PNG, JPEG, WebP or GIF files up to 10 MB, and GM/OS tells you right away if a file doesn't fit." },
+    { "type": "improved", "text": "The player share link now has limits on adding party items and notes: up to 500 items and 500 notes per campaign, and a short wait if many are added within a minute. Players see a message when they hit one." }
+  ]
+}

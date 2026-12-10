@@ -1,6 +1,7 @@
 import { supabase } from './supabaseClient';
 import { fetchAllPages } from '@/lib/fetchAllPages';
 import { guardWrite, readOnlyFromDbError } from '@/lib/readOnly';
+import { uploadProblem, uploadPath } from '@/lib/uploads';
 
 function parseSort(sortStr) {
   if (!sortStr) return null;
@@ -94,10 +95,16 @@ export const Setting = createEntityAPI('app_settings');
 export const BattleMap = createEntityAPI('battle_maps');
 export const EntityType = createEntityAPI('entity_types');
 
+// Images only (PNG, JPEG, WebP, GIF), up to 10 MB, stored under the user's own
+// folder: "<user id>/<file>". The bucket and its storage policies enforce the same.
 export async function UploadFile({ file }) {
-  const ext = file.name.split('.').pop();
-  const fileName = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
-  const { error } = await supabase.storage.from('uploads').upload(fileName, file);
+  const problem = uploadProblem(file);
+  if (problem) throw new Error(problem);
+  const { data: { session } } = await supabase.auth.getSession();
+  const userId = session?.user?.id;
+  if (!userId) throw new Error('Sign in to upload images.');
+  const fileName = uploadPath(userId, file);
+  const { error } = await supabase.storage.from('uploads').upload(fileName, file, { contentType: file.type });
   if (error) throw error;
   const { data } = supabase.storage.from('uploads').getPublicUrl(fileName);
   return { file_url: data.publicUrl };

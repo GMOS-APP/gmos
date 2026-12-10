@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Newspaper, Pencil, Trash2, ExternalLink, ImagePlus, Loader2 } from 'lucide-react';
 import { callAdmin, INPUT, CARD, ROW } from '@/lib/adminApi';
 import { UploadFile } from '@/api/entities';
+import { UPLOAD_ACCEPT } from '@/lib/uploads';
 import { cn } from '@/lib/utils';
 
 const emptyPost = { title: '', slug: '', category: 'GM Tips', author: 'GM/OS', cover_image: '', excerpt: '', body: '', published: false };
@@ -76,7 +77,7 @@ export default function BlogAdmin() {
           <label className={cn('flex items-center gap-1.5 text-sm px-2.5 py-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 cursor-pointer hover:bg-zinc-100 dark:hover:bg-zinc-800 shrink-0', coverUploading && 'opacity-60 pointer-events-none')}>
             {coverUploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ImagePlus className="w-3.5 h-3.5" />}
             Upload
-            <input type="file" accept="image/*" className="hidden" onChange={(e) => { uploadCover(e.target.files?.[0]); e.target.value = ''; }} />
+            <input type="file" accept={UPLOAD_ACCEPT} className="hidden" onChange={(e) => { uploadCover(e.target.files?.[0]); e.target.value = ''; }} />
           </label>
           <input value={postDraft.author} onChange={(e) => setPostDraft({ ...postDraft, author: e.target.value })}
             placeholder="Author" className={cn('w-44 text-sm px-2.5 py-1.5', INPUT)} />

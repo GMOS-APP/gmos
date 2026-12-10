@@ -14,6 +14,7 @@ import ThemeToggle from '@/components/ui/ThemeToggle';
 import RevealedCard from '@/components/player/RevealedCard';
 import { track } from '@/lib/analytics';
 import { DemoCampaignCredit } from '@/components/legal/LazyGMAttribution';
+import { toast } from '@/components/ui/use-toast';
 
 // Built-in player-facing types, derived from the single source.
 const BUILTIN_TYPE_META = Object.fromEntries(
@@ -197,12 +198,21 @@ export default function PublicPlayerView() {
   // Party inventory mutations via the token-authenticated edge function. Changes
   // show at once; if the campaign is read-only the function refuses (403), so
   // show the notice and reload the real list.
+  // Too many adds at once (429) or a full inventory/notes board (400): say why.
   const invCall = async (payload) => {
     const res = await supabase.functions.invoke('party-inventory', { body: { token, ...payload } });
-    if (res.error && res.error.context?.status === 403) {
+    const status = res.error?.context?.status;
+    if (status === 403) {
       setCampaign((c) => (c ? { ...c, read_only: true } : c));
       const { data: invData } = await supabase.functions.invoke('party-inventory', { body: { token, action: 'list' } });
       if (invData && !invData.error) { setInv(invData.items || []); setCurrency(invData.currency || {}); setPnotes(invData.notes || []); }
+    } else if (status === 429 || status === 400) {
+      let message = 'That change couldn’t be saved.';
+      try {
+        const body = await res.error.context.json();
+        if (body?.error) message = String(body.error);
+      } catch { /* keep the generic message */ }
+      toast({ title: message, variant: 'destructive' });
     }
     return res;
   };

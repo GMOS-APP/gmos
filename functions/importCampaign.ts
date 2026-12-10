@@ -51,6 +51,10 @@ Deno.serve(async (req) => {
       campaign_maps = [],
       quick_notes = [],
       random_tables = [],
+      // Added in export_version 2.1; older backups simply don't have them.
+      battle_maps = [],
+      party_inventory = [],
+      player_notes = [],
     } = body;
 
     if (!campaign) {
@@ -58,7 +62,7 @@ Deno.serve(async (req) => {
     }
 
     // Reject malformed or oversized payloads before doing any privileged writes.
-    const arrays = { world_entities, sessions, relationships, campaign_maps, quick_notes, random_tables };
+    const arrays = { world_entities, sessions, relationships, campaign_maps, quick_notes, random_tables, battle_maps, party_inventory, player_notes };
     for (const [name, arr] of Object.entries(arrays)) {
       if (!Array.isArray(arr)) {
         return Response.json({ error: `Invalid backup file: ${name} must be an array` }, { status: 400, headers: CORS_HEADERS });
@@ -71,10 +75,13 @@ Deno.serve(async (req) => {
 
     const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
 
-    // 1. Create new campaign owned by the importing user
+    // 1. Create new campaign owned by the importing user. An import is never the
+    // demo (demo campaigns don't count toward the Free limit) and gets its own
+    // player share token instead of reusing the original campaign's link.
+    const { player_share_token: _token, is_demo: _demo, ...campaignFields } = strip(campaign);
     const { data: newCampaign, error: campErr } = await admin
       .from('campaigns')
-      .insert({ ...strip(campaign), created_by: user.id })
+      .insert({ ...campaignFields, created_by: user.id, is_demo: false })
       .select()
       .single();
     if (campErr) throw campErr;
@@ -161,6 +168,23 @@ Deno.serve(async (req) => {
       })
     );
 
+    // 8. Battle maps, party inventory and player notes: campaign-scoped, with no
+    // references to other rows (battle-map tokens carry their own ids).
+    for (const [table, rows] of [
+      ['battle_maps', battle_maps],
+      ['party_inventory', party_inventory],
+      ['player_notes', player_notes],
+    ] as const) {
+      await Promise.all(
+        (rows as Array<Record<string, unknown>>).map(async (row) => {
+          const { error } = await admin
+            .from(table)
+            .insert({ ...strip(row), campaign_id: newCampaignId, created_by: user.id });
+          if (error) throw error;
+        })
+      );
+    }
+
     return Response.json({
       success: true,
       campaign_id: newCampaignId,
@@ -172,6 +196,9 @@ Deno.serve(async (req) => {
         campaign_maps: campaign_maps.length,
         quick_notes: quick_notes.length,
         random_tables: random_tables.length,
+        battle_maps: battle_maps.length,
+        party_inventory: party_inventory.length,
+        player_notes: player_notes.length,
       },
     }, { headers: CORS_HEADERS });
   } catch (error) {
@@ -179,7 +206,7 @@ Deno.serve(async (req) => {
     if (createdCampaignId) {
       try {
         const cleanup = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
-        for (const table of ['world_entities', 'sessions', 'relationships', 'campaign_maps', 'quick_notes', 'random_tables']) {
+        for (const table of ['world_entities', 'sessions', 'relationships', 'campaign_maps', 'quick_notes', 'random_tables', 'battle_maps', 'party_inventory', 'player_notes']) {
           await cleanup.from(table).delete().eq('campaign_id', createdCampaignId);
         }
         await cleanup.from('campaigns').delete().eq('id', createdCampaignId);

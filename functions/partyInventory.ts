@@ -2,7 +2,14 @@
 // share link. Anyone with a campaign's share token may list/add/update/delete
 // inventory items and update party currency, scoped strictly to that campaign.
 // (The GM manages the same data directly through RLS in GM-OS.)
-import { createClient } from 'npm:@supabase/supabase-js@2';
+//
+// Abuse limits for the public link (the link is a bearer secret, but it gets
+// shared around a table): text is cut to fixed lengths, the link adds nothing
+// once a campaign has MAX_ITEMS items or MAX_NOTES player notes, and it adds at
+// most ADDS_PER_MINUTE new items + notes per campaign per minute, counted from
+// the rows' created_date. Edits, deletes and currency changes add no rows and
+// are not throttled. The GM's own edits (through RLS) are not limited here.
+import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -19,12 +26,43 @@ const coin = (v: unknown) => Math.max(0, Math.min(9999999, parseInt(String(v), 1
 const json = (b: unknown, status = 200) =>
   new Response(JSON.stringify(b), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
 
+const MAX_ITEMS = 500;
+const MAX_NOTES = 500;
+const ADDS_PER_MINUTE = 30;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Refuses an add when the campaign is full or adding too fast; null means go ahead. */
+async function addGate(admin: SupabaseClient, campaignId: string, table: 'party_inventory' | 'player_notes') {
+  const since = new Date(Date.now() - 60_000).toISOString();
+  const recent = (t: string) => admin.from(t).select('id', { count: 'exact', head: true })
+    .eq('campaign_id', campaignId).gte('created_date', since);
+  const [{ count: total }, { count: items }, { count: notes }] = await Promise.all([
+    admin.from(table).select('id', { count: 'exact', head: true }).eq('campaign_id', campaignId),
+    recent('party_inventory'),
+    recent('player_notes'),
+  ]);
+  if ((items || 0) + (notes || 0) >= ADDS_PER_MINUTE) {
+    return json({ error: 'That’s a lot of changes at once. Wait a minute and try again.', code: 'slow_down' }, 429);
+  }
+  const max = table === 'party_inventory' ? MAX_ITEMS : MAX_NOTES;
+  if ((total || 0) >= max) {
+    return json({
+      error: table === 'party_inventory'
+        ? `The party inventory is full (${MAX_ITEMS} items). Remove something first.`
+        : `The notes board is full (${MAX_NOTES} notes). Remove an old note first.`,
+      code: 'full',
+    }, 400);
+  }
+  return null;
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   try {
     const body = await req.json().catch(() => ({}));
     const token = body?.token;
     if (!token) return json({ error: 'token is required' }, 400);
+    if (typeof token !== 'string' || !UUID_RE.test(token)) return json({ error: 'Not found' }, 404);
 
     const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
     const { data: camps } = await admin
@@ -51,10 +89,17 @@ Deno.serve(async (req) => {
     const { data: locked } = await admin.rpc('campaign_locked', { cid: campaign.id });
     if (locked) return json({ error: 'This campaign is read-only right now, so changes can’t be saved.', code: 'read_only' }, 403);
 
+    // Row ids are uuids; anything else can't match (and would only make the query fail).
+    if ('id' in (body || {}) && (typeof body.id !== 'string' || !UUID_RE.test(body.id))) {
+      return json({ error: 'Not found' }, 404);
+    }
+
     if (action === 'note-add') {
       const n = body.note || {};
       const content = str(n.content, 2000)?.trim();
       if (!content) return json({ error: 'content is required' }, 400);
+      const refused = await addGate(admin, campaign.id, 'player_notes');
+      if (refused) return refused;
       const { data, error } = await admin.from('player_notes').insert({
         campaign_id: campaign.id, content, author: str(n.author, 60),
       }).select('id, content, author, created_date').single();
@@ -72,6 +117,8 @@ Deno.serve(async (req) => {
       const it = body.item || {};
       const name = str(it.name, 120)?.trim();
       if (!name) return json({ error: 'name is required' }, 400);
+      const refused = await addGate(admin, campaign.id, 'party_inventory');
+      if (refused) return refused;
       const { data, error } = await admin.from('party_inventory').insert({
         campaign_id: campaign.id,
         name,
