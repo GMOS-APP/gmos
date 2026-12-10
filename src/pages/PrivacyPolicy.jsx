@@ -16,7 +16,9 @@ export default function PrivacyPolicy() {
       <H2>Information we collect</H2>
       <UL>
         <li><strong>Account identity</strong> — your email address and display name, provided by Google or Discord when you sign in with them.</li>
-        <li><strong>Content you create</strong> — campaigns and everything in them: world entities (NPCs, locations, etc.), sessions and prep, notes, relationships, maps, and random tables.</li>
+        <li><strong>Content you create</strong> — campaigns and everything in them: world entities (NPCs, locations, etc.), sessions and prep, notes, relationships, maps, random tables and images you upload.</li>
+        <li><strong>Feedback</strong> — anything you send us through the in-app feedback button.</li>
+        <li><strong>Newsletter (optional)</strong> — your email address, if you subscribe on the blog. We use it only to send GM/OS news; email us to be removed and we delete it.</li>
         <li><strong>Billing identifiers</strong> — if you subscribe, a Stripe customer ID and subscription ID. Card details are handled by Stripe and never stored by us.</li>
         <li><strong>Essential technical data</strong> — an authentication session and small preferences (e.g. theme, layout) stored in your browser.</li>
         <li><strong>Sign-in and security data</strong> — the IP address, approximate country, and browser/device type used when you sign up and sign in, plus sign-in times. We use this only to secure the service and prevent abuse (for example, spotting fake or automated accounts), never for advertising.</li>
@@ -42,7 +44,7 @@ export default function PrivacyPolicy() {
         <strong> Account → D20 assistant</strong>.
       </P>
 
-      <H2>Service providers (sub-processors)</H2>
+      <H2>Service providers and third parties</H2>
       <UL>
         <li><strong>Supabase</strong> — database, authentication, and hosting of your content (US region).</li>
         <li><strong>Stripe</strong> — payment processing, for subscribers.</li>
@@ -50,6 +52,9 @@ export default function PrivacyPolicy() {
         <li><strong>Anthropic</strong> — AI model provider for the optional D20 assistant, used only when you ask D20 something. Under Anthropic&apos;s commercial terms, data sent through its API is not used to train its models.</li>
         <li><strong>Vercel</strong> — hosting of the web application and privacy-friendly, cookieless usage analytics.</li>
         <li><strong>Sentry</strong> — crash reports, so we can fix errors: the error message, the page path (without its query string) and your browser version. Email addresses are removed and no names or campaign text are sent.</li>
+        <li><strong>Open5e</strong> — only when you search the SRD import for monsters, spells or items: your browser sends the search to api.open5e.com, which sees your IP address.</li>
+        <li><strong>WordPress.com</strong> — only when you browse the Dyson Logos map importer: your browser loads the map list from public-api.wordpress.com, which sees your IP address.</li>
+        <li><strong>D&amp;D Beyond</strong> — only when you import a character: our server fetches that public character by its ID. We send D&amp;D Beyond no personal data about you.</li>
         <li><strong>YouTube</strong> (Google) — only if you play a YouTube link in the tray audio player. The player loads from YouTube&apos;s privacy-enhanced domain (youtube-nocookie.com).</li>
       </UL>
 
