@@ -570,8 +570,10 @@ Deno.serve(async (req) => {
       if (chargeCustomer !== profile.stripe_customer_id) return json({ error: 'That payment does not belong to this user.' }, 400);
       if (charge.refunded) return json({ error: 'That payment is already fully refunded.' }, 400);
       const amount = charge.amount - (charge.amount_refunded || 0);
+      // gmos_keep_plan tells stripe-webhook's charge.refunded handler not to move a
+      // Lifetime buyer to Free when the admin left "move to Free" unchecked.
       const refund = await s.refunds.create(
-        { charge: chargeId, reason: 'requested_by_customer', metadata: { admin_id: me.id } },
+        { charge: chargeId, reason: 'requested_by_customer', metadata: { admin_id: me.id, gmos_keep_plan: downgrade === true ? 'false' : 'true' } },
         { idempotencyKey: `admin-refund-${chargeId}-${charge.amount_refunded || 0}` },
       );
       if (downgrade === true) {
