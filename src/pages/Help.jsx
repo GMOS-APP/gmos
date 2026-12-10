@@ -42,7 +42,7 @@ const SECTIONS = [
           { type: 'p', text: 'From the landing page, choose how to sign in. There is no password to manage:' },
           { type: 'list', items: [
             'Continue with Google.',
-            'Continue with Discord (coming soon).',
+            'Continue with Discord.',
           ] },
           { type: 'tip', text: 'New accounts start on the free plan. A demo campaign is seeded automatically so you have something to explore right away.' },
         ],
