@@ -1,7 +1,9 @@
 // create-checkout — starts a Stripe Checkout Session for a paid tier.
 // Verifies the caller's JWT, then (service role) gets-or-creates their Stripe
 // customer and persists stripe_customer_id. Monthly/yearly = subscription mode,
-// lifetime = one-time payment mode.
+// lifetime = one-time payment mode. Only Free accounts can start a checkout:
+// anyone on a paid plan gets a 409 { error, code: 'already_subscribed' } and
+// changes or cancels through Manage subscription instead.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import Stripe from 'npm:stripe@^17';
 
@@ -50,6 +52,69 @@ const PRICE_BY_TIER: Record<string, string | undefined> = {
 // when it ends). One trial per customer: anyone who has ever had a subscription
 // in this Stripe account pays from day one. Keep in step with TRIAL_DAYS in src/lib/plans.js.
 const TRIAL_DAYS = 14;
+// Keep in step with LIFETIME_GUARANTEE_DAYS in src/lib/plans.js and the Terms.
+const LIFETIME_GUARANTEE_DAYS = 14;
+
+// #region checkout-rules
+// Pure checkout rules. Nothing in this region may use Deno, Stripe, Supabase or
+// anything declared outside it: scripts/billing.test.mjs extracts the region,
+// transpiles it and unit-tests it.
+
+// Only Free accounts can start a checkout. Without this a subscriber could buy
+// Lifetime and keep being billed for the subscription (or start a second one).
+// Returns the message shown to the user, or null when checkout may go ahead.
+export function checkoutRefusal(plan: string | null | undefined): string | null {
+  const p = plan || 'free';
+  if (p === 'free') return null;
+  if (p === 'lifetime') {
+    return 'You already have GM/OS+ Lifetime, so there is nothing more to buy. Your receipts are under Billing & receipts in Account settings.';
+  }
+  if (p === 'monthly' || p === 'yearly') {
+    const label = p === 'monthly' ? 'Monthly' : 'Yearly';
+    return `You're already on GM/OS+ ${label}. To switch plans or cancel, open Manage subscription in Account settings.`;
+  }
+  return 'Your account already has GM/OS+, so there is nothing to buy.';
+}
+
+// "$3.99" from a Stripe unit_amount in the currency's minor unit.
+export function formatPrice(unitAmount: number | null | undefined, currency: string | null | undefined): string | null {
+  if (typeof unitAmount !== 'number' || !currency) return null;
+  try {
+    const fmt = new Intl.NumberFormat('en-US', { style: 'currency', currency: currency.toUpperCase() });
+    const digits = fmt.resolvedOptions().maximumFractionDigits ?? 2;
+    return fmt.format(unitAmount / 10 ** digits);
+  } catch {
+    return null;
+  }
+}
+
+// The line shown above Checkout's pay button: renewal terms for subscriptions,
+// one-time terms for Lifetime. Amounts come from the Stripe Price; if it
+// couldn't be read the wording still holds, just without the amount.
+export function checkoutTermsText(o: {
+  mode: 'subscription' | 'payment';
+  price: string | null;
+  interval?: string | null;
+  intervalCount?: number | null;
+  trialDays?: number;
+  guaranteeDays: number;
+  termsUrl: string;
+}): string {
+  if (o.mode === 'payment') {
+    const what = o.price ? `One-time payment of ${o.price}.` : 'One-time payment.';
+    return `${what} No subscription and nothing renews. ${o.guaranteeDays}-day money-back guarantee. Terms: ${o.termsUrl}`;
+  }
+  const interval = o.interval || 'month';
+  const count = o.intervalCount && o.intervalCount > 1 ? o.intervalCount : 1;
+  const cadence = count > 1 ? `every ${count} ${interval}s` : `every ${interval}`;
+  const rate = o.price ? (count > 1 ? `${o.price} ${cadence}` : `${o.price}/${interval}`) : null;
+  const renews = rate ? `renews automatically at ${rate}` : `renews automatically ${cadence}`;
+  const lead = o.trialDays
+    ? `Nothing is charged during your ${o.trialDays}-day free trial. After it, your plan ${renews} until you cancel.`
+    : `Your plan ${renews} until you cancel.`;
+  return `${lead} Cancel anytime in Account settings. Terms: ${o.termsUrl}`;
+}
+// #endregion checkout-rules
 
 const stripe = new Stripe(STRIPE_SECRET_KEY, {
   apiVersion: '2024-12-18.acacia',
@@ -110,8 +175,15 @@ Deno.serve(async (req) => {
     const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
 
     // Get-or-create the Stripe customer (service role bypasses the no-UPDATE RLS).
-    const { data: profile } = await admin
-      .from('user_profiles').select('stripe_customer_id').eq('id', user.id).maybeSingle();
+    const { data: profile, error: profileError } = await admin
+      .from('user_profiles').select('plan, stripe_customer_id').eq('id', user.id).maybeSingle();
+    if (profileError) throw new Error('Could not load your account. Please try again.');
+
+    // Only Free accounts can buy: a paid plan is changed or canceled through
+    // Manage subscription (the Stripe billing portal), never a second checkout.
+    const refusal = checkoutRefusal(profile?.plan);
+    if (refusal) return Response.json({ error: refusal, code: 'already_subscribed' }, { status: 409, headers: CORS_HEADERS });
+
     let customerId = profile?.stripe_customer_id as string | undefined;
     // A customer saved under the other mode (e.g. a test-mode customer after
     // switching to the live key) or since deleted can't be used: start fresh.
@@ -130,13 +202,34 @@ Deno.serve(async (req) => {
         metadata: { supabase_user_id: user.id },
       });
       customerId = customer.id;
-      await admin.from('user_profiles')
+      // The webhook maps refunds and disputes back to the user through this
+      // column, so a failed save must stop the checkout.
+      const { error: saveError } = await admin.from('user_profiles')
         .update({ stripe_customer_id: customerId, updated_at: new Date().toISOString() })
         .eq('id', user.id);
+      if (saveError) throw new Error('Could not save your billing details. Please try again.');
     }
 
     const mode = tier === 'lifetime' ? 'payment' : 'subscription';
     const trial = mode === 'subscription' && await trialEligible(customerId);
+
+    // Renewal / one-time terms shown above the pay button, from the Price itself.
+    let price: Stripe.Price | null = null;
+    try {
+      price = await stripe.prices.retrieve(priceId);
+    } catch {
+      price = null; // the text falls back to wording without the amount
+    }
+    const termsText = checkoutTermsText({
+      mode,
+      price: formatPrice(price?.unit_amount, price?.currency),
+      interval: price?.recurring?.interval ?? (tier === 'yearly' ? 'year' : 'month'),
+      intervalCount: price?.recurring?.interval_count ?? 1,
+      trialDays: trial ? TRIAL_DAYS : 0,
+      guaranteeDays: LIFETIME_GUARANTEE_DAYS,
+      termsUrl: `${APP_URL}/Terms`,
+    });
+
     const session = await stripe.checkout.sessions.create({
       customer: customerId,
       mode,
@@ -156,6 +249,7 @@ Deno.serve(async (req) => {
         }
         : {}),
       allow_promotion_codes: true,
+      custom_text: { submit: { message: termsText } },
       // Card statements read "<account prefix>* GMOS" for the one-time Lifetime
       // payment. Subscriptions can't take a per-charge suffix; their descriptor
       // ("HOOK & QUILL GMOS") is set on the Monthly/Yearly products in Stripe.

@@ -1,0 +1,6 @@
+{
+  "entries": [
+    { "type": "fixed", "text": "If activating your plan after payment hits a hiccup, GM/OS now keeps retrying until GM/OS+ is on, instead of leaving you on Free." },
+    { "type": "improved", "text": "Checkout now states the terms right above the pay button: when a subscription renews and at what price, or that Lifetime is a one-time payment." }
+  ]
+}
