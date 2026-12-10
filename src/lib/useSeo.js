@@ -1,14 +1,17 @@
 import { useEffect } from 'react';
-
-const SITE = 'https://gmos.app';
-const DEFAULT_IMAGE = `${SITE}/og.png`;
+import { DEFAULT_OG_IMAGE, DEFAULT_OG_ALT, SITE } from '@/lib/seoPages';
 
 function meta(attr, key, content) {
-  if (content == null) return;
   let el = document.head.querySelector(`meta[${attr}="${key}"]`);
+  if (content == null) {
+    // Nothing to say for this tag: don't leave a stale value from the shell.
+    if (el && el.hasAttribute('data-seo')) el.remove();
+    return;
+  }
   if (!el) {
     el = document.createElement('meta');
     el.setAttribute(attr, key);
+    el.setAttribute('data-seo', '');
     document.head.appendChild(el);
   }
   el.setAttribute('content', content);
@@ -25,15 +28,62 @@ function link(rel, href) {
 }
 
 /**
- * Per-page SEO: title, description, canonical, Open Graph, Twitter, and optional
- * JSON-LD. Google renders client JS so it picks these up; non-JS social scrapers
- * fall back to the defaults baked into index.html.
+ * Keep crawlers out of a page: set <meta name="robots" content="noindex">, or
+ * clear it again (a page that is fine to index removes the tag the SPA shell
+ * ships for unknown URLs). Used by `useSeo({ noindex })` and the not-found page.
  */
-export function useSeo({ title, description, path, image, imageAlt, type = 'website', jsonLd, publishedTime, author } = {}) {
+export function setNoIndex(on) {
+  let el = document.head.querySelector('meta[name="robots"]');
+  if (on) {
+    if (!el) {
+      el = document.createElement('meta');
+      el.setAttribute('name', 'robots');
+      document.head.appendChild(el);
+    }
+    el.setAttribute('content', 'noindex');
+  } else if (el) {
+    el.remove();
+  }
+}
+
+/** Mark the current view as not indexable while it is mounted (e.g. a 404). */
+export function useNoIndex(on = true) {
+  useEffect(() => {
+    if (!on) return undefined;
+    setNoIndex(true);
+    return () => setNoIndex(false);
+  }, [on]);
+}
+
+/**
+ * @typedef {object} SeoOptions
+ * @property {string} [title]
+ * @property {string} [description]
+ * @property {string} [path]
+ * @property {string} [image]
+ * @property {string} [imageAlt]
+ * @property {string} [type]
+ * @property {any} [jsonLd]
+ * @property {string} [publishedTime]
+ * @property {string} [author]
+ * @property {boolean} [noindex]
+ * @property {boolean} [enabled]
+ */
+
+/**
+ * Per-page SEO: title, description, canonical, Open Graph, Twitter, and optional
+ * JSON-LD. Google renders client JS so it picks these up; the same tags are baked
+ * into each public page's HTML at build (scripts/prerender-*.mjs) for crawlers
+ * and link previews that don't run JS, so keep the two in step.
+ * @param {SeoOptions} [options]
+ */
+export function useSeo({ title, description, path, image, imageAlt, type = 'website', jsonLd, publishedTime, author, noindex = false, enabled = true } = {}) {
   const ld = jsonLd ? JSON.stringify(jsonLd) : '';
   useEffect(() => {
+    if (!enabled) return;
     const url = SITE + (path ?? window.location.pathname);
-    const img = image || DEFAULT_IMAGE;
+    const img = image || DEFAULT_OG_IMAGE;
+    const alt = imageAlt || (image ? title : DEFAULT_OG_ALT);
     if (title) document.title = title;
     meta('name', 'description', description);
     link('canonical', url);
@@ -43,7 +93,7 @@ export function useSeo({ title, description, path, image, imageAlt, type = 'webs
     meta('property', 'og:url', url);
     meta('property', 'og:type', type);
     meta('property', 'og:image', img);
-    meta('property', 'og:image:alt', imageAlt || title);
+    meta('property', 'og:image:alt', alt);
     // Article-specific Open Graph (only meaningful for type=article).
     meta('property', 'article:published_time', type === 'article' ? publishedTime : null);
     meta('property', 'article:author', type === 'article' ? author : null);
@@ -51,18 +101,21 @@ export function useSeo({ title, description, path, image, imageAlt, type = 'webs
     meta('name', 'twitter:title', title);
     meta('name', 'twitter:description', description);
     meta('name', 'twitter:image', img);
+    meta('name', 'twitter:image:alt', alt);
+    setNoIndex(noindex);
 
     let el = document.getElementById('seo-jsonld');
     if (ld) {
       if (!el) {
-        el = document.createElement('script');
-        el.id = 'seo-jsonld';
-        el.type = 'application/ld+json';
+        const script = document.createElement('script');
+        script.id = 'seo-jsonld';
+        script.type = 'application/ld+json';
+        el = script;
         document.head.appendChild(el);
       }
       el.textContent = ld;
     } else if (el) {
       el.remove();
     }
-  }, [title, description, path, image, type, ld]);
+  }, [enabled, title, description, path, image, imageAlt, type, ld, noindex, publishedTime, author]);
 }

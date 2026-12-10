@@ -1,0 +1,7 @@
+{
+  "entries": [
+    { "type": "new", "text": "There is now a Pricing page with every plan side by side: Free, Monthly, Yearly and Lifetime, plus what GM/OS+ adds and answers to common questions." },
+    { "type": "new", "text": "New guides on the website: a Lazy DM prep tool, a Pathfinder 2e campaign manager, random tables for GMs, and how to use GM/OS alongside Roll20, Foundry VTT or Owlbear Rodeo." },
+    { "type": "improved", "text": "GM/OS now loads its fonts from its own servers instead of Google's, so visiting the site no longer contacts a third-party font service. Feature and comparison pages also now have their own preview image when you share a link." }
+  ]
+}

@@ -7,25 +7,14 @@ import { FeaturedNote } from '@/components/marketing/FieldNotesBand';
 import { usePublishedPosts } from '@/components/blog/usePublishedPosts';
 import { isoDay } from '@/lib/fieldNotes';
 import { useSeo } from '@/lib/useSeo';
+import { BLOG_INDEX, BLOG_LD } from '@/lib/seoPages';
 
 export default function Blog() {
   const { notes, series } = usePublishedPosts();
   const [active, setActive] = useState('All');
   const [query, setQuery] = useState('');
 
-  useSeo({
-    title: 'Field notes — GM tips & deep dives | GM/OS',
-    description: 'GM tips, prep methods, and feature deep-dives for running better tabletop RPG sessions, from the team behind GM/OS.',
-    path: '/blog',
-    jsonLd: {
-      '@context': 'https://schema.org',
-      '@type': 'Blog',
-      name: 'GM/OS Field notes',
-      description: 'GM tips, prep methods, and feature deep-dives for running better tabletop RPG sessions.',
-      url: 'https://gmos.app/blog',
-      publisher: { '@type': 'Organization', name: 'GM/OS', url: 'https://gmos.app' },
-    },
-  });
+  useSeo({ title: BLOG_INDEX.title, description: BLOG_INDEX.description, path: BLOG_INDEX.path, jsonLd: BLOG_LD });
 
   const filtered = useMemo(() => {
     if (!notes) return [];

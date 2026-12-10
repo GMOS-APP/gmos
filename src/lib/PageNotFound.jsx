@@ -4,6 +4,7 @@ import { createPageUrl } from '@/utils';
 import D20 from '@/components/mascot/D20';
 import Die from '@/components/mascot/Die';
 import BetaBadge from '@/components/common/BetaBadge';
+import { useNoIndex } from '@/lib/useSeo';
 
 // 404 — "Natural 1." The page failed its perception check. Roll the d20 to look
 // for it (it's never found; a natural 20 at least finds the way home).
@@ -17,6 +18,9 @@ function verdict(roll, rolling, tries) {
 }
 
 export default function PageNotFound() {
+  // Unknown URLs are served the app shell with a 200, so tell crawlers not to index them.
+  useNoIndex();
+  useEffect(() => { document.title = 'Page not found | GM/OS'; }, []);
   const [roll, setRoll] = useState(1);
   const [rolling, setRolling] = useState(false);
   const [tries, setTries] = useState(0);

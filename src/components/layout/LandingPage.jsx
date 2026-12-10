@@ -3,23 +3,14 @@ import { Link, useLocation } from 'react-router-dom';
 import MarketingShell, { CtaButton, SectionTitle } from '@/components/layout/MarketingShell';
 import Shot from '@/components/marketing/Shot';
 import FieldNotesBand from '@/components/marketing/FieldNotesBand';
-import { FREE_TIER, PAID_TIERS, BETA_PRICING_NOTE, RISK_REVERSAL, TRIAL_DAYS, LIFETIME_GUARANTEE_DAYS } from '@/lib/plans';
+import { FREE_TIER, PAID_TIERS, BETA_PRICING_NOTE, RISK_REVERSAL, LIFETIME_GUARANTEE_DAYS } from '@/lib/plans';
+import { HOME_PAGE, HOME_FAQ as FAQ, homeJsonLd } from '@/lib/seoPages';
 import { loginHref } from '@/lib/postLogin';
 import { createPageUrl } from '@/utils';
 import { track } from '@/lib/analytics';
 import { useSeo } from '@/lib/useSeo';
 import D20, { D20Head } from '@/components/mascot/D20';
 
-const FAQ = [
-  { q: 'Is the free plan really free?', a: 'Yes. Free gives you one campaign with every GM tool (prep, world, maps, initiative, the battle map and the player view), no limits within it, and no credit card to start.' },
-  { q: 'Which game systems does it support?', a: "It's built around D&D 5e and the Lazy GM prep method, but the world, notes, maps, and player-view tools are system-agnostic — they work for most tabletop RPGs." },
-  { q: 'Do my players need an account?', a: 'No. The Player View is a private share link — your players just open it in a browser. Only you (the GM) need an account.' },
-  { q: 'Is there a free trial?', a: `Yes. Monthly and Yearly start with ${TRIAL_DAYS} days free (one trial per customer). We take a card at checkout and only charge it when the trial ends; cancel before then and you pay nothing. Lifetime has a ${LIFETIME_GUARANTEE_DAYS}-day money-back guarantee.` },
-  { q: 'Can I cancel anytime?', a: 'Yes. Manage or cancel your plan from your account in a click. Monthly and yearly plans stay active until the end of the period you paid for.' },
-  { q: 'Is my data mine to keep?', a: 'Always. You can export a complete backup of any campaign to a file at any time, and import it back whenever you like.' },
-  { q: "What's the difference between the plans?", a: 'Every plan has every GM tool. Free covers one campaign. GM/OS+ (Monthly, Yearly or Lifetime) removes the campaign limit and adds Ask D20, the AI co-GM. Lifetime is a one-time payment for all of it, forever.' },
-  { q: 'What is Ask D20?', a: "D20, the GM/OS mascot, doubles as an AI co-GM on GM/OS+. Ask for an NPC on the fly, a random encounter, plot hooks or names, and the answer fits your campaign. D20 suggests; nothing is added unless you click. It's opt-in and runs on Anthropic's Claude, with a fair-use allowance of 300 asks a month. Every ask costs real money to run, which is why it's the one part of GM/OS that's paid." },
-];
 
 // Fig. 1 callouts: positions are percentages of the workspace screenshot.
 const CALLOUTS = [
@@ -60,33 +51,10 @@ export default function LandingPage() {
   }, [hash]);
 
   useSeo({
-    title: 'GM/OS — TTRPG & D&D Campaign Manager | Game Master OS',
-    description: 'GM/OS is a TTRPG campaign manager and dungeon master toolkit — built for D&D 5e and any tabletop RPG: worldbuilding, guided session prep, a live battle map, initiative, dice, and a player view you control. Free to start.',
-    path: '/',
-    jsonLd: [
-      {
-        '@context': 'https://schema.org',
-        '@type': 'SoftwareApplication',
-        name: 'GM/OS',
-        alternateName: ['Game Master Operating System', 'GM OS', 'DM OS'],
-        applicationCategory: 'GameApplication',
-        operatingSystem: 'Web',
-        url: 'https://gmos.app/',
-        description: 'GM/OS is a TTRPG campaign manager and dungeon master toolkit — built for D&D 5e and any tabletop RPG: worldbuilding, guided session prep, a live battle map, an initiative tracker, dice, a relationship map, and a player view you control.',
-        offers: [FREE_TIER, ...PAID_TIERS].map((t) => ({
-          '@type': 'Offer', price: t.price.replace('$', ''), priceCurrency: 'USD', name: t.name,
-        })),
-      },
-      {
-        '@context': 'https://schema.org',
-        '@type': 'FAQPage',
-        mainEntity: FAQ.map(({ q, a }) => ({
-          '@type': 'Question',
-          name: q,
-          acceptedAnswer: { '@type': 'Answer', text: a },
-        })),
-      },
-    ],
+    title: HOME_PAGE.title,
+    description: HOME_PAGE.description,
+    path: HOME_PAGE.path,
+    jsonLd: homeJsonLd(),
   });
 
   return (
@@ -99,8 +67,7 @@ export default function LandingPage() {
         </div>
         <div style={{ flex: '2 1 320px', minWidth: 0 }}>
           <p className="mk-lede">
-            A TTRPG campaign manager and a full set of dungeon master tools in one — built for D&amp;D 5e and any tabletop
-            RPG. Unlike a wiki or a stack of docs, it&apos;s built for the table.
+            {HOME_PAGE.lede}
           </p>
           <div style={{ marginTop: 28, display: 'flex', gap: 20, alignItems: 'center', flexWrap: 'wrap' }}>
             <CtaButton location="hero" />

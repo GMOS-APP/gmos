@@ -24,13 +24,23 @@ export function SrdNotice({ className = '', linkClassName = LINK }) {
   );
 }
 
-/** Trademark / non-affiliation line. */
-export function TrademarkNotice({ className = '' }) {
+// Products and games named on the public marketing pages (compare, features).
+export const NAMED_PRODUCTS = [
+  'World Anvil', 'Kanka', 'LegendKeeper', 'Notion', 'Obsidian', 'Roll20', 'Foundry VTT', 'Owlbear Rodeo', 'Pathfinder',
+];
+
+/**
+ * Trademark / non-affiliation line. Pass `showNamed` on the marketing pages to
+ * list the other products they name.
+ */
+export function TrademarkNotice({ className = '', showNamed = false }) {
   return (
     <p className={className}>
-      Dungeons &amp; Dragons, D&amp;D and D&amp;D Beyond are trademarks of Wizards of the Coast LLC. Other game names
-      mentioned in GM/OS are trademarks of their respective owners. GM/OS is an independent product and is not
-      affiliated with or endorsed by any of them.
+      Dungeons &amp; Dragons, D&amp;D and D&amp;D Beyond are trademarks of Wizards of the Coast LLC.{' '}
+      {showNamed
+        ? <>Other names used on this site, including {NAMED_PRODUCTS.join(', ')}, are trademarks of their respective owners.</>
+        : <>Other game names mentioned in GM/OS are trademarks of their respective owners.</>}
+      {' '}GM/OS is an independent product and is not affiliated with or endorsed by any of them.
     </p>
   );
 }

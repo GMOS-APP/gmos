@@ -10,9 +10,16 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import { SITE, DEFAULT_OG_IMAGE as DEFAULT_IMAGE, BLOG_INDEX, BLOG_LD } from '../src/lib/seoPages.js';
+import {
+  e, setMeta, injectJsonLd, injectBody, renderMeta, page, crumbs, linkList,
+} from './prerender-shared.mjs';
 
-const SITE = 'https://gmos.app';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = resolve(ROOT, 'dist');
 const INDEX = resolve(DIST, 'index.html');
@@ -22,30 +29,25 @@ const SUPABASE_URL = clean(process.env.VITE_SUPABASE_URL) || 'https://suofaewpbr
 const ANON_KEY = clean(process.env.VITE_SUPABASE_ANON_KEY) ||
   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN1b2ZhZXdwYnJ6Yml4cGx3enZzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzMxODg0MzUsImV4cCI6MjA4ODc2NDQzNX0.ziB-ol7U-RCbTFti38CnAbLYRBneucoFRtxO1flHKSo';
 
-const DEFAULT_IMAGE = `${SITE}/og.png`;
+const fmtDate = (d) => (d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '');
 
-const escAttr = (s) => String(s ?? '')
-  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const escText = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+/** Markdown to HTML with the same renderer the blog page uses (react-markdown + GFM). */
+export const markdownHtml = (md) => renderToStaticMarkup(createElement(ReactMarkdown, { remarkPlugins: [remarkGfm] }, md || ''));
 
-// Replace a meta tag's content by name/property, or inject it if absent.
-function setMeta(html, attr, key, value) {
-  if (value == null || value === '') return html;
-  const re = new RegExp(`(<meta ${attr}="${key}"[^>]*content=")[^"]*(")`);
-  if (re.test(html)) return html.replace(re, `$1${escAttr(value)}$2`);
-  return html.replace('</head>', `    <meta ${attr}="${key}" content="${escAttr(value)}" />\n  </head>`);
+export function postBody(post) {
+  const byline = [post.author && `By ${post.author}`, fmtDate(post.published_at)].filter(Boolean).join(' · ');
+  return page(
+    crumbs([{ label: 'Field notes', to: '/blog' }, ...(post.category ? [{ label: post.category }] : [])])
+    + `<article><h1>${e(post.title)}</h1>${post.excerpt ? `<p>${e(post.excerpt)}</p>` : ''}${byline ? `<p>${e(byline)}</p>` : ''}`
+    + `${markdownHtml(post.body)}</article>`,
+  );
 }
-function setLink(html, rel, href) {
-  const re = new RegExp(`(<link rel="${rel}"[^>]*href=")[^"]*(")`);
-  if (re.test(html)) return html.replace(re, `$1${escAttr(href)}$2`);
-  return html.replace('</head>', `    <link rel="${rel}" href="${escAttr(href)}" />\n  </head>`);
-}
-function setTitle(html, title) {
-  return html.replace(/<title>[\s\S]*?<\/title>/, `<title>${escText(title)}</title>`);
-}
-function injectJsonLd(html, obj) {
-  const json = JSON.stringify(obj).replace(/</g, '\\u003c');
-  return html.replace('</head>', `    <script id="seo-jsonld" type="application/ld+json">${json}</script>\n  </head>`);
+
+export function blogIndexBody(posts) {
+  return page(
+    `<h1>Field notes</h1><p>${e(BLOG_INDEX.description)}</p>`
+    + (posts.length ? linkList(posts.map((p) => ({ to: `/blog/${p.slug}`, title: p.title, detail: p.excerpt || '' }))) : ''),
+  );
 }
 
 function renderPost(baseHtml, post) {
@@ -53,21 +55,11 @@ function renderPost(baseHtml, post) {
   const img = post.cover_image || DEFAULT_IMAGE;
   const title = `${post.title} — GM/OS`;
   const desc = post.excerpt || '';
-  let html = setTitle(baseHtml, title);
-  html = setMeta(html, 'name', 'description', desc);
-  html = setLink(html, 'canonical', url);
-  html = setMeta(html, 'property', 'og:type', 'article');
-  html = setMeta(html, 'property', 'og:site_name', 'GM/OS');
-  html = setMeta(html, 'property', 'og:title', title);
-  html = setMeta(html, 'property', 'og:description', desc);
-  html = setMeta(html, 'property', 'og:url', url);
-  html = setMeta(html, 'property', 'og:image', img);
-  html = setMeta(html, 'property', 'og:image:alt', post.title);
+  let html = renderMeta(baseHtml, {
+    title, description: desc, path: `/blog/${post.slug}`, image: img, imageAlt: post.title, type: 'article',
+  });
   html = setMeta(html, 'property', 'article:published_time', post.published_at);
   html = setMeta(html, 'property', 'article:author', post.author || 'GM/OS');
-  html = setMeta(html, 'name', 'twitter:title', title);
-  html = setMeta(html, 'name', 'twitter:description', desc);
-  html = setMeta(html, 'name', 'twitter:image', img);
   html = injectJsonLd(html, [
     {
       '@context': 'https://schema.org', '@type': 'Article',
@@ -87,28 +79,12 @@ function renderPost(baseHtml, post) {
       ],
     },
   ]);
-  return html;
+  return injectBody(html, postBody(post));
 }
 
-function renderIndex(baseHtml) {
-  const url = `${SITE}/blog`;
-  const title = 'Blog — GM tips & deep dives | GM/OS';
-  const desc = 'GM tips, prep methods, and feature deep-dives for running better tabletop RPG sessions, from the team behind GM/OS.';
-  let html = setTitle(baseHtml, title);
-  html = setMeta(html, 'name', 'description', desc);
-  html = setLink(html, 'canonical', url);
-  html = setMeta(html, 'property', 'og:site_name', 'GM/OS');
-  html = setMeta(html, 'property', 'og:title', title);
-  html = setMeta(html, 'property', 'og:description', desc);
-  html = setMeta(html, 'property', 'og:url', url);
-  html = setMeta(html, 'name', 'twitter:title', title);
-  html = setMeta(html, 'name', 'twitter:description', desc);
-  html = injectJsonLd(html, {
-    '@context': 'https://schema.org', '@type': 'Blog',
-    name: 'The GM/OS Blog', description: desc, url,
-    publisher: { '@type': 'Organization', name: 'GM/OS', url: SITE },
-  });
-  return html;
+function renderIndex(baseHtml, posts) {
+  const html = renderMeta(baseHtml, { title: BLOG_INDEX.title, description: BLOG_INDEX.description, path: BLOG_INDEX.path });
+  return injectBody(injectJsonLd(html, BLOG_LD), blogIndexBody(posts));
 }
 
 async function main() {
@@ -121,7 +97,7 @@ async function main() {
   let posts = [];
   try {
     const r = await fetch(
-      `${SUPABASE_URL}/rest/v1/blog_posts?select=slug,title,excerpt,cover_image,category,author,published_at&published=eq.true`,
+      `${SUPABASE_URL}/rest/v1/blog_posts?select=slug,title,excerpt,body,cover_image,category,author,published_at&published=eq.true&order=published_at.desc`,
       { headers: { apikey: ANON_KEY, Authorization: `Bearer ${ANON_KEY}` } },
     );
     if (r.ok) posts = await r.json();
@@ -133,7 +109,7 @@ async function main() {
   // Blog index.
   try {
     await mkdir(resolve(DIST, 'blog'), { recursive: true });
-    await writeFile(resolve(DIST, 'blog', 'index.html'), renderIndex(baseHtml));
+    await writeFile(resolve(DIST, 'blog', 'index.html'), renderIndex(baseHtml, posts));
   } catch (e) {
     console.warn(`[prerender-blog] index write failed: ${e.message}`);
   }
@@ -153,7 +129,10 @@ async function main() {
   console.log(`[prerender-blog] wrote ${written} post page(s) + blog index.`);
 }
 
-main().catch((e) => {
-  // Never fail the build over SEO prerendering.
-  console.warn(`[prerender-blog] unexpected error: ${e.message}`);
-});
+// Run only when executed directly (the tests import the body builders).
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+  main().catch((e) => {
+    // Never fail the build over SEO prerendering.
+    console.warn(`[prerender-blog] unexpected error: ${e.message}`);
+  });
+}

@@ -35,6 +35,9 @@ for (const [path, text] of [
   ['/blog', /GM tips/],
   ['/features', /feature/i],
   ['/compare', /compar/i],
+  ['/pricing', /Price list/],
+  ['/features/lazy-dm-prep-tool', /Lazy GM/],
+  ['/features/random-tables', /random tables/i],
 ]) {
   test(`public page ${path} renders`, async ({ page }) => {
     const errors = trackErrors(page)
@@ -43,3 +46,18 @@ for (const [path, text] of [
     expect(errors).toEqual([])
   })
 }
+
+test('an unknown URL shows the not-found page and is marked noindex', async ({ page }) => {
+  const errors = trackErrors(page)
+  await page.goto('/this-page-does-not-exist')
+  await expect(page.getByText(/Error 404/)).toBeVisible()
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex')
+  expect(errors).toEqual([])
+})
+
+test('the pricing page lists the plans and the footer carries the trademark notice', async ({ page }) => {
+  await page.goto('/pricing')
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Pricing')
+  await expect(page.getByText('Lifetime').first()).toBeVisible()
+  await expect(page.getByText(/trademarks of their respective owners/)).toContainText('Owlbear Rodeo')
+})
