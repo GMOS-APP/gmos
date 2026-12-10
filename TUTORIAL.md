@@ -26,7 +26,7 @@ A step-by-step guide to using GM-OS for your tabletop RPG campaigns.
 
 ### Sign In
 
-GM-OS uses Supabase Auth. From the landing page, click **Sign in** and choose **Continue with Google** or sign in with an email and password. All your data is private to your account.
+GM-OS uses Supabase Auth. From the landing page, click **Sign in** and choose **Continue with Google** or **Continue with Discord**. All your data is private to your account.
 
 ### The Desktop
 

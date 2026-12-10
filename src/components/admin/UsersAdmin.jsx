@@ -10,6 +10,7 @@ import {
 import { cn } from '@/lib/utils';
 import { assessUsers, parseUserAgent, countryFlag, STATUS_META, normalizeAdminUser, signInsRecorded } from '@/lib/signupInsights';
 import { readMarker, markSignupsReviewed, REVIEWED_KEY } from '@/lib/useSignupAlerts';
+import { providerLabel } from '@/lib/authProviders';
 
 const fmtDate = (s) => (s ? new Date(s).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—');
 const toDateInput = (s) => (s ? new Date(s).toISOString().slice(0, 10) : '');
@@ -416,7 +417,7 @@ export default function UsersAdmin() {
                       <dt className="text-zinc-500">Signup IP</dt>
                       <dd className="text-zinc-800 dark:text-zinc-200 font-mono">{o.ip || '—'}</dd>
                       <dt className="text-zinc-500">Email</dt>
-                      <dd className="text-zinc-800 dark:text-zinc-200">{u.provider === 'email' ? (u.email_confirmed_at ? 'Confirmed' : 'Not confirmed') : `Verified by ${u.provider}`}</dd>
+                      <dd className="text-zinc-800 dark:text-zinc-200">{u.provider === 'email' ? (u.email_confirmed_at ? 'Confirmed' : 'Not confirmed') : `Verified by ${providerLabel(u.provider)}`}</dd>
                       <dt className="text-zinc-500">Sign-ins</dt>
                       <dd className="text-zinc-800 dark:text-zinc-200 tabular-nums">{showSignIns ? u.login_count ?? '—' : <span className="text-zinc-400" title="Supabase isn't saving sign-in events to the database for this project">Not recorded</span>}</dd>
                       <dt className="text-zinc-500">Days active</dt>

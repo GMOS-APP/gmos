@@ -3,7 +3,7 @@ import LegalShell, { H2, P, UL } from '@/components/layout/LegalShell';
 
 export default function PrivacyPolicy() {
   return (
-    <LegalShell title="Privacy Policy" updated="December 3, 2026">
+    <LegalShell title="Privacy Policy" updated="December 9, 2026">
       <P>
         This Privacy Policy explains how GM/OS (“we”, “us”) collects, uses, and protects your personal information,
         and the rights you have over it. GM/OS is operated by <strong>Hook &amp; Quill LLC</strong> (Pennsylvania,
@@ -12,7 +12,7 @@ export default function PrivacyPolicy() {
 
       <H2>Information we collect</H2>
       <UL>
-        <li><strong>Account identity</strong> — your email address and display name, provided when you sign up with email &amp; password or via Google sign-in.</li>
+        <li><strong>Account identity</strong> — your email address and display name, provided by Google or Discord when you sign in with them.</li>
         <li><strong>Content you create</strong> — campaigns and everything in them: world entities (NPCs, locations, etc.), sessions and prep, notes, relationships, maps, and random tables.</li>
         <li><strong>Billing identifiers</strong> — if you subscribe, a Stripe customer ID and subscription ID. Card details are handled by Stripe and never stored by us.</li>
         <li><strong>Essential technical data</strong> — an authentication session and small preferences (e.g. theme, layout) stored in your browser.</li>
@@ -43,7 +43,7 @@ export default function PrivacyPolicy() {
       <UL>
         <li><strong>Supabase</strong> — database, authentication, and hosting of your content (US region).</li>
         <li><strong>Stripe</strong> — payment processing, for subscribers.</li>
-        <li><strong>Google</strong> — optional sign-in (OAuth).</li>
+        <li><strong>Google</strong> and <strong>Discord</strong> — sign-in (OAuth), whichever you choose. They share your email address, display name and profile picture with us; we never see your password.</li>
         <li><strong>Anthropic</strong> — AI model provider for the optional D20 assistant, used only when you ask D20 something. Under Anthropic&apos;s commercial terms, data sent through its API is not used to train its models.</li>
         <li><strong>Vercel</strong> — hosting of the web application and privacy-friendly, cookieless usage analytics.</li>
       </UL>

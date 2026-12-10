@@ -5,7 +5,7 @@ import { createClient } from '@supabase/supabase-js';
 // place. That corrupts the `apikey` request header → fetch throws "Invalid
 // value" and auth/realtime silently break. URLs and JWTs contain no legitimate
 // whitespace, so removing all of it is safe and makes us env-paste-proof.
-const supabaseUrl = (import.meta.env.VITE_SUPABASE_URL || '').replace(/\s+/g, '');
-const supabaseAnonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY || '').replace(/\s+/g, '');
+export const supabaseUrl = (import.meta.env.VITE_SUPABASE_URL || '').replace(/\s+/g, '');
+export const supabaseAnonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY || '').replace(/\s+/g, '');
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey);

@@ -39,10 +39,10 @@ const SECTIONS = [
       {
         q: 'Sign in & create an account',
         body: [
-          { type: 'p', text: 'From the landing page, choose how to sign in:' },
+          { type: 'p', text: 'From the landing page, choose how to sign in. There is no password to manage:' },
           { type: 'list', items: [
-            'Continue with Google — one click, no password to manage.',
-            'Email & password — create an account with an email and a password of at least 8 characters.',
+            'Continue with Google.',
+            'Continue with Discord.',
           ] },
           { type: 'tip', text: 'New accounts start on the free plan. A demo campaign is seeded automatically so you have something to explore right away.' },
         ],
@@ -497,7 +497,7 @@ const SECTIONS = [
         body: [
           { type: 'list', items: [
             'Display name — set how you appear.',
-            'Email & sign-in — managed by Google for Google accounts; email users can change their password (min 8 characters).',
+            'Email & sign-in — managed by Google or Discord, whichever you signed in with. Change your email there.',
             'Plan — your current plan, with billing and membership management for GM/OS+ members.',
             'Theme — light / dark, also available from the tray.',
           ] },
