@@ -108,12 +108,14 @@ export default function Taskbar({ campaign, currentPageName, startActive, onStar
         onClick={goToSession}
         title={modeKey === 'session' ? 'Session in progress — open it' : modeKey === 'debrief' ? 'Debrief the last session' : 'Prepping — open the next session'}
         className={cn(
-          'flex items-center justify-center gap-1.5 h-9 sm:h-7 min-w-[32px] sm:min-w-0 px-2 sm:px-1.5 rounded-md font-mono text-[11px] flex-shrink-0 transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50',
+          'flex items-center justify-center gap-1.5 h-9 sm:h-7 min-w-[32px] sm:min-w-0 px-1.5 rounded-md font-mono text-[11px] flex-shrink-0 transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50',
           mode.text
         )}
       >
         <span className={cn('w-1.5 h-1.5 rounded-full', mode.dot)} />
-        <span className="sr-only sm:not-sr-only">{mode.label}</span>
+        {/* The label fits from 360px (checked with DEBRIEF, the longest, and every tray button);
+            narrower phones show the dot only. */}
+        <span className="sr-only min-[360px]:not-sr-only">{mode.label}</span>
       </button>
 
       {wm
