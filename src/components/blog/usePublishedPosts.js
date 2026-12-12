@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { supabase } from '@/api/supabaseClient';
 import { buildFieldNotes } from '@/lib/fieldNotes';
 
-export const POST_FIELDS = 'slug, title, excerpt, body, category, author, cover_image, published_at';
+export const POST_FIELDS = 'slug, title, excerpt, body, category, author, cover_image, published_at, updated_at';
 
 /**
  * Every published post, decorated as field notes (series code, part, short
