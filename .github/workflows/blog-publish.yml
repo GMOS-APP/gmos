@@ -9,10 +9,17 @@ name: Blog publish rebuild
 # Owner setup: Vercel → gm-os → Settings → Git → Deploy Hooks → create one for
 # the main branch, then add its URL as the repository secret VERCEL_DEPLOY_HOOK_URL.
 # Without the secret this workflow only reports what it would have done.
+# deploy-supabase.yml uses the same hook to rebuild after a blog migration is applied.
+# Run it by hand with "rebuild" checked to test the hook.
 on:
   schedule:
     - cron: '30 14 * * *'
   workflow_dispatch:
+    inputs:
+      rebuild:
+        description: Rebuild now, even if no post went live
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -30,7 +37,7 @@ jobs:
           echo "Posts live in the last 25 hours: $count"
           echo "count=$count" >> "$GITHUB_OUTPUT"
       - name: Trigger the production rebuild
-        if: steps.check.outputs.count != '0'
+        if: steps.check.outputs.count != '0' || inputs.rebuild
         env:
           HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
         run: |
