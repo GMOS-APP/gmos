@@ -24,7 +24,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   SITE, COMPARISONS, FEATURE_PAGES, COMPARE_HUB, FEATURES_HUB, PRICING_PAGE, PRICING_COPY, PRICING_FAQ,
-  STATIC_PAGES, HOME_PAGE, HOME_FAQ, GENERIC_COMPARISON, PRICING_BLURB,
+  STATIC_PAGES, HOME_PAGE, HOME_D20, HOME_FAQ, GENERIC_COMPARISON, PRICING_BLURB,
   comparisonFaq, featureFaq, featureLabel, featureImage, comparisonImage, ogAlt,
   faqLd, breadcrumbLd, homeJsonLd,
 } from '../src/lib/seoPages.js';
@@ -115,6 +115,7 @@ export function homeBody() {
   return page(
     `<h1>${e(HOME_PAGE.h1)}</h1><p>${e(HOME_PAGE.lede)}</p>`
     + section('Tools for the table', linkList(FEATURE_PAGES.map((f) => ({ to: `/features/${f.slug}`, title: featureLabel(f) }))))
+    + section(`${HOME_D20.title} (GM/OS+)`, `<p>${e(HOME_D20.lede)}</p><ul>${HOME_D20.items.map((i) => `<li><h3>${e(i.title)}</h3><p>${e(i.body)}</p></li>`).join('')}</ul><p>${e(HOME_D20.fine)}</p>`)
     + section('Price list', `<ul>${PRICING_COPY.tiers.map((t) => `<li>${e(t.name)}: ${e(t.price)} ${e(t.cadence)}</li>`).join('')}</ul><p><a href="/pricing">Pricing and plans</a></p>`)
     + section('Questions', faqHtml(HOME_FAQ)),
   );

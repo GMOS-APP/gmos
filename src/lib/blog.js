@@ -2,6 +2,13 @@
 
 export const BLOG_SITE = 'https://gmos.app';
 
+// Posts that draw on Sly Flourish's Lazy GM method get a source credit under the
+// article (BlogPost and the prerender in scripts/prerender-blog.mjs): this line,
+// then the author's attribution statement (LazyGMNotice / lazyGmNoticeHtml).
+const LAZY_GM_RE = /lazy[\s-]*(gm|dm|dungeon\s+master|game\s*master)\b|sly\s*flourish|michael\s+e\.?\s+shea/i;
+export const citesLazyGM = (post) => LAZY_GM_RE.test([post?.title, post?.excerpt, post?.body].filter(Boolean).join(' '));
+export const LAZY_GM_SOURCE = 'The Lazy GM prep method is by Michael E. Shea of SlyFlourish.com.';
+
 /** Human-friendly date, e.g. "June 26, 2026". */
 export const fmtDate = (d) =>
   d ? new Date(d).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }) : '';

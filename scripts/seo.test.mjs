@@ -12,6 +12,7 @@ import {
 import {
   featureBody, comparisonBody, pricingBody, homeBody, compareHubBody, featuresHubBody,
 } from './prerender-marketing.mjs'
+import { postBody } from './prerender-blog.mjs'
 import {
   FEATURE_PAGES, COMPARISONS, OG_TARGETS, COMPARE_HUB, FEATURES_HUB, PRICING_PAGE, STATIC_PAGES,
   featureImage, comparisonImage, ogImage, SITE,
@@ -156,5 +157,11 @@ describe('vercel.json', () => {
     for (const f of ['archivo.woff2', 'jetbrains-mono-400.woff2', 'jetbrains-mono-500.woff2', 'jetbrains-mono-700.woff2', 'Archivo-OFL.txt', 'JetBrainsMono-OFL.txt']) {
       expect(existsSync(`public/fonts/${f}`), f).toBe(true)
     }
+  })
+  it('blog posts that use the Lazy GM method carry the source credit', () => {
+    const cited = text(postBody({ slug: 'x', title: 'Prep', body: 'Try the Lazy GM method.' }))
+    expect(cited).toContain('Michael E. Shea of SlyFlourish.com')
+    expect(cited).toContain(text(lazyGmNoticeHtml()))
+    expect(text(postBody({ slug: 'y', title: 'Maps', body: 'Draw a map.' }))).not.toContain('SlyFlourish')
   })
 })
