@@ -1,0 +1,8 @@
+{
+  "entries": [
+    { "type": "new", "text": "Editors now mark the fields players can see once you reveal an entry, with a small eye and \"Players see\" label. Everything else stays hidden from them." },
+    { "type": "new", "text": "Lost control of your Player View link? Use \"Make a new link\" on the dashboard. The old link stops working right away." },
+    { "type": "improved", "text": "The session Recap is labeled as player-facing, and the Debrief tab reminds you that Key Events pre-fill it, so you can edit out secrets before sharing." },
+    { "type": "fixed", "text": "The Player View's \"Previously…\" now shows the latest session you played, instead of the one before it, once you've written the next session's recap." }
+  ]
+}

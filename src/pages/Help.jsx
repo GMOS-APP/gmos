@@ -365,7 +365,7 @@ const SECTIONS = [
       {
         q: 'Debrief',
         body: [
-          { type: 'p', text: 'After play, the Debrief tab helps you close the loop: write a session summary, record the Key Events, review the notes you captured live, and jot a primer for next time (which becomes next session\'s recap). Saving marks the session debriefed.' },
+          { type: 'p', text: 'After play, the Debrief tab helps you close the loop: write a session summary, record the Key Events, review the notes you captured live, and jot a primer for next time. Next session\'s Recap is pre-filled from these Key Events (or, if there are none, from the primer, then the summary). Players see the Recap on the Player View, so edit out any GM secrets before you share. Saving marks the session debriefed.' },
         ],
       },
       {
@@ -420,6 +420,7 @@ const SECTIONS = [
         q: 'The player share link',
         body: [
           { type: 'p', text: 'Turn on Player View (from the dashboard’s Share with players card) to generate a public share link. Send it to your players — no account needed — and they get a player-safe view of the campaign. They can read what you’ve revealed and add to the shared party inventory and party notes.' },
+          { type: 'p', text: 'If the link gets out, use Make a new link under it on the dashboard. The old link stops working at once, so send the new one to your players.' },
         ],
       },
       {
@@ -431,6 +432,7 @@ const SECTIONS = [
             'Players know — shown to players as known information.',
             'Players suspect — shown as a rumor.',
           ] },
+          { type: 'p', text: 'Once an entity is revealed, players see only some of its fields. A field marked with an eye and "Players see" in the editor is shown; everything else (secrets, motives, GM notes) stays hidden. The session Recap is shown to players too, as Previously… and The story so far.' },
           { type: 'tip', text: 'Reveals are live: change an entity to "players know" and it appears in the player view within moments — no refresh needed. Player characters, shared party inventory and party notes also appear, and the battle map updates in real time when you run combat.' },
         ],
       },

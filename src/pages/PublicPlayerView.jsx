@@ -12,6 +12,7 @@ import PlayerBattleMap from '@/components/map/PlayerBattleMap';
 import useDocumentTitle from '@/lib/useDocumentTitle';
 import ThemeToggle from '@/components/ui/ThemeToggle';
 import RevealedCard from '@/components/player/RevealedCard';
+import { selectPlayerRecaps } from '@/lib/playerRecap';
 import { track } from '@/lib/analytics';
 import { DemoCampaignCredit } from '@/components/legal/LazyGMAttribution';
 import { toast } from '@/components/ui/use-toast';
@@ -185,15 +186,12 @@ export default function PublicPlayerView() {
   const visible = entities.filter(e => typeMeta[e.entity_type]);
   const types = [...new Set(visible.map(e => e.entity_type))];
   const filtered = activeType === 'all' ? visible : visible.filter(e => e.entity_type === activeType);
-  const lastDebriefed = sessions.find(s => s.status === 'debriefed' || s.status === 'completed');
   // Soonest planned session with a date (sessions arrive newest-first).
   const nextSession = sessions
     .filter((s) => s.status === 'planned' && s.date)
     .sort((a, b) => (a.date < b.date ? -1 : 1))[0] || null;
   // The campaign story so far — every player-facing recap, newest first.
-  const journal = sessions.filter(
-    (s) => s.previous_session_recap && (s.status === 'debriefed' || s.status === 'completed')
-  );
+  const { previously, journal } = useMemo(() => selectPlayerRecaps(sessions), [sessions]);
 
   // Party inventory mutations via the token-authenticated edge function. Changes
   // show at once; if the campaign is read-only the function refuses (403), so
@@ -305,11 +303,11 @@ export default function PublicPlayerView() {
       <div className={cn(label, 'mb-3')}><BookOpen className="w-3.5 h-3.5 text-amber-500" /> The story so far</div>
       <div className="space-y-4 max-h-[28rem] overflow-y-auto pr-1">
         {journal.map((s) => (
-          <div key={s.session_number}>
+          <div key={s.key}>
             <p className="text-[11px] font-mono text-zinc-500 mb-1">
-              Session {s.session_number}{s.title ? ` · ${s.title}` : ''}{s.date ? ` · ${fmtDate(s.date, { month: 'short', day: 'numeric', year: 'numeric' })}` : ''}
+              Session {s.session_number}{s.isNext ? ' · latest' : ''}{s.title ? ` · ${s.title}` : ''}{s.date ? ` · ${fmtDate(s.date, { month: 'short', day: 'numeric', year: 'numeric' })}` : ''}
             </p>
-            <p className="text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">{s.previous_session_recap}</p>
+            <p className="text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">{s.recap}</p>
           </div>
         ))}
       </div>
@@ -373,10 +371,10 @@ export default function PublicPlayerView() {
             </div>
           )}
 
-          {lastDebriefed?.previous_session_recap && (
+          {previously && (
             <div className="gm-callout p-4">
               <p className="text-[11px] font-semibold uppercase tracking-widest text-amber-600 dark:text-amber-500 mb-2">Previously…</p>
-              <p className="text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed italic">{lastDebriefed.previous_session_recap}</p>
+              <p className="text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed italic">{previously}</p>
             </div>
           )}
 
