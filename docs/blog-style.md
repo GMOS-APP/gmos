@@ -151,7 +151,7 @@ Names in **bold** are what the user sees. Source of truth is the code; if unsure
   **Names**, **What do I know about…**; reads the campaign the GM can see; system-aware (5e, PF2e,
   CoC, Blades, VtM, Daggerheart).
 - **Pathfinder 2e** campaigns relabel character fields (Ancestry, Class, Background) and have PF2e
-  creatures, conditions, Perception initiative, the PF2e XP budget and 5/10 ft ruler diagonals. No
+  creatures, a Perception field on PCs, conditions, Perception initiative, the PF2e XP budget and 5/10 ft ruler diagonals. No
   PF2e content or imports (no monster or spell library, no Pathbuilder import): you type creatures
   in. Be honest about that.
 - **Plans**: Free is every GM tool on one campaign (the demo doesn't count). The paid plan, GM/OS+,

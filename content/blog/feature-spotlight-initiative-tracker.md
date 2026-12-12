@@ -76,7 +76,7 @@ PCs show as "PC" instead of an HP bar, on purpose: party hit points live on the 
 
 ### The Initiative Tracker, for planning a fight
 
-An **Encounter** entry is where you plan a set piece: enemies, terrain, tactics, read-aloud text and treasure. Its **Initiative Tracker** pulls from your entries and rolls d20 plus Dex for PCs and for creatures whose ability scores are filled in (Open5e and D&D Beyond imports included), and reads their HP and AC from the entry. NPC entries have no ability scores, so an NPC rolls a plain d20 unless its description includes something like "DEX 14". In a Pathfinder 2e campaign it rolls d20 plus Perception instead, and you can type a PC's Perception on its row if the entry doesn't store it. Rows are labeled and colored by type (PC, NPC, Creature), and a creature at 0 HP is struck through.
+An **Encounter** entry is where you plan a set piece: enemies, terrain, tactics, read-aloud text and treasure. Its **Initiative Tracker** pulls from your entries and rolls d20 plus Dex for PCs and for creatures whose ability scores are filled in (Open5e and D&D Beyond imports included), and reads their HP and AC from the entry. NPC entries have no ability scores, so an NPC rolls a plain d20 unless its description includes something like "DEX 14". In a Pathfinder 2e campaign it rolls d20 plus Perception instead, using the Perception modifier on each PC and creature entry. Rows are labeled and colored by type (PC, NPC, Creature), and a creature at 0 HP is struck through.
 
 The fight is saved per encounter on that device, so a reload or a break doesn't lose it. If your players roll their own initiative, add them with **+ Add manually** and type the roll, or nudge a rolled number with the arrows beside it.
 
