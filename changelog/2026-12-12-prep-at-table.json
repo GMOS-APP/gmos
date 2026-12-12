@@ -1,0 +1,7 @@
+{
+  "entries": [
+    { "type": "fixed", "text": "The goals, scenes and secrets & clues you write in the New Session wizards now show up. Edit them on the Prep tab, see them while you run the session, and find them in Print and Markdown export and import." },
+    { "type": "new", "text": "While running a session, tick secrets as the players discover them and see how many are revealed (like 3 of 10). Goals can be ticked off too." },
+    { "type": "new", "text": "In the Debrief, secrets you did not reveal are listed with a Carry to next session button. If the next session does not exist yet, they are pre-filled when you create it." }
+  ]
+}

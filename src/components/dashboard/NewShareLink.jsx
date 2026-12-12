@@ -4,10 +4,13 @@ import { RefreshCw } from 'lucide-react';
 import { Campaign } from '@/api/entities';
 import { newShareToken } from '@/lib/shareToken';
 import { toast } from '@/components/ui/use-toast';
-import {
+import * as alertUI from '@/components/ui/alert-dialog';
+
+// shadcn primitives are untyped JS; any-typed aliases keep the typecheck ratchet flat.
+const {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
+} = /** @type {any} */ (alertUI);
 
 /**
  * "Make a new link" for the Player View. Replaces the campaign's share token

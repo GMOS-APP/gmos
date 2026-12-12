@@ -5,7 +5,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { BattleMap as BattleMapEntity, WorldEntity, Campaign } from '@/api/entities';
 import {
   Plus, Image as ImageIcon, Grid3x3, Lock, Unlock, Eye, Users, Swords, Link2, Check, Share2,
-  MousePointer2, Cloud, CloudOff, Ruler, Play, SkipForward, SkipBack, Square,
+  MousePointer2, Cloud, CloudOff, Ruler, Play, SkipForward, SkipBack, Square, ArrowUp, ArrowDown, X, ArrowDownWideNarrow, EyeOff,
 } from 'lucide-react';
 import TokenLayer, { FOG_COLS } from '@/components/map/TokenLayer';
 import TokenMenu from '@/components/map/TokenMenu';
@@ -15,6 +15,11 @@ import { getEntityColors } from '@/lib/entityColors';
 import AlphaBadge from '@/components/common/AlphaBadge';
 import { cn } from '@/lib/utils';
 import { track } from '@/lib/analytics';
+import { getSystem } from '@/lib/systems';
+import {
+  withBoardSettings, rulerRuleOf, showMonsterHpOf, startTurn, sortTurn, moveInTurn,
+  removeFromTurn, appendToTurn, tokensOutsideTurn,
+} from '@/lib/battleMap';
 
 const TYPE_HEX = { player_character: '#22d3ee', npc: '#a78bfa', creature: '#f87171' };
 const KIND_OF = { player_character: 'pc', npc: 'npc', creature: 'monster' };
@@ -76,6 +81,9 @@ export default function BattleMap() {
   const fog = map?.fog || null;
   const turn = map?.turn || null;
   const activeTokenId = turn?.order?.[turn.active] || null;
+  const showMonsterHp = showMonsterHpOf(fog);
+  const rulerRule = rulerRuleOf(fog, getSystem(campaign).id);
+  const [orderOpen, setOrderOpen] = useState(false);
 
   // Default to the active map (or the most recent) once maps load.
   useEffect(() => {
@@ -130,12 +138,19 @@ export default function BattleMap() {
     persistTokens(next);
   };
 
-  const addToken = (tok) => {
-    const next = [...tokensRef.current, tok];
+  // Add tokens in one write; tokens added after the turn order started join its end.
+  const addTokens = async (list) => {
+    const next = [...tokensRef.current, ...list];
     setTokens(next);
-    persistTokens(next);
+    let nextTurn = turn;
+    if (turn) list.forEach((tk) => { nextTurn = appendToTurn(nextTurn, tk.id); });
+    if (mapId) {
+      await BattleMapEntity.update(mapId, { tokens: next, ...(turn ? { turn: nextTurn } : {}) }).catch(() => {});
+      if (turn) qc.invalidateQueries({ queryKey: ['battle-maps', campaignId] });
+    }
     channel.sendSync();
   };
+  const addToken = (tok) => addTokens([tok]);
   const addEntityToken = (e) => addToken({
     id: newId(), label: e.name, x: 50, y: 50,
     color: TYPE_HEX[e.entity_type] || '#f59e0b',
@@ -145,11 +160,10 @@ export default function BattleMap() {
   const importParty = () => {
     const pcs = entities.filter((e) => e.entity_type === 'player_character');
     if (!pcs.length) return;
-    const next = [...tokensRef.current, ...pcs.map((e, i) => ({
+    addTokens(pcs.map((e, i) => ({
       id: newId(), label: e.name, x: 20 + (i % 5) * 12, y: 80,
       color: TYPE_HEX.player_character, image_url: e.image_url || null, kind: 'pc',
-    }))];
-    setTokens(next); persistTokens(next); channel.sendSync();
+    })));
   };
   const updateToken = (id, patch) => {
     const next = tokensRef.current.map((t) => (t.id === id ? { ...t, ...patch } : t));
@@ -159,14 +173,16 @@ export default function BattleMap() {
     // them to re-pull via the edge fn so HP/size/condition edits show live.
     channel.sendSync();
   };
-  const removeToken = (id) => {
+  const removeToken = async (id) => {
     const next = tokensRef.current.filter((t) => t.id !== id);
-    setTokens(next); setSelectedToken(null); persistTokens(next); channel.sendSync();
-    // Keep the turn order consistent if the token was in it.
-    if (turn?.order?.includes(id)) {
-      const order = turn.order.filter((x) => x !== id);
-      patchMap({ turn: order.length ? { ...turn, order, active: Math.min(turn.active, order.length - 1) } : null });
+    setTokens(next); setSelectedToken(null);
+    // Keep the turn order consistent if the token was in it (one write).
+    const nextTurn = turn?.order?.includes(id) ? removeFromTurn(turn, id) : turn;
+    if (mapId) {
+      await BattleMapEntity.update(mapId, { tokens: next, ...(nextTurn !== turn ? { turn: nextTurn } : {}) }).catch(() => {});
+      if (nextTurn !== turn) qc.invalidateQueries({ queryKey: ['battle-maps', campaignId] });
     }
+    channel.sendSync();
   };
 
   // ── Fog of war ──────────────────────────────────────────────────────────────
@@ -178,17 +194,15 @@ export default function BattleMap() {
   };
   const toggleFog = () => {
     if (fog?.enabled) { patchMap({ fog: { ...fog, enabled: false } }); if (tool === 'fog') setTool('select'); }
-    else { patchMap({ fog: { enabled: true, revealed: fog?.revealed || [] } }); setTool('fog'); }
+    else { patchMap({ fog: withBoardSettings(fog, { enabled: true, revealed: fog?.revealed || [] }) }); setTool('fog'); }
   };
 
   // ── Turn order ──────────────────────────────────────────────────────────────
   const startTurns = () => {
-    // Prefer combatants (PCs/NPCs/monsters); if the board only has plain
-    // tokens, use them all rather than silently doing nothing.
-    const combatants = tokensRef.current.filter((t) => t.kind !== 'object');
-    const order = (combatants.length ? combatants : tokensRef.current).map((t) => t.id);
-    if (!order.length) return;
-    patchMap({ turn: { order, active: 0, round: 1 } });
+    // Every token joins (plain markers too), sorted by initiative; the GM can
+    // reorder or remove entries afterwards.
+    const t = startTurn(tokensRef.current);
+    if (t) patchMap({ turn: t });
   };
   const stepTurn = (dir) => {
     if (!turn?.order?.length) return;
@@ -199,6 +213,10 @@ export default function BattleMap() {
     patchMap({ turn: { ...turn, active, round } });
   };
   const endTurns = () => patchMap({ turn: null });
+  const moveTurn = (i, dir) => patchMap({ turn: moveInTurn(turn, i, dir) });
+  const dropFromTurn = (id) => patchMap({ turn: removeFromTurn(turn, id) });
+  const addToTurn = (id) => patchMap({ turn: appendToTurn(turn, id) });
+  const sortTurnByInitiative = () => patchMap({ turn: sortTurn(turn, tokensRef.current) });
 
   // ── Ping ────────────────────────────────────────────────────────────────────
   const onPing = (x, y) => {
@@ -286,6 +304,15 @@ export default function BattleMap() {
               {map.locked ? <Lock className="w-4 h-4" /> : <Unlock className="w-4 h-4" />} {map.locked ? 'Locked' : 'Lock board'}
             </button>
 
+            <button
+              onClick={() => patchMap({ fog: withBoardSettings(fog, { show_monster_hp: !showMonsterHp }) })}
+              aria-pressed={showMonsterHp}
+              title="Players always see PC hit points; this also shows monster and NPC hit points to them."
+              className={cn('inline-flex items-center gap-1.5 text-sm px-2.5 py-1.5 rounded-md border hover:bg-zinc-100 dark:hover:bg-zinc-800',
+                showMonsterHp ? 'border-amber-500/50 text-amber-700 dark:text-amber-400' : 'border-zinc-300 dark:border-zinc-700')}>
+              {showMonsterHp ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />} Show monster HP to players: {showMonsterHp ? 'on' : 'off'}
+            </button>
+
             <button onClick={setActive} disabled={map.active}
               className={`inline-flex items-center gap-1.5 text-sm px-2.5 py-1.5 rounded-md ${map.active ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-amber-500 hover:bg-amber-400 text-zinc-950'} disabled:cursor-default`}>
               <Eye className="w-4 h-4" /> {map.active ? 'Live to players' : 'Show to players'}
@@ -308,6 +335,13 @@ export default function BattleMap() {
           <div className="flex flex-wrap items-center gap-2 mb-3">
             {toolBtn('select', MousePointer2, 'Select')}
             {toolBtn('ruler', Ruler, 'Ruler')}
+            <button
+              onClick={() => patchMap({ fog: withBoardSettings(fog, { ruler_rule: rulerRule === '5' ? '5-10' : '5' }) })}
+              title="How the ruler counts diagonal squares (also used by players)"
+              aria-label={`Ruler diagonals: ${rulerRule === '5' ? '5 feet each' : 'alternating 5 and 10 feet'}. Click to change.`}
+              className="text-xs px-2 py-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800">
+              Diagonals: {rulerRule === '5' ? '5 ft' : '5/10 ft'}
+            </button>
             {fog?.enabled && toolBtn('fog', Cloud, 'Reveal')}
 
             <button onClick={toggleFog}
@@ -367,6 +401,62 @@ export default function BattleMap() {
             </div>
           )}
 
+          {/* Turn order editor */}
+          {turn?.order?.length > 0 && (
+            <div className="mb-3">
+              <button onClick={() => setOrderOpen((v) => !v)} aria-expanded={orderOpen}
+                className="text-xs px-2 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800">
+                {orderOpen ? 'Hide order editor' : 'Edit order'}
+              </button>
+              {orderOpen && (
+                <div className="gm-callout mt-2 p-2.5 space-y-1.5">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs text-zinc-600 dark:text-zinc-400">Set initiative on a row, then sort. Use the arrows to reorder by hand.</span>
+                    <button onClick={sortTurnByInitiative}
+                      className="ml-auto inline-flex items-center gap-1 text-xs px-2 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800">
+                      <ArrowDownWideNarrow className="w-3.5 h-3.5" /> Sort by initiative
+                    </button>
+                  </div>
+                  <ol className="space-y-1">
+                    {turn.order.map((id, i) => {
+                      const t = tokens.find((x) => x.id === id);
+                      if (!t) return null;
+                      return (
+                        <li key={id} className={cn('flex items-center gap-2 text-sm rounded-md px-1.5 py-1', i === turn.active && 'bg-amber-500/10')}>
+                          <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ background: t.color || '#f59e0b' }} />
+                          <span className="flex-1 min-w-0 truncate text-zinc-900 dark:text-zinc-100">{t.label || 'Token'}</span>
+                          <label className="flex items-center gap-1 text-xs text-zinc-600 dark:text-zinc-400">
+                            Init
+                            <input type="number" value={t.initiative ?? ''}
+                              onChange={(e) => updateToken(id, { initiative: e.target.value === '' ? null : Number(e.target.value) })}
+                              className="w-14 text-center text-sm rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 px-1 py-0.5" />
+                          </label>
+                          <button onClick={() => moveTurn(i, -1)} disabled={i === 0} aria-label={`Move ${t.label || 'token'} up`}
+                            className="p-1 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 disabled:opacity-30"><ArrowUp className="w-4 h-4" /></button>
+                          <button onClick={() => moveTurn(i, 1)} disabled={i === turn.order.length - 1} aria-label={`Move ${t.label || 'token'} down`}
+                            className="p-1 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 disabled:opacity-30"><ArrowDown className="w-4 h-4" /></button>
+                          <button onClick={() => dropFromTurn(id)} aria-label={`Remove ${t.label || 'token'} from the turn order`}
+                            className="p-1 rounded-md text-red-600 dark:text-red-400 hover:bg-red-500/10"><X className="w-4 h-4" /></button>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                  {tokensOutsideTurn(turn, tokens).length > 0 && (
+                    <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                      <span className="text-xs text-zinc-600 dark:text-zinc-400">Not in the order:</span>
+                      {tokensOutsideTurn(turn, tokens).map((t) => (
+                        <button key={t.id} onClick={() => addToTurn(t.id)}
+                          className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-md border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800">
+                          <Plus className="w-3 h-3" /> {t.label || 'Token'}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Token palette */}
           <div className="flex flex-wrap items-center gap-2 mb-3">
             <button onClick={addBlank} className="inline-flex items-center gap-1.5 text-xs px-2 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800"><Plus className="w-3.5 h-3.5" /> Token</button>
@@ -416,6 +506,7 @@ export default function BattleMap() {
             pings={pings}
             onPing={onPing}
             activeTokenId={activeTokenId}
+            rulerRule={rulerRule}
             className="rounded-lg border border-zinc-200 dark:border-zinc-800 overflow-hidden"
           />
           <MapCredit url={map.image_url} className="block mt-1.5" />
@@ -423,7 +514,7 @@ export default function BattleMap() {
             {tool === 'fog'
               ? 'Drag to reveal · hold ⌥/Alt (or right-drag) to hide again.'
               : tool === 'ruler'
-                ? 'Drag to measure (5 ft per square).'
+                ? `Drag to measure (${rulerRule === '5' ? '5 ft per square, diagonals too' : 'diagonals alternate 5 and 10 ft'}).`
                 : 'Drag tokens to move · click a token to edit it · double-click the map to ping.'}
             {' '}{map.active ? 'Players viewing the share link see this board live.' : 'Click “Show to players” to make it the live board.'}
           </p>

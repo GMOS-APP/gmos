@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import EntityMentionRenderer from '@/components/common/EntityMentionRenderer';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { mergeSecrets, normalizeSecrets, unrevealedSecrets } from '@/lib/sessionPrep';
 import { Session, Campaign } from '@/api/entities';
 import { useNotifications } from '@/lib/NotificationContext';
 import { useCampaign } from '@/lib/CampaignContext';
@@ -24,7 +25,32 @@ export default function SessionDebrief({ session, notes = [], entities = [], cam
   const [saved, setSaved] = useState(false);
   const [saveError, setSaveError] = useState(null);
 
+  const leftover = unrevealedSecrets(session?.secrets_and_clues);
+  const [carried, setCarried] = useState(null);
+  const { data: nextSession } = useQuery({
+    queryKey: ['next-session', campaignId, session?.session_number],
+    queryFn: () => Session.filter({ campaign_id: campaignId, session_number: session.session_number + 1 }),
+    enabled: !!campaignId && !!session?.session_number && leftover.length > 0,
+    select: (d) => d?.[0],
+  });
+  const carryMutation = useMutation({
+    mutationFn: async () => {
+      // Read the next session fresh so a secret added meanwhile is not overwritten.
+      const [latest] = await Session.filter({ id: nextSession.id });
+      const before = normalizeSecrets(latest?.secrets_and_clues).length;
+      const merged = mergeSecrets(latest?.secrets_and_clues, leftover);
+      await Session.update(nextSession.id, { secrets_and_clues: merged });
+      return normalizeSecrets(merged).length - before;
+    },
+    onSuccess: (added) => {
+      setCarried(added);
+      queryClient.invalidateQueries({ queryKey: ['session'] });
+      queryClient.invalidateQueries({ queryKey: ['next-session'] });
+    },
+  });
+
   useEffect(() => {
+    setCarried(null);
     setSummary(session?.summary || '');
     setKeyEvents(session?.key_events || []);
     setNextPrimer(session?.next_session_primer || '');
@@ -186,6 +212,42 @@ ${text}` : text));
               </div>
             ))}
           </div>
+        </div>
+      )}
+
+      {/* Unrevealed secrets: carry them to the next session */}
+      {leftover.length > 0 && (
+        <div className="space-y-2">
+          <label className="text-xs font-semibold uppercase tracking-wider dark:text-zinc-400 text-zinc-500">
+            Secrets not revealed ({leftover.length})
+          </label>
+          <ul className="list-disc list-outside pl-4 space-y-1 text-sm dark:text-zinc-300 text-zinc-700">
+            {leftover.map((s, i) => <li key={`${i}-${s}`}>{s}</li>)}
+          </ul>
+          {nextSession ? (
+            <div className="flex items-center gap-3">
+              <Button
+                onClick={() => carryMutation.mutate()}
+                disabled={carryMutation.isPending}
+                size="sm"
+                variant="outline"
+                className="h-8 dark:border-zinc-700 dark:text-zinc-300"
+              >
+                {carryMutation.isPending && <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />}
+                Carry to next session
+              </Button>
+              {carried != null && (
+                <span role="status" className="text-xs dark:text-zinc-400 text-zinc-600">
+                  {carried === 0 ? 'Already in' : `Added to`} Session {nextSession.session_number}'s Secrets & Clues.
+                </span>
+              )}
+              {carryMutation.isError && <span className="text-xs text-red-500 dark:text-red-400">Couldn't carry them over. Try again.</span>}
+            </div>
+          ) : (
+            <p className="text-xs dark:text-zinc-400 text-zinc-600">
+              There is no next session yet. When you create it, these are pre-filled into its Secrets & Clues.
+            </p>
+          )}
         </div>
       )}
 
