@@ -1,0 +1,6 @@
+{
+  "entries": [
+    { "type": "fixed", "text": "The Initiative Tracker on Encounter pages now uses each PC's own Dexterity, hit points and armor class (it was rolling PCs at +0 and starting them at 10 HP)." },
+    { "type": "fixed", "text": "Adding a creature to the GM Screen's Combat tab now fills in its hit points, as it already did for PCs." }
+  ]
+}

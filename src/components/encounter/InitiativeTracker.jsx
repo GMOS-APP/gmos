@@ -5,6 +5,7 @@ import { Plus, Trash2, ChevronUp, ChevronDown, SkipForward, RotateCcw, Swords, S
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { dexMod, maxHp, armorClass } from '@/lib/combatStats';
 
 const TYPE_COLORS = {
   player_character: 'border-blue-500/50 bg-blue-500/5',
@@ -27,42 +28,10 @@ const TYPE_LABEL = {
   creature: 'Creature',
 };
 
-// Parse DEX modifier from extra_data ability_scores string like "14 / 12 / 10 / 8 / 13 / 9" (STR/DEX/CON/INT/WIS/CHA)
-function getDexMod(entity) {
-  const scores = entity?.extra_data?.ability_scores;
-  if (scores) {
-    const parts = String(scores).split(/[\/,\s]+/).map(Number).filter((n) => !isNaN(n));
-    if (parts.length >= 2) {
-      const dex = parts[1];
-      return Math.floor((dex - 10) / 2);
-    }
-  }
-  // Fallback: try parsing from description text
-  const desc = entity?.description || '';
-  const match = desc.match(/DEX\s+(\d+)/i) || desc.match(/Dexterity[:\s]+(\d+)/i);
-  if (match) {
-    return Math.floor((parseInt(match[1]) - 10) / 2);
-  }
-  return 0;
-}
-
-function getMaxHp(entity) {
-  const hp = entity?.extra_data?.hp;
-  if (hp) {
-    const match = String(hp).match(/^(\d+)/);
-    if (match) return parseInt(match[1]);
-  }
-  return 10;
-}
-
-function getAc(entity) {
-  const ac = entity?.extra_data?.ac;
-  if (ac) {
-    const match = String(ac).match(/^(\d+)/);
-    if (match) return parseInt(match[1]);
-  }
-  return 10;
-}
+// Stats come from combatStats (PCs store numbers, creatures store text); unknown HP/AC default to 10.
+const getDexMod = (entity) => dexMod(entity);
+const getMaxHp = (entity) => maxHp(entity) ?? 10;
+const getAc = (entity) => armorClass(entity) ?? 10;
 
 function rollD20(mod) {
   return Math.floor(Math.random() * 20) + 1 + mod;
