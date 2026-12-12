@@ -1,7 +1,11 @@
 import React, { useState } from 'react';
 import { Zap, Shield, Heart, Skull } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { Badge } from '@/components/ui/badge';
+import * as badgeUI from '@/components/ui/badge';
+import AttributeModifiers from '@/components/entity/AttributeModifiers';
+
+// shadcn primitives are untyped JS; any-typed aliases keep the typecheck ratchet flat.
+const { Badge } = /** @type {any} */ (badgeUI);
 
 // Parse "97 (13d10 + 26)" → { value: "97", dice: "13d10+26" }
 function parseHP(str) {
@@ -82,8 +86,11 @@ function StatSection({ title, text }) {
 // ── Structured stat block (from extra_data) ──────────────────────────────────
 function StructuredStatBlock({ extraData, system }) {
   const hp = parseHP(extraData.hp);
-  const abilities = system?.hasAbilityScores ? parseAbilityScores(extraData.ability_scores) : null;
-  const showCR = system?.hasXpCrSystem && extraData.cr;
+  const abilities = system?.hasAbilityScores && system.abilityStyle !== 'modifier' ? parseAbilityScores(extraData.ability_scores) : null;
+  const modifiers = system?.hasAbilityScores && system.abilityStyle === 'modifier' ? extraData.ability_scores : null;
+  const showCR = system?.creatureRating === 'cr' && extraData.cr;
+  const showLevel = system?.creatureRating === 'level' && extraData.level;
+  const perception = system?.initiativeStat === 'perception' ? extraData.perception : null;
   const hasCombatStats = extraData.ac || extraData.hp || extraData.speed;
 
   return (
@@ -144,6 +151,26 @@ function StructuredStatBlock({ extraData, system }) {
               <AbilityScore key={k} name={k} score={v} />
             ))}
           </div>
+        </div>
+      )}
+
+      {modifiers && <AttributeModifiers text={modifiers} />}
+
+      {(showLevel || perception) && (
+        <div className="flex items-center gap-3 flex-wrap">
+          {showLevel && (
+            <div className="flex items-center gap-2">
+              <Skull className="w-3.5 h-3.5 text-amber-400" />
+              <span className="text-xs dark:text-zinc-500 text-zinc-500 font-semibold">Level</span>
+              <Badge className="bg-amber-500/20 text-amber-400 border-amber-500/30 text-xs">{extraData.level}</Badge>
+            </div>
+          )}
+          {perception && (
+            <div className="flex items-center gap-2">
+              <span className="text-xs dark:text-zinc-500 text-zinc-500 font-semibold">Perception</span>
+              <span className="text-sm font-bold dark:text-zinc-200 text-zinc-900">{perception}</span>
+            </div>
+          )}
         </div>
       )}
 

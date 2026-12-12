@@ -21,7 +21,11 @@ const PACK_COMBAT = {
 // The NPC type that @-create defaults to in each pack.
 const PACK_NPC = { coc: 'coc_npc', blades: 'blades_npc', vtm: 'vtm_npc', daggerheart: 'dh_npc' };
 
-const packIdOf = (system) => getSystem(system)?.packId || null;
+// A system config (has packId) is used as is; a campaign or a system id goes through
+// getSystem(), which reads campaign.system.
+const packIdOf = (system) => (system && typeof system === 'object' && 'packId' in system
+  ? system.packId
+  : getSystem(system)?.packId) || null;
 const isEnabled = (enabledKeys, key) => !Array.isArray(enabledKeys) || enabledKeys.includes(key);
 
 /** Entity type keys that can be searched / added as combatants. */

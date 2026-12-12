@@ -18,6 +18,12 @@ export const SYSTEMS = {
     hasSrdImport: true,
     hasDndBeyondImport: true,
     hasSrdConditions: true,
+    // How creatures are rated and how combat is run. Other systems leave these off.
+    creatureRating: 'cr', // 'cr' (Challenge Rating) | 'level' | null
+    abilityStyle: 'score', // 'score' (STR 19) | 'modifier' (+4)
+    initiativeStat: 'dex', // 'dex' (d20 + Dex) | 'perception' (d20 + Perception)
+    conditionSet: 'dnd5e', // see src/lib/conditions.js
+    encounterMath: 'dnd5e', // see src/lib/encounterMath.js
     locationTypes: ['City', 'Town', 'Village', 'Dungeon', 'Wilderness', 'Building', 'Ruins', 'Landmark', 'Region', 'Plane'],
     characterFields: { species: 'Race', role: 'Class', background: 'Background' },
     // Entity types seeded as "enabled" for new campaigns of this system.
@@ -36,6 +42,11 @@ export const SYSTEMS = {
     hasSrdImport: false,
     hasDndBeyondImport: false,
     hasSrdConditions: false,
+    creatureRating: 'level',
+    abilityStyle: 'modifier',
+    initiativeStat: 'perception',
+    conditionSet: 'pf2e',
+    encounterMath: 'pf2e',
     locationTypes: ['City', 'Town', 'Village', 'Dungeon', 'Wilderness', 'Building', 'Ruins', 'Landmark', 'Region', 'Plane'],
     characterFields: { species: 'Ancestry', role: 'Class', background: 'Background' },
     defaultEntityTypes: ['npc', 'creature', 'location', 'faction', 'player_character', 'item', 'event', 'lore', 'deity', 'encounter', 'shop', 'thread'],
@@ -99,7 +110,19 @@ export const SYSTEMS = {
   },
 };
 
+// Systems without the keys above (CoC, Blades, VtM, Daggerheart, custom) get these
+// defaults from getSystem(): no CR/level rating, no 5e conditions, no encounter calculator.
+const SYSTEM_DEFAULTS = {
+  creatureRating: null,
+  abilityStyle: 'score',
+  initiativeStat: null,
+  conditionSet: null,
+  encounterMath: null,
+};
+
 export const DEFAULT_SYSTEM_ID = 'dnd5e';
+
+for (const key of Object.keys(SYSTEMS)) SYSTEMS[key] = { ...SYSTEM_DEFAULTS, ...SYSTEMS[key] };
 
 // Resolve the system config for a campaign. Falls back to 5e for legacy
 // campaigns (no `system`) or any unrecognized id.

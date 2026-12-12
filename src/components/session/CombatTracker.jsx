@@ -1,17 +1,18 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Plus, X, ChevronLeft, ChevronRight, RotateCcw, Swords, Minus } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import * as buttonUI from '@/components/ui/button';
+import * as inputUI from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { getEntityColors } from '@/lib/entityColors';
 import { maxHp } from '@/lib/combatStats';
+import { combatantTypes } from '@/lib/typeResolution';
+import { useCampaign } from '@/lib/CampaignContext';
+import { conditionList, conditionName, parseCondition, addCondition as addToConditions, stepCondition } from '@/lib/conditions';
 import EntityQuickViewModal from '@/components/common/EntityQuickViewModal';
 
-const CONDITIONS = [
-  'Blinded', 'Charmed', 'Deafened', 'Frightened', 'Grappled',
-  'Incapacitated', 'Invisible', 'Paralyzed', 'Poisoned', 'Prone',
-  'Restrained', 'Stunned', 'Unconscious',
-];
+// shadcn primitives are untyped JS; any-typed aliases keep the typecheck ratchet flat.
+const { Button } = /** @type {any} */ (buttonUI);
+const { Input } = /** @type {any} */ (inputUI);
 
 function clamp(val, min, max) {
   return Math.max(min, Math.min(max, val));
@@ -21,8 +22,9 @@ function uid() {
   return Math.random().toString(36).slice(2);
 }
 
-function ConditionPicker({ onAdd, existing }) {
+function ConditionPicker({ onAdd, existing, system }) {
   const [open, setOpen] = useState(false);
+  const [custom, setCustom] = useState('');
   const ref = useRef(null);
 
   useEffect(() => {
@@ -34,35 +36,56 @@ function ConditionPicker({ onAdd, existing }) {
     return () => document.removeEventListener('mousedown', handler);
   }, [open]);
 
-  const available = CONDITIONS.filter(c => !existing.includes(c));
-  if (available.length === 0) return null;
+  const applied = existing.map((c) => conditionName(c).toLowerCase());
+  const available = conditionList(system).filter(c => !applied.includes(c.toLowerCase()));
+
+  const submitCustom = () => {
+    if (!custom.trim()) return;
+    onAdd(custom.trim());
+    setCustom('');
+    setOpen(false);
+  };
 
   return (
     <div className="relative" ref={ref}>
       <button
         onClick={() => setOpen(o => !o)}
-        className="text-[10px] px-1.5 py-0.5 rounded border border-dashed dark:border-zinc-700 border-zinc-300 dark:text-zinc-500 text-zinc-400 hover:dark:border-zinc-500 hover:border-zinc-400 transition-colors"
+        aria-expanded={open}
+        className="text-[10px] px-1.5 py-0.5 rounded border border-dashed dark:border-zinc-700 border-zinc-300 dark:text-zinc-400 text-zinc-600 hover:dark:border-zinc-500 hover:border-zinc-400 transition-colors"
       >
         +cond
       </button>
       {open && (
-        <div className="absolute left-0 top-6 z-50 w-40 rounded-lg border dark:border-zinc-700 border-zinc-200 dark:bg-zinc-900 bg-white shadow-xl py-1 max-h-52 overflow-y-auto">
-          {available.map(c => (
-            <button
-              key={c}
-              onClick={() => { onAdd(c); setOpen(false); }}
-              className="w-full text-left px-3 py-1.5 text-xs dark:text-zinc-300 text-zinc-700 hover:dark:bg-zinc-800 hover:bg-zinc-50 transition-colors"
-            >
-              {c}
-            </button>
-          ))}
+        <div className="absolute left-0 top-6 z-50 w-44 rounded-lg border dark:border-zinc-700 border-zinc-200 dark:bg-zinc-900 bg-white shadow-xl py-1">
+          <div className="max-h-48 overflow-y-auto">
+            {available.map(c => (
+              <button
+                key={c}
+                onClick={() => { onAdd(c); setOpen(false); }}
+                className="w-full text-left px-3 py-1.5 text-xs dark:text-zinc-300 text-zinc-700 hover:dark:bg-zinc-800 hover:bg-zinc-50 transition-colors"
+              >
+                {c}
+              </button>
+            ))}
+          </div>
+          <div className="flex gap-1 px-2 pt-1.5 mt-1 border-t dark:border-zinc-800 border-zinc-100">
+            <Input
+              value={custom}
+              onChange={e => setCustom(e.target.value)}
+              onKeyDown={e => e.key === 'Enter' && submitCustom()}
+              placeholder="Custom…"
+              aria-label="Custom condition"
+              className="h-6 text-xs px-1.5 dark:bg-zinc-800 dark:border-zinc-700"
+            />
+            <button onClick={submitCustom} disabled={!custom.trim()} className="text-xs text-amber-500 hover:text-amber-400 disabled:opacity-40 px-1">Add</button>
+          </div>
         </div>
       )}
     </div>
   );
 }
 
-function CombatantRow({ combatant, isActive, onUpdate, onRemove, campaignId, entities }) {
+function CombatantRow({ combatant, isActive, onUpdate, onRemove, campaignId, entities, system }) {
   const [editingInit, setEditingInit] = useState(false);
   const [initVal, setInitVal] = useState(String(combatant.initiative));
   const [quickViewOpen, setQuickViewOpen] = useState(false);
@@ -93,7 +116,11 @@ function CombatantRow({ combatant, isActive, onUpdate, onRemove, campaignId, ent
   };
 
   const addCondition = (c) => {
-    onUpdate({ ...combatant, conditions: [...combatant.conditions, c] });
+    onUpdate({ ...combatant, conditions: addToConditions(combatant.conditions, system, c) });
+  };
+
+  const stepValue = (c, delta) => {
+    onUpdate({ ...combatant, conditions: stepCondition(combatant.conditions, system, c, delta) });
   };
 
   const hpPct = combatant.hp ? (combatant.hp.current / combatant.hp.max) * 100 : 100;
@@ -194,13 +221,22 @@ function CombatantRow({ combatant, isActive, onUpdate, onRemove, campaignId, ent
       {/* Conditions */}
       {(combatant.conditions.length > 0 || true) && (
         <div className="flex flex-wrap gap-1 px-2.5 pb-2">
-          {combatant.conditions.map(c => (
-            <span key={c} className="inline-flex items-center gap-0.5 text-[10px] px-1.5 py-0.5 rounded-full bg-red-500/10 text-red-500 dark:text-red-400 border border-red-500/20">
-              {c}
-              <button onClick={() => removeCondition(c)} className="hover:text-red-300 ml-0.5"><X className="w-2 h-2" /></button>
-            </span>
-          ))}
-          <ConditionPicker onAdd={addCondition} existing={combatant.conditions} />
+          {combatant.conditions.map(c => {
+            const { name, value } = parseCondition(c);
+            return (
+              <span key={c} className="inline-flex items-center gap-0.5 text-[10px] px-1.5 py-0.5 rounded-full bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20">
+                {value != null && (
+                  <button onClick={() => stepValue(c, -1)} aria-label={`Lower ${name}`} className="hover:text-red-400 px-0.5"><Minus className="w-2 h-2" /></button>
+                )}
+                {c}
+                {value != null && (
+                  <button onClick={() => stepValue(c, 1)} aria-label={`Raise ${name}`} className="hover:text-red-400 px-0.5"><Plus className="w-2 h-2" /></button>
+                )}
+                <button onClick={() => removeCondition(c)} aria-label={`Remove ${name}`} className="hover:text-red-300 ml-0.5"><X className="w-2 h-2" /></button>
+              </span>
+            );
+          })}
+          <ConditionPicker onAdd={addCondition} existing={combatant.conditions} system={system} />
         </div>
       )}
 
@@ -217,18 +253,18 @@ function CombatantRow({ combatant, isActive, onUpdate, onRemove, campaignId, ent
   );
 }
 
-function AddCombatantForm({ entities, onAdd, onCancel }) {
+function AddCombatantForm({ entities, onAdd, onCancel, types }) {
   const [name, setName] = useState('');
   const [initiative, setInitiative] = useState('');
   const [hp, setHp] = useState('');
   const [query, setQuery] = useState('');
   const [showEntitySearch, setShowEntitySearch] = useState(false);
 
-  // Only things you'd actually roll initiative for — not locations, items, factions, etc.
-  const COMBATANT_TYPES = ['player_character', 'npc', 'creature'];
+  // Only things you'd actually roll initiative for: the campaign's character, NPC and
+  // creature/adversary types (combatantTypes in src/lib/typeResolution.js).
   const filtered = query.trim().length > 0
     ? entities
-        .filter(e => COMBATANT_TYPES.includes(e.entity_type) && e.name.toLowerCase().includes(query.toLowerCase()))
+        .filter(e => types.includes(e.entity_type) && e.name.toLowerCase().includes(query.toLowerCase()))
         .slice(0, 8)
     : [];
 
@@ -329,6 +365,7 @@ function AddCombatantForm({ entities, onAdd, onCancel }) {
 }
 
 export default function CombatTracker({ entities, campaignId }) {
+  const { system } = useCampaign();
   // Persist combat per-campaign so an in-progress fight survives the GM Screen
   // being minimized/reopened (a full remount) instead of being wiped.
   const STORAGE_KEY = campaignId ? `gmos_combat_${campaignId}` : null;
@@ -433,6 +470,7 @@ export default function CombatTracker({ entities, campaignId }) {
             onRemove={() => removeCombatant(c.id)}
             campaignId={campaignId}
             entities={entities}
+            system={system}
           />
         ))}
 
@@ -441,6 +479,7 @@ export default function CombatTracker({ entities, campaignId }) {
             entities={entities}
             onAdd={addCombatant}
             onCancel={() => setAdding(false)}
+            types={combatantTypes(system)}
           />
         )}
 

@@ -44,3 +44,46 @@ export function armorClass(entity) {
   const x = entity?.extra_data || {};
   return leadingInt(x.armor_class) ?? leadingInt(x.ac);
 }
+
+/**
+ * Entity types that count as combatants (offered in both initiative trackers).
+ * One place to change when system packs bring their own creature types.
+ */
+export const COMBATANT_TYPES = ['player_character', 'npc', 'creature'];
+
+export function isCombatantType(type) {
+  return COMBATANT_TYPES.includes(type);
+}
+
+/**
+ * Perception modifier (Pathfinder 2e), or null when the entity doesn't record one.
+ * Accepts a number or text such as "+12", "12" or "Perception +12".
+ */
+export function perceptionMod(entity) {
+  const v = entity?.extra_data?.perception;
+  if (v == null || v === '') return null;
+  if (typeof v === 'number') return Number.isFinite(v) ? v : null;
+  const m = /([+\-−]?\s*\d+)/.exec(String(v));
+  if (!m) return null;
+  const n = parseInt(m[1].replace(/−/g, '-').replace(/\s/g, ''), 10);
+  return Number.isFinite(n) ? n : null;
+}
+
+/**
+ * What an entity adds to its initiative roll: { mod, known, label }. 5e rolls d20 + Dex,
+ * Pathfinder 2e d20 + Perception; `known` is false when the entity stores no such number
+ * (the PF2e tracker then lets the GM type it).
+ */
+export function initiativeMod(entity, system) {
+  if (system?.initiativeStat === 'perception') {
+    const p = perceptionMod(entity);
+    return { mod: p ?? 0, known: p != null, label: 'Perception' };
+  }
+  const score = dexScore(entity);
+  return { mod: score == null ? 0 : Math.floor((score - 10) / 2), known: score != null, label: 'DEX' };
+}
+
+/** Signed text for a modifier: 3 -> "+3", -1 -> "-1", 0 -> "+0". */
+export function signed(n) {
+  return n >= 0 ? `+${n}` : `${n}`;
+}

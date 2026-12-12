@@ -1,3 +1,4 @@
+import { getSystem } from '@/lib/systems'
 import { describe, it, expect } from 'vitest';
 import { combatantTypes, mentionCreateTypes } from './typeResolution';
 
@@ -14,6 +15,10 @@ describe('combatantTypes', () => {
   it('filters to enabled types', () => {
     expect(combatantTypes('blades', ['blades_npc', 'blades_crew'])).toEqual(['blades_npc']);
   });
+  it('accepts a system config (what useCampaign().system returns)', () => {
+    expect(combatantTypes(getSystem({ system: 'coc' }), null)).toContain('coc_investigator')
+    expect(combatantTypes(getSystem({ system: 'dnd5e' }), null)).toEqual(['player_character', 'npc', 'creature'])
+  })
   it('accepts a campaign object', () => {
     expect(combatantTypes({ system: 'vtm' }, null)).toContain('vtm_vampire');
   });

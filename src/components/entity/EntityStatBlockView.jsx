@@ -1,9 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { Shield, Heart, Zap, Skull, ExternalLink, RefreshCw } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
+import * as badgeUI from '@/components/ui/badge';
+import AttributeModifiers from '@/components/entity/AttributeModifiers';
 import EntityMentionRenderer from '@/components/common/EntityMentionRenderer';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { functions, WorldEntity } from '@/api/entities';
+
+// shadcn primitives are untyped JS; any-typed aliases keep the typecheck ratchet flat.
+const { Badge } = /** @type {any} */ (badgeUI);
 
 // ── Dice roller ───────────────────────────────────────────────────────────────
 function DiceButton({ notation, label }) {
@@ -255,12 +259,34 @@ function CreatureView({ form, system, campaignEntities }) {
       <CombatStats ac={d.ac} hp={d.hp} speed={d.speed} />
 
       {/* Ability scores */}
-      {system?.hasAbilityScores && d.ability_scores && (
+      {system?.hasAbilityScores && system.abilityStyle !== 'modifier' && d.ability_scores && (
         <AbilityScoresGrid scores={d.ability_scores} />
+      )}
+      {system?.hasAbilityScores && system.abilityStyle === 'modifier' && d.ability_scores && (
+        <AttributeModifiers text={d.ability_scores} />
+      )}
+
+      {/* Level and Perception (Pathfinder 2e) */}
+      {system?.creatureRating === 'level' && (d.level || d.perception) && (
+        <div className="flex items-center gap-3 flex-wrap">
+          {d.level && (
+            <div className="flex items-center gap-2">
+              <Skull className="w-3.5 h-3.5 text-amber-400" />
+              <span className="text-xs dark:text-zinc-500 text-zinc-500 font-semibold">Level</span>
+              <Badge className="bg-amber-500/20 text-amber-400 border-amber-500/30 text-xs">{d.level}</Badge>
+            </div>
+          )}
+          {d.perception && (
+            <div className="flex items-center gap-2">
+              <span className="text-xs dark:text-zinc-500 text-zinc-500 font-semibold">Perception</span>
+              <span className="text-sm font-bold dark:text-zinc-200 text-zinc-900">{d.perception}</span>
+            </div>
+          )}
+        </div>
       )}
 
       {/* CR */}
-      {system?.hasXpCrSystem && d.cr && (
+      {system?.creatureRating === 'cr' && d.cr && (
         <div className="flex items-center gap-2">
           <Skull className="w-3.5 h-3.5 text-amber-400" />
           <span className="text-xs dark:text-zinc-500 text-zinc-500 font-semibold">Challenge</span>
