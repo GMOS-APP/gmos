@@ -1,0 +1,42 @@
+name: Blog publish rebuild
+
+# Scheduled blog posts go live by date (the blog_posts read policy checks
+# published_at <= now()). The app, sitemap and RSS show them at once, but each
+# post's prerendered page (its own title, description and share image) is only
+# written at build time. Once a day, if a post went live since the last run,
+# trigger a Vercel production rebuild through a deploy hook.
+#
+# Owner setup: Vercel → gm-os → Settings → Git → Deploy Hooks → create one for
+# the main branch, then add its URL as the repository secret VERCEL_DEPLOY_HOOK_URL.
+# Without the secret this workflow only reports what it would have done.
+on:
+  schedule:
+    - cron: '30 14 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check for posts that went live in the last 25 hours
+        id: check
+        run: |
+          curl -fsS --retry 3 https://gmos.app/rss.xml -o rss.xml
+          count=$(python3 -c 'import email.utils,re,time; x=open("rss.xml",encoding="utf-8").read(); n=time.time(); print(sum(1 for d in re.findall(r"<item>.*?<pubDate>(.*?)</pubDate>", x, re.S) if 0 <= n - email.utils.parsedate_to_datetime(d).timestamp() <= 25*3600))')
+          echo "Posts live in the last 25 hours: $count"
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+      - name: Trigger the production rebuild
+        if: steps.check.outputs.count != '0'
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::notice::A post went live, but VERCEL_DEPLOY_HOOK_URL isn't set, so its prerendered page waits for the next deploy."
+            exit 0
+          fi
+          curl -fsS -X POST "$HOOK" > /dev/null
+          echo "Rebuild requested."

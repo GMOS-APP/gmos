@@ -16,7 +16,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { SITE, DEFAULT_OG_IMAGE as DEFAULT_IMAGE, BLOG_INDEX, BLOG_LD } from '../src/lib/seoPages.js';
-import { citesLazyGM, LAZY_GM_SOURCE } from '../src/lib/blog.js';
+import { citesLazyGM, LAZY_GM_SOURCE, articleAuthorLd, modifiedAt, updatedAt } from '../src/lib/blog.js';
 import {
   e, setMeta, injectJsonLd, injectBody, renderMeta, page, crumbs, linkList, lazyGmNoticeHtml,
 } from './prerender-shared.mjs';
@@ -36,7 +36,8 @@ const fmtDate = (d) => (d ? new Date(d).toLocaleDateString('en-US', { year: 'num
 export const markdownHtml = (md) => renderToStaticMarkup(createElement(ReactMarkdown, { remarkPlugins: [remarkGfm] }, md || ''));
 
 export function postBody(post) {
-  const byline = [post.author && `By ${post.author}`, fmtDate(post.published_at)].filter(Boolean).join(' · ');
+  const upd = updatedAt(post);
+  const byline = [post.author && `By ${post.author}`, fmtDate(post.published_at), upd && `Updated ${fmtDate(upd)}`].filter(Boolean).join(' · ');
   return page(
     crumbs([{ label: 'Field notes', to: '/blog' }, ...(post.category ? [{ label: post.category }] : [])])
     + `<article><h1>${e(post.title)}</h1>${post.excerpt ? `<p>${e(post.excerpt)}</p>` : ''}${byline ? `<p>${e(byline)}</p>` : ''}`
@@ -62,14 +63,15 @@ function renderPost(baseHtml, post) {
     title, description: desc, path: `/blog/${post.slug}`, image: img, imageAlt: post.title, type: 'article',
   });
   html = setMeta(html, 'property', 'article:published_time', post.published_at);
-  html = setMeta(html, 'property', 'article:author', post.author || 'GM/OS');
+  html = setMeta(html, 'property', 'article:author', post.author || 'Trisden');
+  if (updatedAt(post)) html = setMeta(html, 'property', 'article:modified_time', updatedAt(post));
   html = injectJsonLd(html, [
     {
       '@context': 'https://schema.org', '@type': 'Article',
       headline: post.title, description: desc || undefined,
       image: post.cover_image ? [post.cover_image] : undefined,
-      datePublished: post.published_at, dateModified: post.published_at,
-      author: { '@type': 'Organization', name: post.author || 'GM/OS', url: SITE },
+      datePublished: post.published_at, dateModified: modifiedAt(post),
+      author: articleAuthorLd(post.author),
       publisher: { '@type': 'Organization', name: 'GM/OS', logo: { '@type': 'ImageObject', url: DEFAULT_IMAGE } },
       articleSection: post.category || undefined,
       mainEntityOfPage: { '@type': 'WebPage', '@id': url },
@@ -100,7 +102,7 @@ async function main() {
   let posts = [];
   try {
     const r = await fetch(
-      `${SUPABASE_URL}/rest/v1/blog_posts?select=slug,title,excerpt,body,cover_image,category,author,published_at&published=eq.true&order=published_at.desc`,
+      `${SUPABASE_URL}/rest/v1/blog_posts?select=slug,title,excerpt,body,cover_image,category,author,published_at,updated_at&published=eq.true&order=published_at.desc`,
       { headers: { apikey: ANON_KEY, Authorization: `Bearer ${ANON_KEY}` } },
     );
     if (r.ok) posts = await r.json();
