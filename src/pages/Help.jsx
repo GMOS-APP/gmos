@@ -1,7 +1,7 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import BackButton from '@/components/layout/BackButton';
 import AccountMenu from '@/components/layout/AccountMenu';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import useDocumentTitle from '@/lib/useDocumentTitle';
 import { useSeo } from '@/lib/useSeo';
@@ -389,7 +389,7 @@ const SECTIONS = [
       {
         q: 'Random tables',
         body: [
-          { type: 'p', text: 'Build reusable tables (encounters, names, loot, plot hooks, events or custom) with dice ranges and results, then click Roll during play to generate an outcome.' },
+          { type: 'p', text: 'Build reusable tables (encounters, names, loot, plot hooks, events or custom) as simple lists of results, then click Roll during play to pick one at random (every entry is equally likely; add an entry twice to make it more common).' },
         ],
       },
       {
@@ -419,7 +419,7 @@ const SECTIONS = [
       {
         q: 'The player share link',
         body: [
-          { type: 'p', text: 'Turn on Player View (from the dashboard or Settings) to generate a public share link. Send it to your players — no account needed — and they get a read-only, player-safe view of the campaign.' },
+          { type: 'p', text: 'Turn on Player View (from the dashboard’s Share with players card) to generate a public share link. Send it to your players — no account needed — and they get a player-safe view of the campaign. They can read what you’ve revealed and add to the shared party inventory and party notes.' },
         ],
       },
       {
@@ -609,6 +609,17 @@ export default function Help() {
   useSeo({ ...seo, enabled: !inWindow });
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
+
+  // Deep links (/Help#sharing, used by blog posts and other pages): the page is
+  // lazy-loaded, so the browser's own jump to the anchor has nothing to land on.
+  // Scroll once the sections are rendered.
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (inWindow || !hash) return undefined;
+    const id = decodeURIComponent(hash.slice(1));
+    const t = setTimeout(() => document.getElementById(id)?.scrollIntoView({ block: 'start' }), 50);
+    return () => clearTimeout(t);
+  }, [hash, inWindow]);
 
   // Filter sections/articles by the search query.
   const sections = useMemo(() => {

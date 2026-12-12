@@ -1,0 +1,6 @@
+{
+  "entries": [
+    { "type": "fixed", "text": "On a session's Prep tab, the Threads section now lets you pick your Thread entries (it was listing Lore by mistake). Threads you already linked stay linked." },
+    { "type": "improved", "text": "Links to a section of the user manual (like gmos.app/Help#sharing) now open at that section." }
+  ]
+}

@@ -206,7 +206,7 @@ export const COMPARISONS = [
     rows: [
       { feature: 'Worldbuilding wiki (NPCs, locations, lore)', gmos: 'Yes — 12 linked entity types', competitor: 'Yes — very deep' },
       { feature: 'Guided session prep', gmos: 'Yes — Lazy GM 8-step method', competitor: 'Limited' },
-      { feature: 'Initiative / combat tracker', gmos: 'Yes — live HP, conditions, friend/foe', competitor: 'Basic' },
+      { feature: 'Initiative / combat tracker', gmos: 'Yes — live HP and conditions', competitor: 'Basic' },
       { feature: 'Live shared battle map (VTT)', gmos: 'Yes — real-time, no player account', competitor: 'No' },
       { feature: 'Player-facing view you control', gmos: 'Yes — per-entity visibility', competitor: 'Yes' },
       { feature: 'Interface', gmos: 'Focused desktop-style OS', competitor: 'Powerful but complex' },
@@ -368,15 +368,15 @@ export const FEATURE_PAGES = [
     slug: 'initiative-tracker',
     metaTitle: 'D&D Initiative Tracker & Combat Manager | GM/OS',
     metaDescription:
-      'A fast D&D initiative tracker built into your campaign: track turn order, live HP, and conditions with friend/foe tinting — and share a live turn order with players. Free to start.',
+      'A fast D&D initiative tracker built into your campaign: track turn order, HP and conditions for the PCs, NPCs and creatures you already made, beside your notes and battle map. Free to start.',
     h1: 'A D&D initiative tracker that lives with your campaign',
     intro:
-      "Most initiative trackers are a blank list you re-type every fight. GM/OS keeps combat connected to your world: pull creatures and NPCs you have already statted, track initiative, HP, and conditions in one place, and tint friends and foes so the order reads at a glance. Because it is part of your campaign, the monsters, the map, and the notes are all right there.",
+      "Most initiative trackers are a blank list you re-type every fight. GM/OS keeps combat connected to your world: pull creatures and NPCs you have already statted, track initiative, HP, and conditions in one place, and see at a glance which rows are PCs, NPCs or monsters. Because it is part of your campaign, the monsters, the map, and the notes are all right there.",
     bullets: [
-      { title: 'Live HP & conditions', body: 'Adjust hit points and drop condition tags on any combatant; changes are instant and broadcast to the player view.' },
-      { title: 'Friend / foe tinting', body: 'Allies and enemies are color-tinted so a crowded initiative order stays readable mid-fight.' },
+      { title: 'HP & conditions', body: 'Adjust hit points and add condition tags on any combatant, round by round, right in the GM Screen.' },
+      { title: 'Readable at a glance', body: 'Rows are tinted by kind (PC, NPC, creature) so a crowded initiative order stays readable mid-fight.' },
       { title: 'Pulls from your world', body: 'Add creatures and NPCs you have already created — no re-entering stat blocks for every encounter.' },
-      { title: 'Player-facing turn order', body: 'Share a live view so players always know who is up next without you narrating the list.' },
+      { title: 'Turn order on the battle map', body: 'Running a fight on the shared battle map? Its live turn order shows players who is up next.' },
     ],
     related: ['battle-map', 'dm-screen', 'session-prep'],
   },
@@ -400,14 +400,14 @@ export const FEATURE_PAGES = [
     slug: 'relationship-map',
     metaTitle: 'TTRPG Relationship Map & NPC Web | GM/OS',
     metaDescription:
-      'Visualise how your NPCs, factions, and plot threads connect with an interactive TTRPG relationship map. Click any node to jump to that character. Part of the GM/OS campaign manager — free to start.',
+      'Visualize how your NPCs, factions, and plot threads connect with an interactive TTRPG relationship map. Click any node to jump to that character. Part of the GM/OS campaign manager — free to start.',
     h1: 'A relationship map for your NPCs, factions, and threads',
     intro:
       "Campaigns live in the connections — who serves whom, which faction hates which, and the threads tying it together. GM/OS draws it all as an interactive, force-directed relationship map. Allies, rivals, faction ties, and plot threads become a graph you can read at a glance, and clicking any node jumps straight to that character or place.",
     bullets: [
       { title: 'Force-directed graph', body: 'Every connection in your world laid out visually — no manual chart-drawing.' },
       { title: 'Click through to entities', body: 'Select any node to open that NPC, faction, or location and keep working.' },
-      { title: 'Factions & threads included', body: 'Not just characters — model organisations and the plot threads that bind them.' },
+      { title: 'Factions & threads included', body: 'Not just characters — model organizations and the plot threads that bind them.' },
       { title: 'Always up to date', body: 'The map is generated from your world, so it reflects relationships as you add them.' },
     ],
     related: ['npc-tracker', 'session-prep', 'player-view'],
@@ -419,12 +419,12 @@ export const FEATURE_PAGES = [
       'A distraction-free online DM screen: your notes, initiative, dice, and quick reference in one fullscreen view for running the game. Part of the GM/OS game master toolkit — free to start.',
     h1: 'An online DM screen for running the game',
     intro:
-      "When the session is live you do not want to hunt through tabs. GM/OS gives you a fullscreen, distraction-free DM screen that pulls together the things you reach for while running: your session notes, the initiative tracker, inline dice, and quick reference — so you stay present at the table instead of clicking around.",
+      "When the session is live you do not want to hunt through tabs. GM/OS gives you a fullscreen, distraction-free DM screen that pulls together the things you reach for while running: your session notes, your prep, a search of your world, the combat tracker, dice and the party's stats — so you stay present at the table instead of clicking around.",
     bullets: [
-      { title: 'Everything in one view', body: 'Notes, initiative, and dice together in a focused screen made for mid-session use.' },
+      { title: 'Everything in one view', body: 'Notes, prep, combat and dice together in a focused screen made for mid-session use.' },
       { title: 'Inline dice', body: 'Roll from the screen or the ⌘K command palette without breaking focus.' },
       { title: 'Notes that link to your world', body: 'Jot as you go and mention any NPC or location to link it instantly.' },
-      { title: 'Prep, Session, Debrief modes', body: 'The whole app reshapes around what you are doing — before, during, and after the game.' },
+      { title: 'Prep, Run, Debrief', body: 'The whole app follows where you are in the session cycle: before, during, and after the game.' },
     ],
     related: ['initiative-tracker', 'session-prep', 'battle-map'],
   },
@@ -439,7 +439,7 @@ export const FEATURE_PAGES = [
     bullets: [
       { title: 'The eight-step checklist', body: 'A proven structure — strong start, scenes, secrets, locations, NPCs, monsters, and rewards.' },
       { title: 'Pulls from your world', body: 'Drop in NPCs, monsters, and locations you have already created instead of retyping them.' },
-      { title: 'Ready at the table', body: 'Your prep is attached to the session and one click away when you switch to Session mode.' },
+      { title: 'Ready at the table', body: 'Your prep is attached to the session and one click away on the Run tab and in the GM Screen.' },
       { title: 'Debrief afterward', body: 'Capture what happened and what is next so the following prep starts halfway done.' },
     ],
     related: ['dm-screen', 'initiative-tracker', 'npc-tracker'],
@@ -448,7 +448,7 @@ export const FEATURE_PAGES = [
     slug: 'npc-tracker',
     metaTitle: 'D&D NPC Tracker & Campaign Manager | GM/OS',
     metaDescription:
-      'Keep every NPC, location, faction, and item organised, linked, and searchable with the GM/OS NPC tracker and campaign manager. Mention one anywhere and it auto-links. Free to start.',
+      'Keep every NPC, location, faction, and item organized, linked, and searchable with the GM/OS NPC tracker and campaign manager. Mention one anywhere and it auto-links. Free to start.',
     h1: 'An NPC tracker that connects your whole campaign',
     intro:
       "Your NPCs do not exist in a vacuum, so your tracker should not either. GM/OS keeps NPCs alongside locations, factions, items, deities, lore, and more — twelve linked entity types in all — each with its own fields and tags. Mention any of them in a note or another entity and it auto-links, so your world becomes a connected web you can search in a keystroke.",
@@ -467,7 +467,7 @@ export const FEATURE_PAGES = [
       'Give players a private link that shows only what you choose — never your prep or secrets. The GM/OS player view reveals entities as your story unfolds. Free to start.',
     h1: 'A player view that shows only what you want',
     intro:
-      "Players love a campaign wiki — but not your secrets. GM/OS gives you a separate, private player view: share one link and your table sees only the entities you have marked visible, in a clean read-only page. Flip characters and locations between “players know” and “players suspect” as the story turns, and keep every GM note and hidden twist to yourself.",
+      "Players love a campaign wiki — but not your secrets. GM/OS gives you a separate, private player view: share one link and your table sees only the entities you have marked visible, plus a shared party inventory and notes they can add to. Flip characters and locations between “players know” and “players suspect” as the story turns, and keep every GM note and hidden twist to yourself.",
     bullets: [
       { title: 'One private link', body: 'Share a browser link — players need no account and never touch your GM workspace.' },
       { title: 'Per-entity visibility', body: 'Reveal exactly what you choose; everything else stays hidden by default.' },
@@ -494,7 +494,7 @@ export const FEATURE_PAGES = [
       {
         title: 'What happens to the prep afterward',
         paragraphs: [
-          'The prep is not a throwaway checklist. It is attached to the session, so switching to Run puts your strong start, scenes and linked entities beside the dice roller, initiative tracker and session notes. After the game, the Debrief tab takes the summary and key events, and the primer you write becomes the recap for next time.',
+          'The prep is not a throwaway checklist. It is attached to the session, so on the Run tab and in the GM Screen your strong start, linked NPCs, locations, encounters and notes sit beside the dice, the combat tracker and your session notes. After the game, the Debrief tab takes the summary and key events, and the primer you write becomes the recap for next time.',
           'GM/OS also has a four-step Quick Wizard (goals, opening, scenes) and a blank manual session, for the weeks when even eight steps is too many.',
         ],
       },
