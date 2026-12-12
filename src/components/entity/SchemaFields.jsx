@@ -2,6 +2,8 @@ import React from 'react';
 import { Lock } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
+import { PlayerSeesBadge } from './PlayerSees';
+import { isSchemaFieldPlayerVisible } from '@/lib/playerVisibleFields';
 import EntityMentionTextarea from '@/components/common/EntityMentionTextarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
@@ -12,7 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 
 const inputCls = 'bg-zinc-100 border-zinc-300 text-zinc-900 placeholder:text-zinc-500 dark:bg-zinc-900/60 dark:border-zinc-800 dark:text-zinc-200 dark:placeholder:text-zinc-600';
 
-function FieldLabel({ label, gmOnly }) {
+function FieldLabel({ label, gmOnly, playerSees }) {
   return (
     <label className="text-xs text-zinc-500 uppercase tracking-widest font-semibold mb-2 flex items-center gap-1.5">
       {label}
@@ -21,11 +23,12 @@ function FieldLabel({ label, gmOnly }) {
           <Lock className="w-2.5 h-2.5" /> GM
         </span>
       )}
+      <PlayerSeesBadge show={playerSees} />
     </label>
   );
 }
 
-export default function SchemaFields({ fields = [], extraData, onChange }) {
+export default function SchemaFields({ fields = [], extraData, onChange, playerVisible = false }) {
   const get = (key) => extraData?.[key] ?? '';
   const set = (key, val) => onChange({ ...(extraData || {}), [key]: val });
 
@@ -43,7 +46,7 @@ export default function SchemaFields({ fields = [], extraData, onChange }) {
         const wide = f.kind === 'textarea';
         return (
           <div key={f.key} className={wide ? 'md:col-span-2' : ''}>
-            <FieldLabel label={f.label} gmOnly={f.gmOnly} />
+            <FieldLabel label={f.label} gmOnly={f.gmOnly} playerSees={isSchemaFieldPlayerVisible(playerVisible, f)} />
             {f.kind === 'textarea' ? (
               <EntityMentionTextarea
                 value={get(f.key) || ''}

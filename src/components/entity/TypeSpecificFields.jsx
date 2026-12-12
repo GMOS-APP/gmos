@@ -27,12 +27,12 @@ const FIELD_MAP = {
   shop: ShopFields,
 };
 
-export default function TypeSpecificFields({ entityType, extraData, onChange, fields }) {
+export default function TypeSpecificFields({ entityType, extraData, onChange, fields, playerVisible }) {
   const Component = FIELD_MAP[entityType];
   // Custom (user-defined) types have no bespoke component — render from schema.
   if (!Component) {
     if (!fields) return null;
-    return <SchemaFields fields={fields} extraData={extraData} onChange={onChange} />;
+    return <SchemaFields fields={fields} extraData={extraData} onChange={onChange} playerVisible={playerVisible} />;
   }
   return <Component extraData={extraData} onChange={onChange} />;
 }

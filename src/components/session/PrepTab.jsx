@@ -1,7 +1,7 @@
 import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { MapPin, Users, Swords, Flame, Gem, X, CalendarDays, Zap, GitBranch } from 'lucide-react';
+import { MapPin, Users, Swords, Flame, Gem, X, CalendarDays, Zap, GitBranch, Eye } from 'lucide-react';
 import EntityPickerModal from './EntityPickerModal';
 import D20Ideas from '@/components/d20/D20Ideas';
 import { parseLines } from '@/lib/sessionPrep';
@@ -126,8 +126,13 @@ export default function PrepTab({ entities, formData, setFormData, campaignId })
 
       {/* Recap */}
       <section className="space-y-2">
-        <h3 className="text-xs font-semibold uppercase tracking-widest text-zinc-500">Recap</h3>
-        <p className="text-xs text-zinc-600">Open the previous session's debrief. Identify the last major action, the most important discovery, and the cliffhanger where the session ended.</p>
+        <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-zinc-500">
+          Recap
+          <span title="Players see this recap on the Player View as Previously… and in The story so far." className="inline-flex items-center gap-1 text-[10px] font-semibold normal-case tracking-normal text-amber-700 dark:text-amber-400">
+            <Eye className="w-3 h-3" aria-hidden="true" /> Players see this
+          </span>
+        </h3>
+        <p className="text-xs text-zinc-600">Pre-filled from last session's Key Events: remove any GM secrets before sharing. Open the previous session's debrief. Identify the last major action, the most important discovery, and the cliffhanger where the session ended.</p>
         <Textarea
           {...fieldProps('previous_session_recap', 4, 'Last session: the party discovered the map was a forgery, Harrow escaped through the sewer gate, and the players are now framed for the theft...')}
         />

@@ -847,6 +847,7 @@ function EntityDetailInner() {
               extraData={form.extra_data}
               onChange={(data) => setForm({ ...form, extra_data: data })}
               fields={currentTypeFields}
+              playerVisible={!!currentTypeMeta?.playerVisible}
             />
           </div>
         )}

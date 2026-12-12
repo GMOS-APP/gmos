@@ -22,6 +22,8 @@ type FieldDef = { key: string; label: string; spec?: boolean };
 // ever composed into the player payload. GM-only material (secrets, motives,
 // clue trails, prep notes, descriptions written for the GM) is never sent.
 
+// KEEP IN SYNC with src/lib/playerVisibleFields.js (drives the editors' "Players
+// see" marker); src/lib/playerVisibleFields.test.js fails if they drift.
 // Built-in D&D types (keys/labels mirror the client's PRESENTATION config,
 // minus GM-facing fields).
 const BUILTIN_SAFE: Record<string, FieldDef[]> = {

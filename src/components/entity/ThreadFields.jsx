@@ -1,12 +1,18 @@
 import React from 'react';
 import { Input } from '@/components/ui/input';
 import EntityMentionTextarea from '@/components/common/EntityMentionTextarea';
+import PlayerSees from './PlayerSees';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
-function Field({ label, children }) {
+const TYPE = 'thread';
+
+function Field({ label, children, fk }) {
   return (
     <div>
-      <label className="text-xs text-zinc-500 uppercase tracking-widest font-semibold mb-2 block">{label}</label>
+      <div className="flex items-center gap-2 mb-2">
+        <label className="text-xs text-zinc-500 uppercase tracking-widest font-semibold">{label}</label>
+        <PlayerSees type={TYPE} fieldKey={fk} />
+      </div>
       {children}
     </div>
   );
@@ -53,7 +59,7 @@ export default function ThreadFields({ extraData, onChange }) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
       <SectionDivider label="Status" />
-      <Field label="Urgency">
+      <Field label="Urgency" fk="urgency">
         <Select value={get('urgency')} onValueChange={(v) => set('urgency', v)}>
           <SelectTrigger className="bg-zinc-100 border-zinc-300 text-zinc-700 text-sm h-9 dark:bg-zinc-900/60 dark:border-zinc-800 dark:text-zinc-300"><SelectValue placeholder="Select urgency" /></SelectTrigger>
           <SelectContent className="bg-white border-zinc-200 dark:bg-zinc-900 dark:border-zinc-800">
@@ -61,13 +67,13 @@ export default function ThreadFields({ extraData, onChange }) {
           </SelectContent>
         </Select>
       </Field>
-      <Field label="Session Introduced"><TextInput value={get('session_introduced')} onChange={(v) => set('session_introduced', v)} placeholder="e.g. Session 3" /></Field>
+      <Field label="Session Introduced" fk="session_introduced"><TextInput value={get('session_introduced')} onChange={(v) => set('session_introduced', v)} placeholder="e.g. Session 3" /></Field>
 
       <SectionDivider label="Details" />
-      <div className="md:col-span-2"><Field label="Current Situation & Stakes"><TextArea value={get('situation')} onChange={(v) => set('situation', v)} placeholder="What is happening right now? What's at stake?" /></Field></div>
-      <div className="md:col-span-2"><Field label="Key NPCs Involved"><TextArea value={get('key_npcs')} onChange={(v) => set('key_npcs', v)} placeholder="Who are the main players in this thread?" /></Field></div>
-      <div className="md:col-span-2"><Field label="Potential Outcomes"><TextArea value={get('outcomes')} onChange={(v) => set('outcomes', v)} placeholder="Success / failure outcomes and branching paths..." /></Field></div>
-      <div className="md:col-span-2"><Field label="Clues & Breadcrumbs"><TextArea value={get('clues')} onChange={(v) => set('clues', v)} placeholder="How can players learn about or advance this thread?" /></Field></div>
+      <div className="md:col-span-2"><Field label="Current Situation & Stakes" fk="situation"><TextArea value={get('situation')} onChange={(v) => set('situation', v)} placeholder="What the world can see right now, and what's at stake. Hidden plans go in Potential Outcomes." /></Field></div>
+      <div className="md:col-span-2"><Field label="Key NPCs Involved" fk="key_npcs"><TextArea value={get('key_npcs')} onChange={(v) => set('key_npcs', v)} placeholder="Who is publicly involved in this thread?" /></Field></div>
+      <div className="md:col-span-2"><Field label="Potential Outcomes" fk="outcomes"><TextArea value={get('outcomes')} onChange={(v) => set('outcomes', v)} placeholder="Success / failure outcomes and branching paths..." /></Field></div>
+      <div className="md:col-span-2"><Field label="Clues & Breadcrumbs" fk="clues"><TextArea value={get('clues')} onChange={(v) => set('clues', v)} placeholder="How can players learn about or advance this thread?" /></Field></div>
     </div>
   );
 }

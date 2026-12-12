@@ -170,6 +170,7 @@ ${text}` : text));
         <label className="text-xs font-semibold uppercase tracking-wider dark:text-zinc-400 text-zinc-500">
           Key Events
         </label>
+        <p className="text-xs text-zinc-600 dark:text-zinc-400">These pre-fill next session's Recap, which players see. Edit it before you share.</p>
         <div className="space-y-1.5">
           {keyEvents.map((ev, i) => (
             <div key={`${i}-${ev}`} className="flex items-start gap-2 group">
@@ -258,7 +259,7 @@ ${text}` : text));
         <EntityMentionTextarea
           value={nextPrimer}
           onChange={setNextPrimer}
-          placeholder="Tease what's coming next session for your players…"
+          placeholder="Notes for next session. Used for its Recap if there are no Key Events. Players see the Recap, not this."
           className="min-h-20 text-sm dark:bg-zinc-900 dark:border-zinc-800 dark:text-zinc-200 bg-zinc-50 border-zinc-200 resize-none"
         />
       </div>
