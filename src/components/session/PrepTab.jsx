@@ -4,6 +4,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { MapPin, Users, Swords, Flame, Gem, X, CalendarDays, Zap, GitBranch } from 'lucide-react';
 import EntityPickerModal from './EntityPickerModal';
 import D20Ideas from '@/components/d20/D20Ideas';
+import { parseLines } from '@/lib/sessionPrep';
 
 function LinkedEntityBadge({ entity, onRemove }) {
   return (
@@ -72,6 +73,26 @@ function LinkedEntitiesSection({ title, icon: Icon, color, entityType, linkedIds
   );
 }
 
+// One item per line, saved as a list. Keeps its own text while typing so blank lines and
+// trailing newlines survive, and re-syncs when the list changes from outside (import, load).
+function LinesField({ value, onChange, rows, placeholder, label }) {
+  const list = Array.isArray(value) ? value : [];
+  const [text, setText] = React.useState(list.join('\n'));
+  React.useEffect(() => {
+    if (parseLines(text).join('\n') !== list.join('\n')) setText(list.join('\n'));
+  }, [list.join('\n')]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <Textarea
+      aria-label={label}
+      value={text}
+      rows={rows}
+      placeholder={placeholder}
+      onChange={(e) => { setText(e.target.value); onChange(parseLines(e.target.value)); }}
+      className="dark:bg-zinc-900/60 dark:border-zinc-800 dark:text-zinc-200 dark:placeholder:text-zinc-600 resize-none text-sm"
+    />
+  );
+}
+
 export default function PrepTab({ entities, formData, setFormData, campaignId }) {
   const setField = (key) => (val) => setFormData(prev => ({ ...prev, [key]: val }));
   const setIds = (key) => (updater) => setFormData(prev => ({
@@ -112,6 +133,19 @@ export default function PrepTab({ entities, formData, setFormData, campaignId })
         />
       </section>
 
+      {/* Goals */}
+      <section className="space-y-2">
+        <h3 className="text-xs font-semibold uppercase tracking-widest text-zinc-500">Goals</h3>
+        <p className="text-xs text-zinc-600">What the characters want and what you want from the session. One per line; you can tick them off while you run.</p>
+        <LinesField
+          label="Goals, one per line"
+          value={formData.session_goals}
+          onChange={setField('session_goals')}
+          rows={3}
+          placeholder={'e.g.\nThe party gets the signet ring back from Harrow\nA scene where Mira confronts her old captain'}
+        />
+      </section>
+
       {/* Strong Start */}
       <section className="space-y-2">
         <div className="flex items-center justify-between gap-2">
@@ -128,6 +162,19 @@ ${text}` : text }))}
         <p className="text-xs text-zinc-600">How the session opens. Draft a sensory-rich opening scene with a specific inciting incident to snap the players into character without delay.</p>
         <Textarea
           {...fieldProps('strong_start', 5, 'Read-aloud opening scene. Something is already in motion when the players arrive — a knock at the door, a sudden change in weather, an NPC who needs them right now...')}
+        />
+      </section>
+
+      {/* Scenes */}
+      <section className="space-y-2">
+        <h3 className="text-xs font-semibold uppercase tracking-widest text-amber-500/80">Scenes</h3>
+        <p className="text-xs text-zinc-600">A few scenes that might happen. Expect one or two an hour, and be ready to throw them away. One per line.</p>
+        <LinesField
+          label="Scenes, one per line"
+          value={formData.potential_scenes}
+          onChange={setField('potential_scenes')}
+          rows={4}
+          placeholder={'e.g.\nAmbush in the Ashmarket as the bounty hunters close in\nA tense dinner with Lady Voss\nChase across the rooftops'}
         />
       </section>
 
@@ -228,6 +275,21 @@ ${text}` : text }))}
         <p className="text-xs text-zinc-600">Note which ongoing plot hooks and mysteries are active tonight. Track current progress and how much closer players get to resolution.</p>
         <Textarea
           {...fieldProps('thread_notes', 4, 'e.g.\n- The Missing Shipment: players are one step from the warehouse — tonight they can find the manifest\n- Harrow\'s Identity: do NOT reveal yet; plant the signet ring as a clue for next session')}
+        />
+      </section>
+
+      {/* Secrets & Clues */}
+      <section className="space-y-2">
+        <h3 className="text-xs font-semibold uppercase tracking-widest text-amber-500/80">
+          Secrets & Clues{(formData.secrets_and_clues || []).length > 0 && ` (${formData.secrets_and_clues.length})`}
+        </h3>
+        <p className="text-xs text-zinc-600">Things the players can discover, written as short sentences and kept separate from where they're found. About ten is plenty. One per line; you can mark them revealed while you run.</p>
+        <LinesField
+          label="Secrets and clues, one per line"
+          value={formData.secrets_and_clues}
+          onChange={setField('secrets_and_clues')}
+          rows={8}
+          placeholder={'e.g.\nThe governor pays the guild to lose shipments\nHarrow carries a signet ring that opens the vault\nThe sewer gate was unlocked from the inside'}
         />
       </section>
 
