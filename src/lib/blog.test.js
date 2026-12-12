@@ -26,6 +26,10 @@ describe('citesLazyGM', () => {
     ]) expect(citesLazyGM({ body })).toBe(true)
     expect(citesLazyGM({ title: 'Prep the Lazy DM way' })).toBe(true)
   })
+  it('flags the method\'s own terms', () => {
+    expect(citesLazyGM({ title: 'The First Three Sessions, Part 1: The Strong Start' })).toBe(true)
+    expect(citesLazyGM({ body: 'Write down a few secrets and clues.' })).toBe(true)
+  })
   it('leaves other posts alone', () => {
     expect(citesLazyGM({ body: 'Images load lazy. A lazy afternoon of gaming.' })).toBe(false)
     expect(citesLazyGM(null)).toBe(false)
