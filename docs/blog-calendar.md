@@ -4,22 +4,22 @@ One new post a week, Tuesdays at 14:00 UTC (9 a.m. US Eastern). Rules: `docs/blo
 When a post ships, move it from **Scheduled** or **Backlog** to **Published** with its slug.
 Search phrases are what GMs type; check them against Search Console before writing when you can.
 
-## Scheduled (first batch)
+## Scheduled (first batch, in content/blog)
 
-| Date | Working title | Search phrases | GM/OS fit |
-|---|---|---|---|
-| 2026-12-22 | How to run a one-shot in one evening (a time budget) | how to run a one-shot, one-shot in 4 hours, holiday one-shot | Quick Wizard, Random Tables, Battle Map |
-| 2026-12-29 | A year-end review for your campaign | campaign stalled, reboot a campaign, plan next year | Timeline, Active threads, Debrief |
-| 2027-01-05 | How to take campaign notes you'll actually use | how to organize D&D campaign notes, how to take notes as a DM | Core: entities, @-mentions, Quick Capture, Debrief |
-| 2027-01-12 | Secrets and clues: one list across three sessions | secrets and clues D&D, lazy DM secrets | Lazy RPG Prep (honest about the table view) |
-| 2027-01-19 | Balancing encounters in 5e: what changed in 2024 | how to balance encounters 5e, 2024 encounter building, XP budget | XP Budget Calculator (2014 math, said plainly) |
-| 2027-01-26 | How to speed up combat | how to speed up combat D&D | GM Screen Combat, Battle Map turn order |
-| 2027-02-02 | NPC voices are optional: NPCs players remember | how to roleplay NPCs, memorable NPCs, NPC template | NPC fields, Ask D20 NPC on the fly (optional) |
-| 2027-02-09 | Session recaps that keep players hooked | session recap, how to do a recap | Debrief, Recap auto-fill, Player View "Previously…" |
-| 2027-02-16 | Random encounters that move the story | random encounter tables, make random encounters interesting | Random Tables, Ask D20 Random encounter |
-| 2027-02-23 | Problem players: what to actually say | how to deal with a problem player, spotlight hog, murderhobo | None |
-| 2027-03-02 | Prep situations, not plots | am I railroading, sandbox vs railroad, don't prep plots | Threads |
-| 2027-03-09 | Running Pathfinder 2e after 5e: the GM's side | PF2e for 5e players, PF2e GM tips | PF2e campaigns (limits stated) |
+| Date | Slug | Title |
+|---|---|---|
+| 2026-12-22 | how-to-run-a-one-shot | How to Run a One-Shot in One Evening: A Time Budget That Ends on Time |
+| 2026-12-29 | campaign-year-in-review | A Year-End Review for Your Campaign (and How to Restart a Stalled Game) |
+| 2027-01-05 | how-to-take-campaign-notes | How to Take Campaign Notes You'll Actually Use |
+| 2027-01-12 | secrets-and-clues | Secrets and Clues: One List of Ten, Traced Across Three Sessions |
+| 2027-01-19 | balancing-encounters-5e-2024 | How to Balance Encounters in 5e: The 2014 and 2024 Methods Compared |
+| 2027-01-26 | how-to-speed-up-combat | How to Speed Up Combat in D&D: A Checklist for GMs and Players |
+| 2027-02-02 | how-to-make-memorable-npcs | How to Make Memorable NPCs (No Voices Required) |
+| 2027-02-09 | session-recaps | Session Recaps: Five Formats and When to Use Each |
+| 2027-02-16 | random-encounters-that-move-the-story | Random Encounter Tables That Move the Story, Not Just Fill Time |
+| 2027-02-23 | dealing-with-problem-players | Dealing With Problem Players: What to Actually Say |
+| 2027-03-02 | prep-situations-not-plots | Am I Railroading My Players? Prep Situations, Not Plots |
+| 2027-03-09 | running-pathfinder-2e-after-5e | Running Pathfinder 2e After 5e: What Changes for the GM |
 
 ## Backlog (pick from here for the monthly refill)
 
