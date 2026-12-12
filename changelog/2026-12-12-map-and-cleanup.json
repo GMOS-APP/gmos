@@ -1,0 +1,10 @@
+{
+  "entries": [
+    { "type": "improved", "text": "Battle Map turn order: set an initiative number on each token, reorder with the arrows, remove anyone, and plain tokens are included. Tokens added mid-fight join the end." },
+    { "type": "improved", "text": "Players now see hit points only on player characters. Turn on 'Show monster HP to players' on the Battle Map if you want them to see the rest." },
+    { "type": "new", "text": "The Battle Map ruler can count diagonals as 5 ft or alternating 5/10 ft (Pathfinder 2e defaults to 5/10), and players can use it too." },
+    { "type": "improved", "text": "Typing @ to create a new entity in Call of Cthulhu, Blades, Vampire and Daggerheart campaigns now lets you pick one of that game's types." },
+    { "type": "new", "text": "The World Entities page has a Status filter (active, inactive, dead, destroyed, resolved, unknown)." },
+    { "type": "fixed", "text": "The demo campaign's Whitesparrow Rumors table now shows under Plot Hooks, and its leadership links appear correctly on the Relationship Map." }
+  ]
+}

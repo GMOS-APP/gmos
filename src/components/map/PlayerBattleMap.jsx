@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import MapCredit from '@/components/legal/MapCredit';
 import { supabase } from '@/api/supabaseClient';
-import { Swords } from 'lucide-react';
+import { Swords, Ruler, MousePointer2 } from 'lucide-react';
+import { rulerRuleOf, showMonsterHpOf } from '@/lib/battleMap';
 import TokenLayer from './TokenLayer';
 import ZoomPan from './ZoomPan';
 import { useBattleMapChannel } from '@/lib/useBattleMapChannel';
@@ -20,6 +21,7 @@ export default function PlayerBattleMap({ token, onHasMap }) {
   const tokensRef = useRef([]);
   tokensRef.current = tokens;
   const draggingRef = useRef(null);
+  const [measuring, setMeasuring] = useState(false);
 
   const load = async () => {
     try {
@@ -62,6 +64,8 @@ export default function PlayerBattleMap({ token, onHasMap }) {
 
   const turn = map.turn || null;
   const activeTokenId = turn?.order?.[turn.active] || null;
+  // The ruler is local to each player; it is off while the GM has the board locked.
+  const rulerOn = measuring && !map.locked;
 
   const onMoveLive = (id, x, y) => { draggingRef.current = id; setTokens((p) => p.map((t) => (t.id === id ? { ...t, x, y } : t))); channel.sendMove(id, x, y); };
   const onMoveEnd = (id, x, y) => {
@@ -87,6 +91,17 @@ export default function PlayerBattleMap({ token, onHasMap }) {
         <h2 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-zinc-500">
           Battle Map <AlphaBadge />{map.locked && <span className="text-zinc-600 normal-case tracking-normal">· locked by GM</span>}
         </h2>
+        {!map.locked && (
+          <button
+            onClick={() => setMeasuring((v) => !v)}
+            aria-pressed={measuring}
+            className={cn('ml-auto inline-flex items-center gap-1.5 text-xs px-2 py-1 rounded-md border',
+              measuring ? 'border-amber-500 bg-amber-500/15 text-amber-300' : 'border-zinc-700 text-zinc-300 hover:bg-zinc-800')}
+          >
+            {measuring ? <MousePointer2 className="w-3.5 h-3.5" /> : <Ruler className="w-3.5 h-3.5" />}
+            {measuring ? 'Back to moving tokens' : 'Ruler'}
+          </button>
+        )}
       </div>
 
       {/* Turn order (read-only) */}
@@ -122,6 +137,9 @@ export default function PlayerBattleMap({ token, onHasMap }) {
           pings={pings}
           onPing={onPing}
           activeTokenId={activeTokenId}
+          tool={rulerOn ? 'ruler' : 'select'}
+          rulerRule={rulerRuleOf(map.fog)}
+          showMonsterHp={showMonsterHpOf(map.fog)}
         />
       </ZoomPan>
       <MapCredit url={map.image_url} className="block mt-1.5" />

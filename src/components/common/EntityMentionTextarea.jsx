@@ -4,6 +4,8 @@ import { useQuery } from '@tanstack/react-query';
 import { WorldEntity } from '@/api/entities';
 import { AtSign, Plus, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useEntityTypes } from '@/lib/entityTypes';
+import { mentionCreateTypes } from '@/lib/typeResolution';
 import { useCampaign } from '@/lib/CampaignContext';
 
 /**
@@ -36,6 +38,13 @@ export default function EntityMentionTextarea({
   const [dropdownPos, setDropdownPos] = useState({ top: 0, left: 0 });
   const [atIndex, setAtIndex] = useState(-1); // caret position where @ was typed
   const [creating, setCreating] = useState(false);
+
+  // What a new @-entity can be: 'npc' only for 5e/PF2e/custom, the system's
+  // enabled types (NPC first) for the system packs.
+  const { types: enabledTypes, byKey: typeByKey } = useEntityTypes(campaign);
+  const createTypes = mentionCreateTypes(campaign, enabledTypes.map((t) => t.key));
+  const [pickedType, setPickedType] = useState(null);
+  const createType = createTypes.includes(pickedType) ? pickedType : createTypes[0];
 
   // Fetch all entities for this campaign (cached)
   const { data: allEntities = [] } = useQuery({
@@ -134,7 +143,7 @@ export default function EntityMentionTextarea({
     const newEntity = await WorldEntity.create({
       campaign_id: campaignId,
       name: query.trim(),
-      entity_type: 'npc',
+      entity_type: createType,
       summary: '',
     });
     setCreating(false);
@@ -216,6 +225,25 @@ export default function EntityMentionTextarea({
                 </div>
               </button>
             ))}
+
+            {showCreateOption && createTypes.length > 1 && (
+              <div
+                className="px-3 py-2 border-t dark:border-zinc-800 border-zinc-200 flex items-center gap-2"
+                onPointerDown={(e) => e.stopPropagation()}
+              >
+                <label htmlFor="mention-create-type" className="text-xs dark:text-zinc-400 text-zinc-600">Create as</label>
+                <select
+                  id="mention-create-type"
+                  value={createType}
+                  onChange={(e) => setPickedType(e.target.value)}
+                  className="flex-1 text-xs rounded-md border dark:border-zinc-700 border-zinc-300 dark:bg-zinc-950 bg-white dark:text-zinc-100 text-zinc-900 px-1.5 py-1"
+                >
+                  {createTypes.map((k) => (
+                    <option key={k} value={k}>{typeByKey[k]?.labelSingular || getEntityTypeLabel(k)}</option>
+                  ))}
+                </select>
+              </div>
+            )}
 
             {showCreateOption && (
               <button

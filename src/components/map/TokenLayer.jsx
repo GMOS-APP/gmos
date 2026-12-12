@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
+import { canShowHp, rulerFeet } from '@/lib/battleMap';
 
 // Reusable token layer: a map image with draggable tokens positioned in
 // percentage coordinates (resolution-independent). Controlled — token positions
@@ -17,6 +18,8 @@ import { cn } from '@/lib/utils';
 //   pings         [{ id, x, y, color }] — rendered as ripples (parent expires)
 //   onPing        (x, y) => void — double-click/tap on the board
 //   activeTokenId — pulsing ring (whose turn it is)
+//   showMonsterHp — players (fogMode 'player') see HP bars on non-PC tokens only when true
+//   rulerRule     '5' | '5-10' — diagonal counting for the ruler
 
 // Fog lives on a fixed virtual grid so toggling the display grid never
 // invalidates revealed cells. Square cells, FOG_COLS across.
@@ -29,6 +32,7 @@ export default function TokenLayer({
   selectedId = null, onSelect, onMoveLive, onMoveEnd, className,
   tool = 'select', fog = null, fogMode = 'gm', onFogPaint,
   pings = [], onPing, activeTokenId = null,
+  showMonsterHp = false, rulerRule = '5',
 }) {
   const wrapRef = useRef(null);
   const canvasRef = useRef(null);
@@ -115,6 +119,7 @@ export default function TokenLayer({
       window.addEventListener('pointerup', onFogUp, { once: true });
     } else if (tool === 'ruler') {
       e.preventDefault();
+      e.stopPropagation(); // don't pan the zoomed board while measuring
       const p = rawPct(e);
       setRuler({ x1: p.x, y1: p.y, x2: p.x, y2: p.y });
       window.addEventListener('pointermove', onRulerMove);
@@ -200,8 +205,8 @@ export default function TokenLayer({
     if (!unitPx) return null;
     const dxPx = ((ruler.x2 - ruler.x1) / 100) * size.w;
     const dyPx = ((ruler.y2 - ruler.y1) / 100) * size.h;
-    const squares = Math.sqrt(dxPx * dxPx + dyPx * dyPx) / unitPx;
-    return `${squares.toFixed(1)} sq · ${Math.round(squares * 5)} ft`;
+    const feet = rulerFeet(dxPx / unitPx, dyPx / unitPx, rulerRule);
+    return `${feet / 5} sq · ${feet} ft`;
   })();
 
   return (
@@ -269,7 +274,7 @@ export default function TokenLayer({
                 </div>
               )}
             </div>
-            {t.maxHp != null && (
+            {canShowHp(t, { isGm: fogMode !== 'player', showMonsterHp }) && (
               <div className="mt-0.5 h-1 rounded-full bg-black/50 overflow-hidden" style={{ width: px }}>
                 <div className="h-full bg-red-500" style={{ width: `${Math.max(0, Math.min(100, ((t.hp ?? t.maxHp) / t.maxHp) * 100))}%` }} />
               </div>
