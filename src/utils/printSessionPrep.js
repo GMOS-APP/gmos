@@ -1,4 +1,5 @@
 import { formatPlayDate } from '@/lib/playDate';
+import { secretText } from '@/lib/sessionPrep';
 
 // HTML-escape user-controlled content before it's written into the print window.
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) =>
@@ -12,6 +13,12 @@ export function printSessionPrep(session, formData, entities) {
   const locations = getEntities(formData.planned_locations);
   const encounters = getEntities(formData.planned_encounters);
   const creatures  = getEntities(formData.creature_ids);
+
+  const asTexts = (v) => (Array.isArray(v) ? v.map(secretText).filter(Boolean) : []);
+  const scenes  = asTexts(formData.potential_scenes);
+  const secrets = asTexts(formData.secrets_and_clues);
+  const goals   = asTexts(formData.session_goals);
+  const textList = (items) => `<ul>${items.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
 
   const section = (title, content) => content ? `
     <div class="section">
@@ -56,6 +63,12 @@ export function printSessionPrep(session, formData, entities) {
     <div class="strong-start">${esc(formData.strong_start)}</div>
   </div>` : ''}
 
+  ${scenes.length ? `
+  <div class="section">
+    <h2>Scenes</h2>
+    ${textList(scenes)}
+  </div>` : ''}
+
   ${encounters.length || creatures.length || formData.monster_notes ? `
   <div class="section">
     <h2>Encounters & Monsters</h2>
@@ -75,6 +88,18 @@ export function printSessionPrep(session, formData, entities) {
     <h2>NPCs</h2>
     ${entityList(npcs)}
     ${formData.npc_notes ? `<div class="content" style="margin-top:6pt">${esc(formData.npc_notes)}</div>` : ''}
+  </div>` : ''}
+
+  ${secrets.length ? `
+  <div class="section">
+    <h2>Secrets &amp; Clues</h2>
+    <ol>${secrets.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
+  </div>` : ''}
+
+  ${goals.length ? `
+  <div class="section">
+    <h2>Goals</h2>
+    ${textList(goals)}
   </div>` : ''}
 
   ${section('Rumors', formData.rumors)}
