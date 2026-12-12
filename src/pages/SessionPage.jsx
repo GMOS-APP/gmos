@@ -17,98 +17,8 @@ import { CampaignProvider } from '@/lib/CampaignContext';
 import QueryError from '@/components/common/QueryError';
 import { Maximize2 } from 'lucide-react';
 import { track } from '@/lib/analytics';
-
-const PREP_FIELD_MAP = [
-  { keys: ['strong start', 'opening', 'hook', 'inciting'],                field: 'strong_start' },
-  { keys: ['npc', 'npcs', 'npc notes', 'characters', 'character'],        field: 'npc_notes' },
-  { keys: ['monster', 'monsters', 'encounter', 'encounters', 'combat'],   field: 'monster_notes' },
-  { keys: ['location', 'locations', 'location notes', 'scene', 'scenes'], field: 'location_notes' },
-  { keys: ['reward', 'rewards', 'treasure', 'loot'],                      field: 'treasure_notes' },
-  { keys: ['event', 'events', 'world events', 'timed events'],            field: 'event_notes' },
-  { keys: ['thread', 'threads', 'plot', 'hooks', 'hook'],                 field: 'thread_notes' },
-  { keys: ['recap', 'previous', 'last session'],                          field: 'previous_session_recap' },
-];
-
-function parseMarkdownToSession(raw) {
-  const result = {};
-  let text = raw;
-
-  // Strip YAML frontmatter
-  const fm = text.match(/^---\n([\s\S]*?)\n---\n?/);
-  if (fm) {
-    const block = fm[1];
-    const t = block.match(/^title:\s*["']?(.+?)["']?\s*$/m);
-    const d = block.match(/^date:\s*["']?(.+?)["']?\s*$/m);
-    if (t) result.title = t[1].trim();
-    if (d) { try { result.date = new Date(d[1].trim()).toISOString(); } catch {} }
-    text = text.slice(fm[0].length);
-  }
-
-  // Drop leading h1 (treated as title)
-  text = text.replace(/^# .+\n?/, '');
-
-  // Convert Obsidian [[Name|Alias]] / [[Name]] wikilinks to plain text
-  const stripWikilinks = (s) => s
-    .replace(/\[\[[^\]|]+\|([^\]]+)\]\]/g, '$1')
-    .replace(/\[\[([^\]]+)\]\]/g, '$1');
-
-  const overflow = [];
-  const sections = text.split(/^(?=## )/m);
-
-  for (const sec of sections) {
-    if (!sec.startsWith('## ')) {
-      const c = sec.trim();
-      if (c) overflow.push(c);
-      continue;
-    }
-    const nl = sec.indexOf('\n');
-    const header = sec.slice(3, nl < 0 ? undefined : nl).trim().toLowerCase();
-    const content = nl < 0 ? '' : stripWikilinks(sec.slice(nl + 1).trim());
-
-    let matched = false;
-    for (const { keys, field } of PREP_FIELD_MAP) {
-      if (keys.some(k => header.includes(k))) {
-        result[field] = content;
-        matched = true;
-        break;
-      }
-    }
-    if (!matched && content) overflow.push(`## ${sec.slice(3, nl).trim()}\n\n${content}`);
-  }
-
-  if (overflow.length) result.raw_notes = overflow.join('\n\n');
-  return result;
-}
-
-function exportSessionAsMarkdown(session, formData) {
-  const FIELDS = [
-    { field: 'previous_session_recap', header: 'Previous Session Recap' },
-    { field: 'strong_start',           header: 'Strong Start' },
-    { field: 'npc_notes',              header: 'NPCs' },
-    { field: 'monster_notes',          header: 'Monsters & Encounters' },
-    { field: 'location_notes',         header: 'Locations' },
-    { field: 'event_notes',            header: 'World Events' },
-    { field: 'thread_notes',           header: 'Threads & Plot Hooks' },
-    { field: 'treasure_notes',         header: 'Treasure & Rewards' },
-  ];
-
-  const title = formData.title || session?.title || `Session ${session?.session_number || ''}`;
-  const dateStr = (formData.date || session?.date || '').slice(0, 10);
-  const lines = ['---', `title: "${title}"`];
-  if (session?.session_number) lines.push(`session: ${session.session_number}`);
-  if (dateStr) lines.push(`date: ${dateStr}`);
-  lines.push('---', '', `# ${title}`, '');
-
-  for (const { field, header } of FIELDS) {
-    const value = formData[field] || session?.[field];
-    if (!value?.trim()) continue;
-    // Convert [[entity_id|entity_name]] → [[entity_name]] for Obsidian
-    const converted = value.replace(/\[\[[^\]|]+\|([^\]]+)\]\]/g, '[[$1]]');
-    lines.push(`## ${header}`, '', converted, '');
-  }
-
-  return lines.join('\n');
-}
+import { parseMarkdownToSession, exportSessionAsMarkdown, IMPORT_FIELD_LABELS } from '@/lib/sessionMarkdown';
+import { prepListsFromSession, unrevealedSecrets, buildSessionPayload } from '@/lib/sessionPrep';
 
 export default function SessionPage() {
   const params = usePageParams();
@@ -201,9 +111,22 @@ export default function SessionPage() {
         event_notes: session.event_notes || '',
         thread_notes: session.thread_notes || '',
         treasure_notes: session.treasure_notes || '',
+        ...prepListsFromSession(session),
       });
     }
   }, [session?.id, sessionId]);
+
+  // Secrets the previous session left unrevealed are pre-filled into the session being prepped when
+  // it has none yet (like the recap: shown in the form, saved when the GM saves).
+  useEffect(() => {
+    if (!previousSession || !session) return;
+    if (session.status !== 'planned' || session.session_number !== sessionNum) return;
+    const carry = unrevealedSecrets(previousSession.secrets_and_clues);
+    if (!carry.length) return;
+    setFormData(prev => (!('secrets_and_clues' in prev) || prev.secrets_and_clues.length)
+      ? prev
+      : { ...prev, secrets_and_clues: carry });
+  }, [previousSession?.id, session?.id, sessionNum]);
 
   // For a brand-new session, prefill the recap once the previous session loads,
   // without rebuilding (and wiping) the rest of the form the user is editing.
@@ -219,13 +142,13 @@ export default function SessionPage() {
   const saveMutation = useMutation({
     mutationFn: async () => {
       if (session) {
-        return Session.update(session.id, formData);
+        return Session.update(session.id, buildSessionPayload(formData, session));
       }
       const created = await Session.create({
         campaign_id: campaignId,
         session_number: sessionNum + 1,
         status: 'planned',
-        ...formData,
+        ...buildSessionPayload(formData, null),
       });
       await Campaign.update(campaignId, { current_session_number: sessionNum + 1 });
       return created;
@@ -424,7 +347,7 @@ export default function SessionPage() {
                           session_number: sessionNum + 1,
                           status: 'completed',
                           end_time: new Date().toISOString(),
-                          ...formData,
+                          ...buildSessionPayload(formData, null),
                         });
                         await Campaign.update(campaignId, { current_session_number: sessionNum + 1, active_mode: 'debrief' });
                       } else {
@@ -473,14 +396,7 @@ export default function SessionPage() {
         {/* Preview */}
         {importText.trim() && (() => {
           const parsed = parseMarkdownToSession(importText);
-          const fieldLabels = {
-            title: 'Title', date: 'Date',
-            strong_start: 'Strong Start', npc_notes: 'NPCs',
-            monster_notes: 'Monsters & Encounters', location_notes: 'Locations',
-            treasure_notes: 'Treasure', event_notes: 'World Events',
-            thread_notes: 'Threads', previous_session_recap: 'Previous Recap',
-            raw_notes: 'Unmatched sections → Raw Notes',
-          };
+          const fieldLabels = IMPORT_FIELD_LABELS;
           const hits = Object.keys(parsed).filter(k => parsed[k]);
           return (
             <div className="rounded-lg border dark:border-zinc-800 border-zinc-200 p-3">

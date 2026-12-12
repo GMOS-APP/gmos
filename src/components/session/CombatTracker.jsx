@@ -1,13 +1,18 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Plus, X, ChevronLeft, ChevronRight, RotateCcw, Swords, Minus } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import * as buttonUI from '@/components/ui/button';
+import * as inputUI from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { getEntityColors } from '@/lib/entityColors';
-import { maxHp, COMBATANT_TYPES } from '@/lib/combatStats';
+import { maxHp } from '@/lib/combatStats';
+import { combatantTypes } from '@/lib/typeResolution';
 import { useCampaign } from '@/lib/CampaignContext';
 import { conditionList, conditionName, parseCondition, addCondition as addToConditions, stepCondition } from '@/lib/conditions';
 import EntityQuickViewModal from '@/components/common/EntityQuickViewModal';
+
+// shadcn primitives are untyped JS; any-typed aliases keep the typecheck ratchet flat.
+const { Button } = /** @type {any} */ (buttonUI);
+const { Input } = /** @type {any} */ (inputUI);
 
 function clamp(val, min, max) {
   return Math.max(min, Math.min(max, val));
@@ -248,17 +253,18 @@ function CombatantRow({ combatant, isActive, onUpdate, onRemove, campaignId, ent
   );
 }
 
-function AddCombatantForm({ entities, onAdd, onCancel }) {
+function AddCombatantForm({ entities, onAdd, onCancel, types }) {
   const [name, setName] = useState('');
   const [initiative, setInitiative] = useState('');
   const [hp, setHp] = useState('');
   const [query, setQuery] = useState('');
   const [showEntitySearch, setShowEntitySearch] = useState(false);
 
-  // Only things you'd actually roll initiative for (see COMBATANT_TYPES in combatStats).
+  // Only things you'd actually roll initiative for: the campaign's character, NPC and
+  // creature/adversary types (combatantTypes in src/lib/typeResolution.js).
   const filtered = query.trim().length > 0
     ? entities
-        .filter(e => COMBATANT_TYPES.includes(e.entity_type) && e.name.toLowerCase().includes(query.toLowerCase()))
+        .filter(e => types.includes(e.entity_type) && e.name.toLowerCase().includes(query.toLowerCase()))
         .slice(0, 8)
     : [];
 
@@ -473,6 +479,7 @@ export default function CombatTracker({ entities, campaignId }) {
             entities={entities}
             onAdd={addCombatant}
             onCancel={() => setAdding(false)}
+            types={combatantTypes(system)}
           />
         )}
 

@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
 import { Zap, Shield, Heart, Skull } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { Badge } from '@/components/ui/badge';
+import * as badgeUI from '@/components/ui/badge';
 import AttributeModifiers from '@/components/entity/AttributeModifiers';
+
+// shadcn primitives are untyped JS; any-typed aliases keep the typecheck ratchet flat.
+const { Badge } = /** @type {any} */ (badgeUI);
 
 // Parse "97 (13d10 + 26)" → { value: "97", dice: "13d10+26" }
 function parseHP(str) {

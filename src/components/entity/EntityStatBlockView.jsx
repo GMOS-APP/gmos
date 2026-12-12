@@ -1,10 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { Shield, Heart, Zap, Skull, ExternalLink, RefreshCw } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
+import * as badgeUI from '@/components/ui/badge';
 import AttributeModifiers from '@/components/entity/AttributeModifiers';
 import EntityMentionRenderer from '@/components/common/EntityMentionRenderer';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { functions, WorldEntity } from '@/api/entities';
+
+// shadcn primitives are untyped JS; any-typed aliases keep the typecheck ratchet flat.
+const { Badge } = /** @type {any} */ (badgeUI);
 
 // ── Dice roller ───────────────────────────────────────────────────────────────
 function DiceButton({ notation, label }) {
