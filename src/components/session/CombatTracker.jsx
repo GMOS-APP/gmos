@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { getEntityColors } from '@/lib/entityColors';
+import { maxHp } from '@/lib/combatStats';
 import EntityQuickViewModal from '@/components/common/EntityQuickViewModal';
 
 const CONDITIONS = [
@@ -233,7 +234,8 @@ function AddCombatantForm({ entities, onAdd, onCancel }) {
 
   const selectEntity = (entity) => {
     setName(entity.name);
-    setHp(entity.extra_data?.max_hit_points ? String(entity.extra_data.max_hit_points) : '');
+    const found = maxHp(entity);
+    setHp(found ? String(found) : '');
     setQuery('');
     setShowEntitySearch(false);
   };
