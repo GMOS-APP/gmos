@@ -1,11 +1,17 @@
 import React from 'react';
 import { Input } from '@/components/ui/input';
 import EntityMentionTextarea from '@/components/common/EntityMentionTextarea';
+import PlayerSees from './PlayerSees';
 
-function Field({ label, children }) {
+const TYPE = 'lore';
+
+function Field({ label, children, fk }) {
   return (
     <div>
-      <label className="text-xs text-zinc-500 uppercase tracking-widest font-semibold mb-2 block">{label}</label>
+      <div className="flex items-center gap-2 mb-2">
+        <label className="text-xs text-zinc-500 uppercase tracking-widest font-semibold">{label}</label>
+        <PlayerSees type={TYPE} fieldKey={fk} />
+      </div>
       {children}
     </div>
   );
@@ -50,16 +56,16 @@ export default function LoreFields({ extraData, onChange }) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
       <SectionDivider label="Classification" />
-      <Field label="Lore Category"><TextInput value={get('category')} onChange={(v) => set('category', v)} placeholder="e.g. History, Religion, Magic, Geography" /></Field>
-      <Field label="Era / Time Period"><TextInput value={get('era')} onChange={(v) => set('era', v)} placeholder="e.g. Age of Dragons, Third Era" /></Field>
+      <Field label="Lore Category" fk="category"><TextInput value={get('category')} onChange={(v) => set('category', v)} placeholder="e.g. History, Religion, Magic, Geography" /></Field>
+      <Field label="Era / Time Period" fk="era"><TextInput value={get('era')} onChange={(v) => set('era', v)} placeholder="e.g. Age of Dragons, Third Era" /></Field>
 
       <SectionDivider label="Knowledge" />
-      <div className="md:col-span-2"><Field label="Common Knowledge (Players Know)"><TextArea value={get('common_knowledge')} onChange={(v) => set('common_knowledge', v)} placeholder="What's publicly known or easily discovered?" /></Field></div>
-      <div className="md:col-span-2"><Field label="Secret Information (DM Only)"><TextArea value={get('secret_info')} onChange={(v) => set('secret_info', v)} placeholder="Hidden truths, contradictions, deeper layers..." /></Field></div>
+      <div className="md:col-span-2"><Field label="Common Knowledge" fk="common_knowledge"><TextArea value={get('common_knowledge')} onChange={(v) => set('common_knowledge', v)} placeholder="What's publicly known or easily discovered?" /></Field></div>
+      <div className="md:col-span-2"><Field label="Secret Information (DM Only)" fk="secret_info"><TextArea value={get('secret_info')} onChange={(v) => set('secret_info', v)} placeholder="Hidden truths, contradictions, deeper layers..." /></Field></div>
 
       <SectionDivider label="Discovery" />
-      <div className="md:col-span-2"><Field label="How to Discover"><TextArea value={get('discovery')} onChange={(v) => set('discovery', v)} placeholder="Skill checks, locations, NPCs that can reveal this lore..." /></Field></div>
-      <div className="md:col-span-2"><Field label="Mechanical Benefits"><TextArea value={get('mechanics')} onChange={(v) => set('mechanics', v)} placeholder="Advantage on checks? Unlocks abilities? Grants access?" /></Field></div>
+      <div className="md:col-span-2"><Field label="How to Discover" fk="discovery"><TextArea value={get('discovery')} onChange={(v) => set('discovery', v)} placeholder="Skill checks, locations, NPCs that can reveal this lore..." /></Field></div>
+      <div className="md:col-span-2"><Field label="Mechanical Benefits" fk="mechanics"><TextArea value={get('mechanics')} onChange={(v) => set('mechanics', v)} placeholder="Advantage on checks? Unlocks abilities? Grants access?" /></Field></div>
     </div>
   );
 }

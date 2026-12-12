@@ -28,6 +28,7 @@ import DashboardGrid from '@/components/dashboard/DashboardGrid';
 import { formatPlayDate } from '@/lib/playDate';
 import { DemoCampaignCredit } from '@/components/legal/LazyGMAttribution';
 import { track } from '@/lib/analytics';
+import NewShareLink from '@/components/dashboard/NewShareLink';
 
 // Derived from the single source so colors/icons/labels can't drift.
 const STATUS_COLORS = {
@@ -361,6 +362,7 @@ export default function CampaignDashboard() {
                 {copied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />}
               </button>
             </div>
+            <NewShareLink campaignId={campaignId} />
           </div>
         )}
         {!campaign?.is_shared && <p className="text-[10px] text-zinc-500 dark:text-zinc-600">Toggle on to generate a shareable link for your players.</p>}

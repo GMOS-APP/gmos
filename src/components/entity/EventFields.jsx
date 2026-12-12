@@ -1,11 +1,17 @@
 import React from 'react';
 import { Input } from '@/components/ui/input';
 import EntityMentionTextarea from '@/components/common/EntityMentionTextarea';
+import PlayerSees from './PlayerSees';
 
-function Field({ label, children }) {
+const TYPE = 'event';
+
+function Field({ label, children, fk }) {
   return (
     <div>
-      <label className="text-xs text-zinc-500 uppercase tracking-widest font-semibold mb-2 block">{label}</label>
+      <div className="flex items-center gap-2 mb-2">
+        <label className="text-xs text-zinc-500 uppercase tracking-widest font-semibold">{label}</label>
+        <PlayerSees type={TYPE} fieldKey={fk} />
+      </div>
       {children}
     </div>
   );
@@ -50,16 +56,16 @@ export default function EventFields({ extraData, onChange }) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
       <SectionDivider label="Overview" />
-      <Field label="When / Trigger"><TextInput value={get('trigger')} onChange={(v) => set('trigger', v)} placeholder="When does this happen? What sets it off?" /></Field>
-      <Field label="Scale"><TextInput value={get('scale')} onChange={(v) => set('scale', v)} placeholder="e.g. Local, Regional, World-Shaking" /></Field>
+      <Field label="When / Trigger" fk="trigger"><TextInput value={get('trigger')} onChange={(v) => set('trigger', v)} placeholder="When does this happen? What sets it off?" /></Field>
+      <Field label="Scale" fk="scale"><TextInput value={get('scale')} onChange={(v) => set('scale', v)} placeholder="e.g. Local, Regional, World-Shaking" /></Field>
 
       <SectionDivider label="Details" />
-      <div className="md:col-span-2"><Field label="Key Participants"><TextArea value={get('participants')} onChange={(v) => set('participants', v)} placeholder="Who is involved? NPCs, factions, monsters?" /></Field></div>
-      <div className="md:col-span-2"><Field label="What Happens"><TextArea value={get('description')} onChange={(v) => set('description', v)} placeholder="Describe the event in detail..." /></Field></div>
+      <div className="md:col-span-2"><Field label="Key Participants" fk="participants"><TextArea value={get('participants')} onChange={(v) => set('participants', v)} placeholder="Who is publicly involved? NPCs, factions, monsters?" /></Field></div>
+      <div className="md:col-span-2"><Field label="What Happens" fk="description"><TextArea value={get('description')} onChange={(v) => set('description', v)} placeholder="What happened, as players can know it. Hidden causes go in Aftermath." /></Field></div>
 
       <SectionDivider label="Consequences" />
-      <div className="md:col-span-2"><Field label="Aftermath & Consequences"><TextArea value={get('consequences')} onChange={(v) => set('consequences', v)} placeholder="How does the world change? What are the ripple effects?" /></Field></div>
-      <div className="md:col-span-2"><Field label="Player Agency"><TextArea value={get('player_agency')} onChange={(v) => set('player_agency', v)} placeholder="How can players influence or interact with this event?" /></Field></div>
+      <div className="md:col-span-2"><Field label="Aftermath & Consequences" fk="consequences"><TextArea value={get('consequences')} onChange={(v) => set('consequences', v)} placeholder="How does the world change? What are the ripple effects?" /></Field></div>
+      <div className="md:col-span-2"><Field label="Player Agency" fk="player_agency"><TextArea value={get('player_agency')} onChange={(v) => set('player_agency', v)} placeholder="How can players influence or interact with this event?" /></Field></div>
     </div>
   );
 }

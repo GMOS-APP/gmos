@@ -1,3 +1,4 @@
+import { selectPlayerRecaps } from '@/lib/playerRecap';
 import React, { useState, useEffect } from 'react';
 import { DemoCampaignCredit } from '@/components/legal/LazyGMAttribution';
 import { usePageParams } from '@/lib/usePageParams';
@@ -92,7 +93,7 @@ export default function PlayerView() {
   const types = [...new Set(visible.map(e => e.entity_type))];
   const filtered = activeType === 'all' ? visible : visible.filter(e => e.entity_type === activeType);
 
-  const lastDebriefed = sessions.find(s => s.status === 'debriefed' || s.status === 'completed');
+  const { previously } = selectPlayerRecaps(sessions);
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-4xl">
@@ -113,10 +114,10 @@ export default function PlayerView() {
       <NoticeEditor campaignId={campaignId} campaign={campaign} />
 
       {/* Last session recap */}
-      {lastDebriefed?.previous_session_recap && (
+      {previously && (
         <div className="gm-callout mb-8 p-4">
           <p className="text-xs font-semibold uppercase tracking-wider dark:text-amber-500 text-amber-600 mb-2">Previously…</p>
-          <p className="text-sm dark:text-zinc-300 text-zinc-700 leading-relaxed italic">{lastDebriefed.previous_session_recap}</p>
+          <p className="text-sm dark:text-zinc-300 text-zinc-700 leading-relaxed italic">{previously}</p>
         </div>
       )}
 
