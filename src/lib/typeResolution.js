@@ -37,7 +37,7 @@ export function combatantTypes(system, enabledKeys) {
 }
 
 /**
- * Type keys an @-mention may create. The first is the default. Non-pack systems
+ * Type keys that typing @ in a note may create. The first is the default. Non-pack systems
  * keep the original behavior: only 'npc'.
  */
 export function mentionCreateTypes(system, enabledKeys) {
