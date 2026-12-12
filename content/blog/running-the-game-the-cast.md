@@ -168,7 +168,7 @@ After a few sessions the "visible next time" column is a large part of your prep
 
 Each NPC and faction is its own entry. NPC entries have **Motives & Goals**, **Personality Traits**, **Sample Dialogue**, **Rumors** and **Quest Hooks** fields, and every entry has **Key Facts**, which is a good home for the secret and the "last seen" line. Faction entries have **Goals & Agenda**, **Structure & Leadership**, **Resources & Power** and **Allies & Enemies**. Type **@** while writing to link an NPC to their faction or haunt, and add relationships (allied with, rivals, employed by, owes and so on) to see the cast as a graph on the [Relationship Map](/blog/feature-spotlight-relationship-map).
 
-When the party meets someone, set the entry to **Players Know**. Players then see the name, summary, race, class, gender, appearance and personality traits on their share link; motives, rumors, key facts and the full description stay with you. Keep secrets out of the summary and traits fields for that reason. The [NPC tracker page](/features/npc-tracker) has more.
+When the party meets someone, set the entry to **Players Know**. Players then see the name, summary, race, class, gender, appearance and personality traits on their share link; motives, rumors, key facts and the full description stay with you. Keep secrets out of the summary and traits fields for that reason; the editor marks each field players see with a small eye and **Players see**. The [NPC tracker page](/features/npc-tracker) has more.
 
 ## What you have now
 

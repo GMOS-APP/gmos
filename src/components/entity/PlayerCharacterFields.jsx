@@ -151,6 +151,12 @@ export default function PlayerCharacterFields({ extraData, onChange }) {
       <Field label="Walking Speed (ft)">
         <TextInput type="number" value={get('walking_speed')} onChange={(v) => set('walking_speed', v)} placeholder="e.g. 30" />
       </Field>
+      {/* PF2e rolls initiative with Perception (InitiativeTracker reads extra_data.perception). */}
+      {system.initiativeStat === 'perception' && (
+        <Field label="Perception (modifier)">
+          <TextInput value={get('perception')} onChange={(v) => set('perception', v)} placeholder="e.g. +7" />
+        </Field>
+      )}
 
       {/* Ability Scores — D&D/PF2e only */}
       {system.hasAbilityScores && (

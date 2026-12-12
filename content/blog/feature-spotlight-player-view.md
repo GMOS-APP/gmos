@@ -65,7 +65,7 @@ Turn sharing on from the **Share with players** card on the campaign dashboard, 
 
 - **Revealed** entries, filterable by type, each with its name, image, summary and a few safe fields for its type.
 - **The party**: every player character, with name, image and a line like race and class.
-- **Previously…**: the recap from the last session you played, and once there are a few, **The story so far** with all of them.
+- **Previously…**: the latest recap you've written (the next session's, once you've written it), and once there are a few, **The story so far** with all of them.
 - **Next session**: the date of the next planned session.
 - A **Dice** roller.
 - The **Battle Map**, when you've set one live.
@@ -83,7 +83,7 @@ GM Only and False Info entries; any entry's **Description** or **Key Facts**; Cr
 
 ### The fields that do show
 
-This is the part to check, because the **Summary** and a few type fields go to players with the entry:
+This is the part to check, because the **Summary** and a few type fields go to players with the entry. In the editor, each of these fields carries a small eye and **Players see**, so you can spot them without this table:
 
 | Type | Shown to players besides name, image and summary |
 |---|---|
@@ -104,8 +104,8 @@ Now say they start digging into The Mystery of the Cyclopean Hand. That thread's
 
 ### Two more things to know
 
-- **The recap is shared.** The **Recap** you write on a session's Prep tab becomes "Previously…" for players once that session has been played. Write it as you'd read it aloud, and keep "don't reveal Harrow yet" notes in the Threads box instead.
-- **The link is the key.** Anyone with the link can see the Player View. Turning sharing off closes it immediately; turning it back on reuses the same link.
+- **The recap is shared.** The **Recap** on a session's Prep tab (marked **Players see this**) becomes "Previously…" for players as soon as the session before it has been played. Write it as you'd read it aloud, and keep "don't reveal Harrow yet" notes in the Threads box instead.
+- **The link is the key.** Anyone with the link can see the Player View. Turning sharing off closes it immediately; turning it back on reuses the same link. If the link gets out, **Make a new link** on the dashboard replaces it, and the old one stops working at once.
 
 ## Where this fits
 

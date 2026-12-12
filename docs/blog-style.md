@@ -93,32 +93,52 @@ Names in **bold** are what the user sees. Source of truth is the code; if unsure
   notes, Prep / Entities / World tabs, and Combat / Tools / Party tabs.
 - **New Session** offers **Lazy RPG Prep** (Sly Flourish's eight steps: Characters, Strong Start,
   Scenes, Secrets & Clues, Locations, NPCs, Monsters, Rewards, after a Basics step), a 4-step **Quick
-  Wizard**, or **Manual**. The **Prep** tab shows Recap, Strong Start (with **Ideas from D20**),
-  Events, Locations, NPCs, Encounters and Creatures, Threads and Rewards; it imports and exports
-  Markdown and prints. Not true: Scenes, Secrets & Clues and Goals are saved but not shown at the
-  table, so don't promise ticking off clues during play.
-- **Debrief** tab: Session Summary, Key Events, the notes taken during play, Next Session Primer.
-  The next session's Recap is filled from the last Key Events. **Debrief with D20** (paid plan) can
-  draft these.
+  Wizard** (collects goals and scenes), or **Manual**. The **Prep** tab shows Recap (marked as
+  player-visible), Goals, Strong Start (with **Ideas from D20**), Scenes, Events, Locations, NPCs,
+  Encounters and Creatures, Threads, Secrets & Clues and Rewards; all editable there. It imports and
+  exports Markdown and prints, goals, scenes and secrets included.
+- **At the table** (the **Run** tab and the GM Screen's Prep tab): Goals (tick them off), Scenes,
+  and **Secrets & Clues**, each ticked as revealed when the players find it; the heading counts them
+  ("3 of 10 revealed").
+- **Debrief** tab: Session Summary, Key Events, the notes taken during play, Next Session Primer,
+  and the secrets not revealed, with **Carry to next session** (pre-filled into the next session if
+  it doesn't exist yet). The next session's Recap is filled from the last Key Events (or the
+  primer, then the summary). **Debrief with D20** (paid plan) can draft these.
 - **Entities**: 12 built-in types in D&D 5e, Pathfinder 2e and Custom campaigns: PC, NPC, Deity,
   Location, Shop, Thread, Event, Faction, Lore, Creature, Encounter, Item. Call of Cthulhu, Blades in
   the Dark, Vampire V5 and Daggerheart campaigns get their own type packs. Custom types with your own
   fields on any plan (**Entity Types** page). Every entity has a summary, Key Facts, description,
   tags, relationships, status and visibility. Typing **@** in any text links an entity (or creates
-  one). There is no "mentioned in" backlinks list.
+  one: an NPC in 5e, PF2e and Custom campaigns; any of the pack's types in the other systems). The
+  **World Entities** list filters by type and status. There is no "mentioned in" backlinks list.
 - **Visibility**: GM Only (default), **Players Know**, **Players Suspect**, False Info (never shown
   to players). The **Player View** is a share link, no player account needed. Players see revealed
-  entities (Known / Rumored), the recap and "Previously…", the next session date, the party, dice,
-  the live battle map, and the **party inventory** and **Party Notes**, which they can edit. It is
-  not read-only.
-- **Combat**: the GM Screen's **Combat** tab (add PCs, NPCs, creatures; initiative typed in; HP;
-  5e conditions; rounds) and the **Initiative Tracker** on Encounter pages (rolls d20 + DEX, rows
-  tinted by type: PC, NPC, creature). Neither is shown to players. The only live turn order players
-  see is on the **Battle Map**. Encounter pages have an **XP Budget Calculator** using the 2014 5e
-  thresholds and group multiplier. There is no "encounter builder".
+  entities (Known / Rumored), the recap and "Previously…" (the latest recap written), the next
+  session date, the party, dice, the live battle map, and the **party inventory** and **Party
+  Notes**, which they can edit. It is not read-only. Editors mark the fields players see once an
+  entry is revealed (**Players see**); the rest stays hidden. **Make a new link** on the dashboard
+  replaces the share link (the old one stops working).
+- **Combat**: the GM Screen's **Combat** tab (add PCs, NPCs, creatures, or a system pack's
+  characters and adversaries; initiative typed in; HP; the system's conditions: 5e, or PF2e with
+  values like Frightened 2; other systems type their own; rounds; survives a reload) and the
+  **Initiative Tracker** on Encounter pages (rolls d20 + DEX in 5e, d20 + Perception in PF2e; rows
+  tinted by type; saved per encounter on that device). Neither is shown to players. The only live
+  turn order players see is on the **Battle Map**. The **Party** tab's **Short Rest** resets only
+  short-rest counters (no HP); **Long Rest** restores everything.
+- **XP Budget Calculator** on Encounter pages, 5e and PF2e only: 5e has a **2014 rules** /
+  **2024 rules** toggle (2014: thresholds, monster-count multiplier and party-size shift; 2024:
+  Low / Moderate / High budgets), mixed-level parties, settings saved per encounter. PF2e uses the
+  GM Core budget by party level and size (Trivial to Extreme). Other systems have no CR and no
+  calculator. There is no "encounter builder" (no monster search inside it).
+- **PF2e creatures** have Level, Perception and attribute modifiers (+4, not 18) instead of CR and
+  ability scores.
 - **Battle Map** (labeled Alpha): image or Dyson Logos map, grid, tokens (from PCs, NPCs,
-  creatures), HP and condition markers, fog of war, ruler (5 ft squares), pings, turn order, lock
-  board. Players move tokens unless locked. Not a full VTT: no character sheets or rules automation.
+  creatures), HP and condition markers, fog of war, pings, lock board. Turn order includes every
+  token, sorts by an optional initiative per token, can be reordered by hand; tokens added later
+  join the end. Players see PC HP only unless **Show monster HP to players** is on. The ruler counts
+  squares, diagonals 5 ft or alternating 5/10 ft (PF2e defaults to 5/10); players can use it unless
+  the board is locked. Players move tokens unless locked. Not a full VTT: no character sheets or
+  rules automation.
 - **Dice**: Dice Roller (d4 to d100, modifiers, advantage/disadvantage on a d20); ⌘K rolls like
   `2d6+3`. **Random Tables**: your own lists (Encounters, Names, Loot, Plot Hooks, Events, Custom),
   rolled evenly; no dice ranges, no built-in tables. Tray tools: Dice, Countdown, Names, Tables.
@@ -130,8 +150,10 @@ Names in **bold** are what the user sees. Source of truth is the code; if unsure
 - **Ask D20** (paid plan, opt-in): chips **NPC on the fly**, **Random encounter**, **Plot hooks**,
   **Names**, **What do I know about…**; reads the campaign the GM can see; system-aware (5e, PF2e,
   CoC, Blades, VtM, Daggerheart).
-- **Pathfinder 2e** campaigns relabel character fields but have no PF2e content, imports or
-  conditions, and the XP calculator is 5e math. Be honest about that.
+- **Pathfinder 2e** campaigns relabel character fields (Ancestry, Class, Background) and have PF2e
+  creatures, a Perception field on PCs, conditions, Perception initiative, the PF2e XP budget and 5/10 ft ruler diagonals. No
+  PF2e content or imports (no monster or spell library, no Pathbuilder import): you type creatures
+  in. Be honest about that.
 - **Plans**: Free is every GM tool on one campaign (the demo doesn't count). The paid plan, GM/OS+,
   adds unlimited campaigns and Ask D20. Battle Map, Player View and imports are on Free.
 - Works in the browser on desktop and phones; installable, but no offline editing.
