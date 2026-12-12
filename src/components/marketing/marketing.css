@@ -165,8 +165,9 @@
 @media (max-width: 420px) { .mk-sticker { width: 70px; height: 70px; top: -12px; right: -6px; } }
 .mk-d20-notes { flex: none; }
 @media (max-width: 640px) { .mk-d20-notes { display: none; } }
-.mk-legend { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); border-left: 1.5px solid var(--mk-line); font-size: 14px; line-height: 1.45; }
+.mk-legend { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-left: 1.5px solid var(--mk-line); font-size: 14px; line-height: 1.45; }
 .mk-legend li { padding: 14px 16px; border-right: 1.5px solid var(--mk-line); border-bottom: 1.5px solid var(--mk-line); }
+/* Six items: always 3 + 3; two columns (3 rows of 2) on small screens. */
 @media (max-width: 720px) { .mk-legend { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .mk-figcap { display: grid; grid-template-columns: 64px 1fr; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--mk-rule); }
 .mk-d20 { margin-top: 56px; padding-top: 40px; border-top: 1.5px solid var(--mk-line); scroll-margin-top: 88px; }
