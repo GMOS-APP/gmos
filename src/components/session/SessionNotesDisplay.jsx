@@ -2,6 +2,8 @@ import React, { useState, useRef } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { createPageUrl } from '@/utils';
 import EntityQuickViewModal from '@/components/common/EntityQuickViewModal';
+import { GoalsChecklist, ScenesList, SecretsChecklist, secretsHeading } from '@/components/session/PrepChecklists';
+import { normalizeSecrets } from '@/lib/sessionPrep';
 
 function preprocessMentions(text, entityMap, campaignId) {
   if (!text) return text;
@@ -92,7 +94,11 @@ export default function SessionNotesDisplay({ session, entities = [], campaignId
 
   const entityMap = Object.fromEntries(entities.map(e => [e.id, e]));
 
-  const hasContent = session.strong_start || session.previous_session_recap ||
+  const scenes = (session.potential_scenes || []).filter(Boolean);
+  const secrets = normalizeSecrets(session.secrets_and_clues);
+  const goals = (session.session_goals || []).filter((g) => g && (typeof g === 'string' ? g : g.text));
+
+  const hasContent = scenes.length > 0 || secrets.length > 0 || goals.length > 0 || session.strong_start || session.previous_session_recap ||
     session.location_notes || session.npc_notes || session.monster_notes ||
     session.event_notes || session.thread_notes || session.treasure_notes ||
     (session.npc_ids?.length > 0) || (session.creature_ids?.length > 0) ||
@@ -124,6 +130,24 @@ export default function SessionNotesDisplay({ session, entities = [], campaignId
           <div className="gm-callout p-3.5">
             <MDText entityMap={entityMap} campaignId={campaignId} text={session.strong_start} />
           </div>
+        </Section>
+      )}
+
+      {goals.length > 0 && (
+        <Section title={`🎯 Goals · ${goals.filter((g) => typeof g === 'object' && g.completed).length} of ${goals.length} done`}>
+          <GoalsChecklist session={session} />
+        </Section>
+      )}
+
+      {scenes.length > 0 && (
+        <Section title="🎬 Scenes">
+          <ScenesList scenes={scenes} />
+        </Section>
+      )}
+
+      {secrets.length > 0 && (
+        <Section title={`🔍 ${secretsHeading(session.secrets_and_clues)}`}>
+          <SecretsChecklist session={session} />
         </Section>
       )}
 

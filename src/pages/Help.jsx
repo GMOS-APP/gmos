@@ -335,12 +335,15 @@ const SECTIONS = [
           { type: 'list', items: [
             'Play date — when you are running it.',
             'Recap — the cliffhanger and key beats from last time (auto-filled from the previous debrief when available).',
+            'Goals — what the characters and you want from the session, one per line.',
             'Strong Start — a sensory opening scene to drop players straight into the action.',
+            'Scenes — a few scenes that might happen, one per line.',
             'Events — world events that happen whether or not the players act.',
             'Locations, NPCs, Encounters & Creatures, and Threads — link the relevant entities so stat blocks and notes are ready, and add notes for each.',
+            'Secrets & Clues — about ten discoverable pieces of information, one per line.',
             'Rewards — physical loot and narrative boons.',
           ] },
-          { type: 'p', text: 'The Lazy RPG Prep wizard also collects goals, scenes and ~10 secrets & clues when you create the session and saves them with it.' },
+          { type: 'p', text: 'The Lazy RPG Prep wizard collects goals, scenes and secrets & clues when you create the session (the Quick Wizard collects goals and scenes), and they appear here to edit. Secrets the last session left unrevealed are pre-filled when a session has none yet. Import, export and print include them.' },
           { type: 'list', items: [
             'Import Markdown — paste prep from Obsidian or any markdown notes; section headers map to the right fields.',
             'Export Markdown — download your prep as a .md file.',
@@ -354,6 +357,7 @@ const SECTIONS = [
           { type: 'p', text: 'Start the session to open the GM screen — your live command center:' },
           { type: 'list', items: [
             'Session timer — start/stop, tracks how long you play.',
+            'Prep — your goals, scenes and secrets & clues. Tick a secret when the players find it (the heading shows how many are revealed) and tick goals as you meet them.',
             'Session notes — capture notes during play, tag them (Combat, Clue, NPC, Item, Plot, Important) and @-mention entities.',
             'Dice roller — roll any die with quantity, modifier and advantage/disadvantage; crits are highlighted and the last rolls are kept.',
             'Combat tracker — initiative, HP and conditions (see the Combat section).',
@@ -365,7 +369,7 @@ const SECTIONS = [
       {
         q: 'Debrief',
         body: [
-          { type: 'p', text: 'After play, the Debrief tab helps you close the loop: write a session summary, record the Key Events, review the notes you captured live, and jot a primer for next time (which becomes next session\'s recap). Saving marks the session debriefed.' },
+          { type: 'p', text: 'After play, the Debrief tab helps you close the loop: write a session summary, record the Key Events, review the notes you captured live, and jot a primer for next time (which becomes next session\'s recap). Saving marks the session debriefed. Secrets you did not reveal are listed too, with Carry to next session to add them to the next session\'s Secrets & Clues.' },
         ],
       },
       {
