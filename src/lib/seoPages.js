@@ -373,10 +373,10 @@ export const FEATURE_PAGES = [
     intro:
       "Most initiative trackers are a blank list you re-type every fight. GM/OS keeps combat connected to your world: pull creatures and NPCs you have already statted, track initiative, HP, and conditions in one place, and see at a glance which rows are PCs, NPCs or monsters. Because it is part of your campaign, the monsters, the map, and the notes are all right there.",
     bullets: [
-      { title: 'HP & conditions', body: 'Adjust hit points and add condition tags on any combatant, round by round, right in the GM Screen.' },
+      { title: 'HP & conditions', body: 'Adjust hit points and add conditions on any combatant, round by round, right in the GM Screen: the 5e list, or the Pathfinder 2e conditions with their values.' },
       { title: 'Readable at a glance', body: 'Rows are tinted by kind (PC, NPC, creature) so a crowded initiative order stays readable mid-fight.' },
-      { title: 'Pulls from your world', body: 'Add creatures and NPCs you have already created — no re-entering stat blocks for every encounter.' },
-      { title: 'Turn order on the battle map', body: 'Running a fight on the shared battle map? Its live turn order shows players who is up next.' },
+      { title: 'Pulls from your world', body: 'Add creatures and NPCs you have already created — no re-entering stat blocks for every encounter. An encounter page rolls d20 + Dex (or Perception in Pathfinder 2e) and keeps the fight if you reload.' },
+      { title: 'Turn order on the battle map', body: 'Running a fight on the shared battle map? Its live turn order, sorted by the initiative you give each token, shows players who is up next.' },
     ],
     related: ['battle-map', 'dm-screen', 'session-prep'],
   },
@@ -389,9 +389,9 @@ export const FEATURE_PAGES = [
     intro:
       "Run the tactical moments without leaving your campaign. GM/OS includes a real-time battle map — place and move tokens, track HP and conditions, hide the unexplored with fog of war, and measure with a ruler and ping. Your players open a single browser link and see every move instantly. No accounts, no installs, no separate VTT to wrangle.",
     bullets: [
-      { title: 'Real-time tokens', body: 'Place, move, and resize tokens with HP and condition markers; every player sees updates live.' },
+      { title: 'Real-time tokens', body: 'Place, move, and resize tokens with HP and condition markers; every player sees updates live, and monster HP stays hidden unless you choose to show it.' },
       { title: 'Fog of war', body: 'Reveal the map as the party explores and keep what is ahead hidden until they get there.' },
-      { title: 'Ruler & ping', body: 'Measure distances for movement and spells, and ping a spot to point everyone at it.' },
+      { title: 'Ruler & ping', body: 'Measure in squares and feet with your diagonal rule (5 ft, or alternating 5/10 ft), and ping a spot to point everyone at it. Players can measure too.' },
       { title: 'No player account needed', body: 'Share one link and players join in a browser — nothing to download or sign up for.' },
     ],
     related: ['initiative-tracker', 'player-view', 'dm-screen'],
@@ -439,8 +439,8 @@ export const FEATURE_PAGES = [
     bullets: [
       { title: 'The eight-step checklist', body: 'A proven structure — strong start, scenes, secrets, locations, NPCs, monsters, and rewards.' },
       { title: 'Pulls from your world', body: 'Drop in NPCs, monsters, and locations you have already created instead of retyping them.' },
-      { title: 'Ready at the table', body: 'Your prep is attached to the session and one click away on the Run tab and in the GM Screen.' },
-      { title: 'Debrief afterward', body: 'Capture what happened and what is next so the following prep starts halfway done.' },
+      { title: 'Ready at the table', body: 'Your prep is attached to the session and one click away on the Run tab and in the GM Screen, with each secret ready to tick off as the players find it.' },
+      { title: 'Debrief afterward', body: 'Capture what happened and what is next, and carry unrevealed secrets forward, so the following prep starts halfway done.' },
     ],
     related: ['dm-screen', 'initiative-tracker', 'npc-tracker'],
   },
@@ -486,7 +486,7 @@ export const FEATURE_PAGES = [
       "If you run your games the Lazy GM way, you already know the point: prep what you will actually use, and no more. GM/OS turns that method into a guided flow. Start a session with Lazy RPG Prep, and the New Session dialog walks you through your characters, a strong start, potential scenes, secrets and clues, locations, NPCs, monsters and rewards, then saves all of it to the session so it is waiting on the Prep tab.",
     bullets: [
       { title: 'Eight guided steps', body: 'Characters, strong start, scenes, secrets and clues, locations, NPCs, monsters and rewards, each with a short hint on what to write and how much of it you need.' },
-      { title: 'Ten secrets, not a script', body: 'The secrets and clues step nudges you toward about ten short, abstract lines you can drop in wherever the party looks, instead of a plot you have to railroad.' },
+      { title: 'Ten secrets, not a script', body: 'The secrets and clues step nudges you toward about ten short, abstract lines you can drop in wherever the party looks, instead of a plot you have to railroad. Tick each one as it is revealed at the table.' },
       { title: 'Link what you already built', body: 'On the Prep tab, attach the NPCs, locations, creatures and threads from your world so their notes and stat blocks are one click away at the table.' },
       { title: 'Take it with you', body: 'Print a clean prep sheet, export your prep as a Markdown file, or paste prep in from Obsidian or other notes and let the section headers map to the right fields.' },
     ],
@@ -494,7 +494,7 @@ export const FEATURE_PAGES = [
       {
         title: 'What happens to the prep afterward',
         paragraphs: [
-          'The prep is not a throwaway checklist. It is attached to the session, so on the Run tab and in the GM Screen your strong start, linked NPCs, locations, encounters and notes sit beside the dice, the combat tracker and your session notes. After the game, the Debrief tab takes the summary and key events, and the primer you write becomes the recap for next time.',
+          'The prep is not a throwaway checklist. It is attached to the session, so on the Run tab and in the GM Screen your strong start, goals, scenes, secrets and clues, linked NPCs, locations, encounters and notes sit beside the dice, the combat tracker and your session notes. Tick secrets as the players find them and the count shows how many are still in play. After the game, the Debrief tab takes the summary and key events, which become the recap for next time, and lists the secrets nobody found so you can carry them to the next session.',
           'GM/OS also has a four-step Quick Wizard (goals, opening, scenes) and a blank manual session, for the weeks when even eight steps is too many.',
         ],
       },
@@ -517,13 +517,13 @@ export const FEATURE_PAGES = [
     slug: 'pathfinder-2e-campaign-manager',
     metaTitle: 'Pathfinder 2e Campaign Manager for GMs | GM/OS',
     metaDescription:
-      'A Pathfinder 2e campaign manager for the prep and the table: Pathfinder wording for characters (ancestry, class, background), linked NPCs, sessions, maps and a player view. Free to start.',
+      'A Pathfinder 2e campaign manager for the prep and the table: Pathfinder characters, creatures and conditions, the GM Core XP budget, linked NPCs, sessions, maps and a player view. Free to start.',
     h1: 'A Pathfinder 2e campaign manager for your world and your sessions',
     intro:
-      "Pick Pathfinder 2e when you create a campaign and GM/OS sets it up for it: character pages use Pathfinder's words (ancestry, class, background) and carry the six ability scores, and you get the same twelve linked entity types, session prep, relationship map, campaign and battle maps and player view every campaign has. It is a campaign manager and a place to run the table, not a rules engine.",
+      "Pick Pathfinder 2e when you create a campaign and GM/OS sets it up for it: character pages use Pathfinder's words (ancestry, class, background), creatures have a level, Perception and attribute modifiers, combat uses the Pathfinder conditions and Perception for initiative, and you get the same twelve linked entity types, session prep, relationship map, campaign and battle maps and player view every campaign has. It is a campaign manager and a place to run the table, not a rules engine.",
     bullets: [
       { title: 'Pathfinder wording', body: 'Player characters and NPCs use ancestry, class and background instead of race, class and background, and carry ability scores.' },
-      { title: 'Twelve linked entity types', body: 'NPCs, creatures, locations, factions, items, deities, events, lore, encounters, shops, threads and player characters, with @-mentions that link them.' },
+      { title: 'Combat that fits the game', body: 'Pathfinder 2e conditions with values (frightened 2), initiative rolled with Perception, the GM Core XP budget by party level and size, and 5/10 ft diagonals on the battle map ruler.' },
       { title: 'Prep, run and debrief', body: 'Guided session prep, a GM screen with dice, notes and a combat tracker, then a debrief that feeds the next session.' },
       { title: 'Ask D20 speaks Pathfinder', body: 'On GM/OS+, D20 is told to use Pathfinder 2e terms (creature level instead of CR, threat levels, the three-action economy, traits) when it suggests creatures or encounters.' },
     ],
@@ -531,7 +531,7 @@ export const FEATURE_PAGES = [
       {
         title: 'What it does not do for Pathfinder',
         paragraphs: [
-          'GM/OS does not ship Pathfinder rules content: the SRD and D&D Beyond importers are for D&D 5e only, so creatures and items are entered by hand. The combat tracker\'s condition list and the encounter balancer follow 5e conventions, so for Pathfinder treat them as a starting point and keep the real numbers in your notes.',
+          'GM/OS does not ship Pathfinder rules content: the SRD and D&D Beyond importers are for D&D 5e only, so creatures and items are entered by hand. It tracks the conditions and numbers you enter but does not apply their rules for you.',
           'If you want a different feel, a Custom / Other campaign has no ability scores or CR fields, and you can define your own entity types and fields.',
         ],
       },

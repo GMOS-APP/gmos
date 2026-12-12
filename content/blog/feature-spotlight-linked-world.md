@@ -84,13 +84,13 @@ In GM/OS every person, place and thread is an entry. D&D 5e, Pathfinder 2e and C
 
 ### Linking with @
 
-Type **@** and a few letters in a description, a session note, a quick note, campaign notes or the debrief, and pick the entry from the list. If it doesn't exist yet, choose **Create "…" as new entity** and GM/OS makes a new NPC with that name on the spot, so the dockmaster you invented mid-session gets an entry without you leaving the note. Links are stored by ID, so renaming an entry doesn't break them. Click a link to see the summary and key facts in a small card.
+Type **@** and a few letters in a description, a session note, a quick note, campaign notes or the debrief, and pick the entry from the list. If it doesn't exist yet, choose **Create "…" as new entity** and GM/OS makes a new NPC with that name on the spot (in Call of Cthulhu, Blades, Vampire and Daggerheart campaigns you pick which of the game's types), so the dockmaster you invented mid-session gets an entry without you leaving the note. Links are stored by ID, so renaming an entry doesn't break them. Click a link to see the summary and key facts in a small card.
 
 Two limits worth knowing. The Prep tab's notes boxes don't take **@**; attach entries there with each section's **+ Add** button instead. And GM/OS doesn't keep a "mentioned in" list on each entry, so it won't show you every session where Amanda came up. If you want that history, add it as a key fact ("Session 3: hired the party to find the maps"). Formal ties such as "employed by" or "owes" go on the [Relationship Map](/blog/feature-spotlight-relationship-map), and those do appear on both entries.
 
 ### Finding things
 
-Press ⌘K (Ctrl+K on Windows) and type. It searches entry names, summaries and tags, plus session titles, so a good summary and consistent tags pay off here. During a session, the GM Screen's **World** tab searches every entry and opens a quick view without leaving the screen. For new things mid-game, **Quick Capture** (the + button or Alt+N) saves a note to the open session (or to Campaign Notes), and typing **@** in it can create the entry on the spot.
+Press ⌘K (Ctrl+K on Windows) and type. It searches entry names, summaries and tags, plus session titles, so a good summary and consistent tags pay off here. The **World Entities** list filters by type and by **Status**, so you can list only what's still active when you prep. During a session, the GM Screen's **World** tab searches every entry and opens a quick view without leaving the screen. For new things mid-game, **Quick Capture** (the + button or Alt+N) saves a note to the open session (or to Campaign Notes), and typing **@** in it can create the entry on the spot.
 
 ### Your own entry types
 

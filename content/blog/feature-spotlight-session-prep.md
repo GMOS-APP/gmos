@@ -1,6 +1,6 @@
 ---
 title: "Feature Spotlight: Session Prep with the Lazy GM's Eight Steps"
-excerpt: "The Lazy GM's eight prep steps, what to write for each, a template to copy, and how GM/OS's Lazy RPG Prep handles them, including what it doesn't show."
+excerpt: "The Lazy GM's eight prep steps, what to write for each, a template to copy, and how GM/OS's Lazy RPG Prep carries them to the table."
 category: Feature Spotlight
 author: Trisden
 published_at: 2026-06-20T14:00:00Z
@@ -8,7 +8,7 @@ updated: true
 ---
 A fast, reliable way to prep a session is Michael E. Shea's eight-step checklist from *Return of the Lazy Dungeon Master*, also published free in the [Lazy GM's Resource Document](https://slyflourish.com/lazy_gm_resource_document.html) on Sly Flourish. You prep the things you'll actually reach for at the table, in short lists, and skip the rest.
 
-Here are the eight steps, what's worth writing for each, a template to copy, and how GM/OS turns them into a session (including the parts it doesn't show you at the table yet).
+Here are the eight steps, what's worth writing for each, a template to copy, and how GM/OS turns them into a session you can run from.
 
 ## The eight steps
 
@@ -76,15 +76,15 @@ For a broader look at this method next to others (full scripts, node-based desig
 - **Quick Wizard** is four steps: basics, goals, opening and scenes.
 - **Manual** opens a blank session.
 
-Either way you end up on the session's **Prep** tab, which has **Recap**, **Strong Start**, **Events**, **Locations**, **NPCs**, **Encounters** and **Creatures**, **Threads** and **Rewards**. Most sections have a notes box plus a **+ Add** button to attach entries from your campaign, so the creature's stat block or the NPC's key facts are one click away during play. The **Recap** fills in from the previous session's **Key Events** once you've debriefed it. You can **Print** a prep sheet, **Export Markdown**, or **Import Markdown** from Obsidian or other notes, where headings like `## Strong Start` and `## NPCs` land in the matching fields.
+Either way you end up on the session's **Prep** tab, which has **Recap**, **Goals**, **Strong Start**, **Scenes**, **Events**, **Locations**, **NPCs**, **Encounters** and **Creatures**, **Threads**, **Secrets & Clues** and **Rewards**. What you wrote in the wizard is there to edit. Most sections have a notes box plus a **+ Add** button to attach entries from your campaign, so the creature's stat block or the NPC's key facts are one click away during play. The **Recap** fills in from the previous session's **Key Events** once you've debriefed it, and it's marked as something players see. You can **Print** a prep sheet, **Export Markdown**, or **Import Markdown** from Obsidian or other notes, where headings like `## Strong Start` and `## NPCs` land in the matching fields. Goals, scenes and secrets are included in all three.
 
-When you press **Start Session**, the **GM Screen** shows that prep in its **Prep** tab: Previously, Strong Start, Events, Locations, NPCs, Encounters & Creatures, Threads and Rewards, with linked entries as chips you can click.
+When you press **Start Session**, the **GM Screen** shows that prep in its **Prep** tab: Previously, Strong Start, Goals, Scenes, Secrets & Clues, Events, Locations, NPCs, Encounters & Creatures, Threads and Rewards, with linked entries as chips you can click.
 
-### What isn't shown at the table
+### Secrets and goals at the table
 
-Be aware of this before you rely on it. The wizards save your **Scenes**, your **Secrets & Clues** and your **Goals** (the Characters step) with the session, but they don't appear on the Prep tab or the GM Screen, and they aren't in the printout or the Markdown export. You can't tick clues off during play.
+This is where the list earns its keep. Each secret is a row you tick when the players learn it, and the heading keeps count ("Secrets & Clues · 3 of 10 revealed"), so you can see at a glance which ones are still waiting for a place to land. **Goals** (from the Characters step) tick off the same way.
 
-Until that changes, the practical workaround is to put your secrets list in a field that does show up. The **Threads** notes box on the Prep tab is a natural home: paste the ten secrets there as a numbered list, and they'll be on the GM Screen when you need them. When one comes out, add a session note tagged **Clue** so you know it's been used.
+After the game, the **Debrief** tab lists the secrets nobody found, with **Carry to next session**. That's Shea's advice made mechanical: unused secrets roll forward, and next week's list starts with the ones still in play. If the next session doesn't exist yet, they're filled in when you create it.
 
 ### Ideas, if you want them
 

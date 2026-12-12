@@ -20,11 +20,11 @@ Whatever tool you use, the fix is the same idea: one entry per person, place and
 
 Every session in GM/OS has three tabs, and the taskbar shows which stage the campaign is in: **PREP**, **RUN** or **DEBRIEF**.
 
-- **Prep.** **New Session** offers three ways in: **Lazy RPG Prep**, which walks through Sly Flourish's eight steps; a four-step **Quick Wizard**; or **Manual**, a blank session. The **Prep** tab holds the recap, strong start, events, locations, NPCs, encounters and creatures, threads and rewards. It can print a prep sheet and import or export Markdown.
-- **Run.** **Start Session** opens the **GM Screen**: session notes on the left (tag them Clue, NPC, Combat and so on), your prep in the middle with a world search, and **Combat**, **Tools** and **Party** tabs on the right for initiative, dice and party HP.
-- **Debrief.** After the game: **Session Summary**, **Key Events**, the notes you took during play, and a **Next Session Primer**. The next session's recap is filled in from the key events, so next week's prep starts with last week's ending.
+- **Prep.** **New Session** offers three ways in: **Lazy RPG Prep**, which walks through Sly Flourish's eight steps; a four-step **Quick Wizard**; or **Manual**, a blank session. The **Prep** tab holds the recap, goals, strong start, scenes, events, locations, NPCs, encounters and creatures, threads, secrets and clues, and rewards. It can print a prep sheet and import or export Markdown.
+- **Run.** **Start Session** opens the **GM Screen**: session notes on the left (tag them Clue, NPC, Combat and so on), your prep in the middle (tick each secret as the players find it) with a world search, and **Combat**, **Tools** and **Party** tabs on the right for initiative, dice and party HP.
+- **Debrief.** After the game: **Session Summary**, **Key Events**, the notes you took during play, and a **Next Session Primer**. Secrets the players didn't find are listed with **Carry to next session**. The next session's recap is filled in from the key events, so next week's prep starts with last week's ending.
 
-One honest limit: the Lazy RPG Prep wizard saves your scenes and secrets and clues with the session, but they aren't shown on the GM Screen. If you rely on a secrets list at the table, keep it somewhere you'll see it. The [session prep spotlight](/blog/feature-spotlight-session-prep) has the details.
+The [session prep spotlight](/blog/feature-spotlight-session-prep) has the details.
 
 ## Your world as linked entries
 
@@ -36,13 +36,13 @@ If none of the built-in types fit, the **Entity Types** page lets you define you
 
 ## The Player View
 
-Each entry starts as **GM Only**. Set it to **Players Know** or **Players Suspect** and it appears on the **Player View**, a share link your players open in a browser with no account. They see revealed entries, the party, the next session date, the "Previously…" recap, a dice roller and the live battle map. They can also add to the shared **Party inventory** and **Party Notes**, so it isn't a read-only page. A fourth setting, **False Info**, marks something in your notes as untrue and is never shown to players.
+Each entry starts as **GM Only**. Set it to **Players Know** or **Players Suspect** and it appears on the **Player View**, a share link your players open in a browser with no account. They see revealed entries (the editor marks which fields they see with **Players see**), the party, the next session date, the "Previously…" recap, a dice roller and the live battle map. They can also add to the shared **Party inventory** and **Party Notes**, so it isn't a read-only page. A fourth setting, **False Info**, marks something in your notes as untrue and is never shown to players.
 
 ## Combat and the Battle Map
 
-There are two combat trackers, both for the GM only. The GM Screen's **Combat** tab takes PCs, NPCs and creatures, initiative you type in, HP, 5e conditions and a round counter. Encounter entries have an **Initiative Tracker** that rolls d20 plus Dex for PCs and creatures, and an **XP Budget Calculator** that uses the 2014 5e thresholds.
+There are two combat trackers, both for the GM only. The GM Screen's **Combat** tab takes PCs, NPCs and creatures, initiative you type in, HP, the system's conditions and a round counter. Encounter entries have an **Initiative Tracker** that rolls d20 plus Dex (d20 plus Perception in Pathfinder 2e) and keeps the fight if you reload, and an **XP Budget Calculator** for 5e (2014 or 2024 rules) and Pathfinder 2e.
 
-The **Battle Map** (labeled Alpha) is a shared board: an uploaded image or a Dyson Logos map, a grid, tokens with HP and condition markers, fog of war, a ruler, pings, a turn order and a lock. Players join from the Player View link and can move tokens unless you lock the board. It's the only turn order players see. It has no character sheets and no rules automation.
+The **Battle Map** (labeled Alpha) is a shared board: an uploaded image or a Dyson Logos map, a grid, tokens with HP and condition markers, fog of war, a ruler, pings, a turn order and a lock. Players join from the Player View link and can move tokens unless you lock the board; they see monster HP only if you turn it on. It's the only turn order players see. It has no character sheets and no rules automation.
 
 ## What "supported" means for each system
 
@@ -50,9 +50,9 @@ You pick a system when you create a campaign. Here's what that choice changes.
 
 | System | What you get | What you don't |
 |---|---|---|
-| D&D 5e | 5e stat blocks, CR and the XP Budget Calculator, **Import from Open5e** (SRD 5.1 monsters, magic items, spells), **Import from D&D Beyond** (public characters, one-time) | Live sync with D&D Beyond; 2024 encounter math |
-| Pathfinder 2e | Pathfinder wording on characters (ancestry, class, background), ability scores, the twelve built-in types | Any PF2e content, imports or conditions. The XP calculator still uses 5e math |
-| Call of Cthulhu 7e, Blades in the Dark, Vampire: The Masquerade V5, Daggerheart | Their own entry types (Investigators, Clues and Tomes; Scoundrels, Crews and Scores; Vampires, Coteries and Domains; Heroes, Adversaries and Environments) | Stat automation or rules content |
+| D&D 5e | 5e stat blocks, CR and the XP Budget Calculator (2014 or 2024 rules), **Import from Open5e** (SRD 5.1 monsters, magic items, spells), **Import from D&D Beyond** (public characters, one-time) | Live sync with D&D Beyond |
+| Pathfinder 2e | Pathfinder wording on characters (ancestry, class, background), creatures with Level, Perception and attribute modifiers, PF2e conditions with values, d20 + Perception initiative, the PF2e XP budget, the twelve built-in types | Any PF2e content or imports: no monster library, no character import |
+| Call of Cthulhu 7e, Blades in the Dark, Vampire: The Masquerade V5, Daggerheart | Their own entry types (Investigators, Clues and Tomes; Scoundrels, Crews and Scores; Vampires, Coteries and Domains; Heroes, Adversaries and Environments) | Stat automation, rules content, built-in conditions or an encounter calculator |
 | Custom / Other | A lean starter set of types and your own custom types | Ability scores, CR or anything system-specific |
 
 Everything else (sessions, notes, maps, the Player View) works the same in every system. If you run Pathfinder, you'll be typing creatures in yourself.

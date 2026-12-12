@@ -123,6 +123,6 @@ Playing over the break changes a few things:
 
 ## Doing this in GM/OS
 
-A one-shot works as a single session. The **Quick Wizard** (in **New Session**) has four short steps: Basics, Goals, Opening (your strong start) and Scenes. The strong start shows on the **Prep** tab and on the **GM Screen** during play. Scenes and goals from the wizard are saved but aren't shown at the table yet, so put your scene list and checkpoints in the **Events** notes on the **Prep** tab, which the GM Screen does show.
+A one-shot works as a single session. The **Quick Wizard** (in **New Session**) has four short steps: Basics, Goals, Opening (your strong start) and Scenes. The strong start, scenes and goals show on the **Prep** tab and on the **GM Screen** during play, and you can tick goals off as the players reach them. That makes the goals step a good place for your checkpoints.
 
 Two other tools earn their place in a one-shot. **Random Tables** hold your own lists (names, complications, loot), rolled from the tray's **Tables** tool when a player asks the innkeeper's name. The **Battle Map** (labeled Alpha) is enough for one finale map: upload an image or browse Dyson Logos maps, drop tokens for the pregens and monsters, and players see it live on their own screens through the **Player View** link. It isn't a full VTT, so there are no character sheets or rules automation on it. [The battle map post](/blog/feature-spotlight-live-battle-map) has the details, and the [random tables page](/features/random-tables) shows how tables work.

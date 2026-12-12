@@ -72,9 +72,9 @@ The Dyson Logos maps are by the cartographer Dyson Logos, offered under his comm
 
 - Click a token to rename it, resize it (S, M, L, H), recolor it, set **HP** and a max, and add condition markers such as Prone, Poisoned, Restrained, Frightened, Unconscious or Dead.
 - **Fog on** covers the map. The **Reveal** tool uncovers it as you drag (hold Alt, or drag with the right mouse button, to hide it again), and **Reveal all** and **Hide all** do the whole board. On your screen fog is a dim overlay; for players it's solid, and tokens under it are hidden.
-- The **Ruler** measures in squares and feet, 5 feet per square.
+- The **Ruler** counts squares and feet. The **Diagonals** button sets the rule: 5 ft each, or alternating 5/10 ft (the default in Pathfinder 2e campaigns). Players can measure too, unless the board is locked.
 - Double-click the map to **ping** a spot. Players can ping too.
-- **Turn order** puts a strip of tokens above the board with the current one highlighted and a round counter. Players see the same strip.
+- **Turn order** puts a strip of tokens above the board with the current one highlighted and a round counter. Players see the same strip. Every token joins, sorted by the initiative number you can set on each one; **Edit order** reorders by hand or drops someone, and tokens added mid-fight join the end.
 - **Lock board** stops players from moving tokens.
 
 Everything is live: a token you drag moves on every player's screen as you drag it.
@@ -84,9 +84,8 @@ Everything is live: a token you drag moves on every player's screen as you drag 
 Some honest limits, so they don't surprise you mid-fight:
 
 - **It's not a full VTT.** No character sheets, no dice built into the map, no rules automation, no dynamic lighting or walls, no spell templates. If you want those, run Foundry VTT or Roll20 and keep GM/OS open for your notes and prep.
-- **Players see token HP as a bar.** If you'd rather keep a monster's health secret, leave HP off its token and track it in your combat tracker.
-- **The turn order follows the order tokens were added**, not anyone's initiative roll, and it can't be reordered yet. Plain **+ Token** markers are left out when there are character tokens, and so are tokens added after you start it (press **End** and start again to include them). You can click any token in the strip to make it the active one. Add tokens in initiative order if you want the strip to match.
-- **The ruler measures a straight line**, and it's on your screen only. It won't match a count-every-diagonal-as-5-feet rule exactly near 45 degrees, so count squares when it matters.
+- **Players see HP bars on PC tokens only.** Monster and NPC health stays hidden unless you turn on **Show monster HP to players**.
+- **The turn order doesn't read your trackers.** Initiative numbers on tokens are typed on the map, so roll in one place and copy the numbers over (or just reorder the strip by hand).
 - **Unlocked means anyone can move anything.** Players can drag any token, not just their own, until you lock the board.
 
 ### Where it fits with combat tracking

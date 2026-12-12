@@ -62,11 +62,11 @@ GM/OS has two combat trackers, for different moments. Neither is shown to player
 |---|---|---|
 | Where | The GM Screen, right column, while a session is running | Any **Encounter** entry's page |
 | Adding combatants | Search your PCs, NPCs and creatures, or type a name | Pick from **PCs**, **NPCs** or **Creatures** tabs, or **+ Add manually** |
-| Initiative | Typed in; click a number to change it | Rolls d20 + Dex from the stat block; **reroll** before the fight starts |
+| Initiative | Typed in; click a number to change it | Rolls d20 + Dex from the stat block (d20 + Perception in Pathfinder 2e); **reroll** before the fight starts |
 | HP | Plus and minus buttons or type the value; PCs show as "PC" | Type an amount, then damage or heal; shows AC |
-| Conditions | The 5e conditions, added and removed per combatant | The 5e conditions |
+| Conditions | The campaign's conditions (5e, or Pathfinder 2e with values like Frightened 2), added and removed per combatant | The same list |
 | Turns | Next and previous turn, round counter, **Reset combat** | **Start Combat**, **Next Turn**, round counter, **Reset** |
-| Saved? | Yes, on that device, if you minimize or reload | No; reloading the page clears it |
+| Saved? | Yes, on that device, if you minimize or reload | Yes, per encounter on that device; **Clear all** starts over |
 
 ### The Combat tab, for live play
 
@@ -76,17 +76,17 @@ PCs show as "PC" instead of an HP bar, on purpose: party hit points live on the 
 
 ### The Initiative Tracker, for planning a fight
 
-An **Encounter** entry is where you plan a set piece: enemies, terrain, tactics, read-aloud text and treasure. Its **Initiative Tracker** pulls from your entries and rolls d20 plus Dex for PCs and for creatures whose ability scores are filled in (Open5e and D&D Beyond imports included), and reads their HP and AC from the entry. NPC entries have no ability scores, so an NPC rolls a plain d20 unless its description includes something like "DEX 14". Rows are labeled and colored by type (PC, NPC, Creature), and a creature at 0 HP is struck through.
+An **Encounter** entry is where you plan a set piece: enemies, terrain, tactics, read-aloud text and treasure. Its **Initiative Tracker** pulls from your entries and rolls d20 plus Dex for PCs and for creatures whose ability scores are filled in (Open5e and D&D Beyond imports included), and reads their HP and AC from the entry. NPC entries have no ability scores, so an NPC rolls a plain d20 unless its description includes something like "DEX 14". In a Pathfinder 2e campaign it rolls d20 plus Perception instead, and you can type a PC's Perception on its row if the entry doesn't store it. Rows are labeled and colored by type (PC, NPC, Creature), and a creature at 0 HP is struck through.
 
-One honest limit: it isn't saved, so for a fight that spans a break, use the Combat tab instead. And if your players roll their own initiative, add them with **+ Add manually** and type the roll, or nudge a rolled number with the arrows beside it.
+The fight is saved per encounter on that device, so a reload or a break doesn't lose it. If your players roll their own initiative, add them with **+ Add manually** and type the roll, or nudge a rolled number with the arrows beside it.
 
 ### The XP Budget Calculator
 
-In D&D 5e campaigns, Encounter entries also have an **XP Budget Calculator**: set party size and average level, add monsters by CR, and it shows Easy, Medium, Hard and Deadly thresholds, the encounter multiplier and a difficulty rating. It uses the 2014 *Dungeon Master's Guide* math. The 2024 *Dungeon Master's Guide* uses different budgets and drops the multiplier, so if you run 2024 rules, treat the result as a rough guide. It's also shown in Pathfinder 2e campaigns, where it's still 5e math and doesn't match PF2e's encounter budget, so ignore it there.
+Encounter entries also have an **XP Budget Calculator**. In D&D 5e you describe the party (a mixed-level group is fine), add monsters by CR, and pick **2014 rules** (Easy to Deadly thresholds, the encounter multiplier and the party-size shift) or **2024 rules** (Low, Moderate and High budgets, no multiplier). In Pathfinder 2e it uses the *GM Core* budget by party level and size, from Trivial to Extreme. Each encounter remembers its settings. Other systems don't show it.
 
 ### What players see
 
-The only live turn order players see is on the **Battle Map**. Press **Turn order** there and a strip of tokens appears for you and your players, with the current one highlighted and a round counter. It follows the order you added tokens to the board, not the initiative in your trackers, so you'll run both: the tracker for numbers and HP, the map strip so players know who's up. The [Battle Map spotlight](/blog/feature-spotlight-live-battle-map) covers it.
+The only live turn order players see is on the **Battle Map**. Press **Turn order** there and a strip of tokens appears for you and your players, with the current one highlighted and a round counter. Give each token an initiative number and the strip sorts by it; **Edit order** lets you reorder by hand. It doesn't read your trackers, so you'll run both: the tracker for numbers and HP, the map strip so players know who's up. The [Battle Map spotlight](/blog/feature-spotlight-live-battle-map) covers it.
 
 ## A quick checklist
 

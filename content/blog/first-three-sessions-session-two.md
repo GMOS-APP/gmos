@@ -106,7 +106,7 @@ That's about thirty minutes of work, and nearly all of it was decided by what th
 
 ## Using your debrief notes
 
-Whatever you keep notes in, the habit is the same: one place for what happened, and next session's prep starts from it. GM/OS builds this in. The session's **Debrief** tab has a **Session Summary**, **Key Events** and a **Next Session Primer**, and when you create session two its **Recap** is filled in from session one's key events, so the recap is already written before you start prepping.
+Whatever you keep notes in, the habit is the same: one place for what happened, and next session's prep starts from it. GM/OS builds this in. The session's **Debrief** tab has a **Session Summary**, **Key Events** and a **Next Session Primer**, and when you create session two its **Recap** is filled in from session one's key events, so the recap is already written before you start prepping. Players see that Recap on their share link as "Previously…", so trim anything the characters didn't learn.
 
 Session three is where setups pay off and the players start steering: [Part 3](/blog/first-three-sessions-session-three).
 

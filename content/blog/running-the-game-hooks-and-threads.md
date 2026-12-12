@@ -97,7 +97,7 @@ The threads you didn't use aren't wasted. Drop one sentence from each into the f
 
 The **Thread** entry type is built for this. It has **Urgency** (Low to Critical), **Session Introduced**, and fields for **Current Situation & Stakes**, **Key NPCs Involved**, **Potential Outcomes** and **Clues & Breadcrumbs**. Set its status to resolved when it's done, and pick the threads in play each week in the **Threads** section of a session's **Prep** tab.
 
-One thing to know: if you set a thread to **Players Know**, the Player View shows its situation and key figures. Keep the secret parts in Potential Outcomes or Clues & Breadcrumbs, which stay with you.
+One thing to know: if you set a thread to **Players Know**, the Player View shows its situation and key figures (the editor marks both fields **Players see**). Keep the secret parts in Potential Outcomes or Clues & Breadcrumbs, which stay with you.
 
 ## What you have now
 
