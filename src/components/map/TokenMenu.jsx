@@ -86,6 +86,17 @@ export default function TokenMenu({ token, onChange, onRemove, onClose }) {
           />
         </div>
 
+        {/* Initiative (sorts the turn order) */}
+        <label className="flex items-center gap-1 text-xs text-zinc-600 dark:text-zinc-400">
+          Init
+          <input
+            type="number" value={token.initiative ?? ''}
+            onChange={(e) => onChange({ initiative: e.target.value === '' ? null : Number(e.target.value) })}
+            placeholder="–"
+            className="w-14 text-center text-sm rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-1 py-1"
+          />
+        </label>
+
         <div className="ml-auto flex items-center gap-1">
           <button onClick={onRemove} title="Remove token"
             className="inline-flex items-center gap-1 text-xs px-2 py-1 rounded-md border border-red-500/40 text-red-600 dark:text-red-400 hover:bg-red-500/10">

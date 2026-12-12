@@ -10,6 +10,7 @@ import EntityCard from '@/components/entity/EntityCard';
 import QueryError from '@/components/common/QueryError';
 import EmptyState from '@/components/common/EmptyState';
 import { useCampaignEntityTypes } from '@/lib/entityTypes';
+import { ENTITY_STATUSES, filterByStatus } from '@/lib/entityFilters';
 
 export default function EntityBrowser() {
   const location = useLocation();
@@ -22,6 +23,7 @@ export default function EntityBrowser() {
 
   const [searchQuery, setSearchQuery] = useState('');
   const [typeFilter, setTypeFilter] = useState(initialType);
+  const [statusFilter, setStatusFilter] = useState('');
 
   // Sync typeFilter when URL changes (sidebar navigation)
   useEffect(() => {
@@ -38,13 +40,14 @@ export default function EntityBrowser() {
     enabled: !!campaignId,
   });
 
+  const byStatus = filterByStatus(entities, statusFilter);
   const filtered = searchQuery
-    ? entities.filter((e) =>
+    ? byStatus.filter((e) =>
         e.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
         e.summary?.toLowerCase().includes(searchQuery.toLowerCase()) ||
         e.tags?.some((t) => t.toLowerCase().includes(searchQuery.toLowerCase()))
       )
-    : entities;
+    : byStatus;
 
   const addHref = createPageUrl('EntityDetail') + `?campaign_id=${campaignId}&new=true${typeFilter ? `&type=${typeFilter}` : ''}`;
 
@@ -80,6 +83,18 @@ export default function EntityBrowser() {
             className="pl-9 dark:bg-zinc-900 dark:border-zinc-800 dark:text-zinc-200 dark:placeholder:text-zinc-600 bg-zinc-100 border-zinc-300 text-zinc-900 placeholder:text-zinc-500"
           />
         </div>
+        <div className="flex items-center gap-2">
+          <label htmlFor="entity-status-filter" className="text-xs dark:text-zinc-400 text-zinc-600">Status</label>
+          <select
+            id="entity-status-filter"
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className="text-sm rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 px-2 py-1.5 capitalize"
+          >
+            <option value="">All</option>
+            {ENTITY_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+          </select>
+        </div>
         <div className="flex gap-1 overflow-x-auto pb-1 scrollbar-none">
           {entityTypes.map((t) => (
             <button
@@ -104,9 +119,9 @@ export default function EntityBrowser() {
           ))}
         </div>
       ) : filtered.length === 0 ? (
-        searchQuery ? (
+        searchQuery || statusFilter ? (
           <div className="text-center py-20 dark:text-zinc-600 text-zinc-500">
-            <p className="text-sm">No entities match your search.</p>
+            <p className="text-sm">No entities match your {searchQuery ? 'search' : 'filter'}.</p>
           </div>
         ) : (
           <EmptyState kind={typeFilter} label={types.find((t) => t.key === typeFilter)?.label}>

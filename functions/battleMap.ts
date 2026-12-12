@@ -19,10 +19,28 @@ const pct = (v: unknown) => Math.max(0, Math.min(100, Number(v)));
 
 // What players are allowed to see of a map. Fog is needed client-side to render
 // the overlay + hide fogged tokens; turn powers the read-only turn strip.
-const project = (m: Record<string, unknown>) => ({
-  id: m.id, name: m.name, image_url: m.image_url, grid_cols: m.grid_cols,
-  locked: m.locked, tokens: m.tokens || [], fog: m.fog || null, turn: m.turn || null,
-});
+// Monster/NPC hit points stay with the GM unless the board setting
+// `fog.show_monster_hp` is on (mirrors tokensForPlayers() in src/lib/battleMap.js).
+// PC tokens (kind 'pc') always keep their HP.
+const forPlayers = (tokens: unknown, showMonsterHp: boolean) => {
+  const list = Array.isArray(tokens) ? tokens : [];
+  if (showMonsterHp) return list;
+  return list.map((t: Record<string, unknown>) => {
+    if (!t || t.kind === 'pc') return t;
+    const { hp: _hp, maxHp: _maxHp, ...rest } = t;
+    return rest;
+  });
+};
+const project = (m: Record<string, unknown>, system?: string) => {
+  let fog = (m.fog || null) as Record<string, unknown> | null;
+  // Ruler diagonals default by system (PF2e alternates 5/10 ft) unless the GM chose.
+  if (system === 'pf2e' && !(fog && fog.ruler_rule)) fog = { enabled: false, revealed: [], ...(fog || {}), ruler_rule: '5-10' };
+  return {
+    id: m.id, name: m.name, image_url: m.image_url, grid_cols: m.grid_cols,
+    locked: m.locked, tokens: forPlayers(m.tokens, fog?.show_monster_hp === true),
+    fog, turn: m.turn || null,
+  };
+};
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
@@ -33,10 +51,11 @@ Deno.serve(async (req) => {
 
     const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
     const { data: camps } = await admin
-      .from('campaigns').select('id')
+      .from('campaigns').select('id, system')
       .eq('player_share_token', token).eq('is_shared', true).limit(1);
     if (!camps || camps.length === 0) return json({ error: 'Not found' }, 404);
     const campaignId = camps[0].id;
+    const system = camps[0].system as string | undefined;
     const action = body?.action || 'get';
 
     if (action === 'get') {
@@ -45,7 +64,7 @@ Deno.serve(async (req) => {
         .select('id, name, image_url, grid_cols, locked, tokens, fog, turn')
         .eq('campaign_id', campaignId).eq('active', true)
         .order('updated_date', { ascending: false }).limit(1);
-      return json({ map: maps && maps.length ? project(maps[0]) : null });
+      return json({ map: maps && maps.length ? project(maps[0], system) : null });
     }
 
     if (action === 'move') {
