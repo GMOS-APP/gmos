@@ -219,7 +219,7 @@ ${text}` : text }))}
           title="Threads"
           icon={GitBranch}
           color="purple"
-          entityType="lore"
+          entityType="thread"
           linkedIds={formData.thread_ids || []}
           setLinkedIds={setIds('thread_ids')}
           entities={entities}
