@@ -864,7 +864,7 @@ function EntityDetailInner() {
         {form.entity_type === 'encounter' && (
           <div>
             <label className="text-xs dark:text-zinc-500 text-zinc-600 uppercase tracking-widest font-semibold mb-3 block">Initiative Tracker</label>
-            <InitiativeTracker campaignId={form.campaign_id} />
+            <InitiativeTracker key={entityId || 'new'} campaignId={form.campaign_id} encounterId={isNew ? undefined : entityId} />
           </div>
         )}
 

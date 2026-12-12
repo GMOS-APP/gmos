@@ -5,6 +5,7 @@ import { Plus, Minus, X, ChevronDown, ChevronRight, Heart, Zap, Eye } from 'luci
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
+import { applyShortRest, applyLongRest } from '@/lib/rest';
 
 // Initialize resource state for a character from their entity data
 function initCharacter(pc) {
@@ -37,7 +38,10 @@ function Counter({ counter, onChange, onRemove }) {
 
   return (
     <div className="flex items-center gap-2">
-      <span className="text-xs dark:text-zinc-400 text-zinc-600 flex-1 truncate">{counter.name}</span>
+      <span className="text-xs dark:text-zinc-400 text-zinc-600 flex-1 truncate">
+        {counter.name}
+        {counter.rest === 'short' && <span className="ml-1 text-[10px] dark:text-zinc-400 text-zinc-600">(short rest)</span>}
+      </span>
       <div className="flex items-center gap-1">
         <button
           onClick={() => onChange({ ...counter, used: clamp(used + 1, 0, max) })}
@@ -71,6 +75,7 @@ function CharacterPanel({ char, entity, onChange }) {
   const [addingCounter, setAddingCounter] = useState(false);
   const [newName, setNewName] = useState('');
   const [newMax, setNewMax] = useState('');
+  const [newRest, setNewRest] = useState('long');
 
   const handleHpChange = (delta) => {
     onChange({ ...char, hp: { ...char.hp, current: clamp(char.hp.current + delta, 0, char.hp.max) } });
@@ -94,8 +99,8 @@ function CharacterPanel({ char, entity, onChange }) {
   const addCounter = () => {
     if (!newName.trim()) return;
     const max = parseInt(newMax) || 1;
-    onChange({ ...char, counters: [...(char.counters || []), { name: newName.trim(), used: 0, max }] });
-    setNewName(''); setNewMax(''); setAddingCounter(false);
+    onChange({ ...char, counters: [...(char.counters || []), { name: newName.trim(), used: 0, max, rest: newRest }] });
+    setNewName(''); setNewMax(''); setNewRest('long'); setAddingCounter(false);
   };
 
   const hpPct = char.hp.max > 0 ? char.hp.current / char.hp.max : 0;
@@ -211,6 +216,15 @@ function CharacterPanel({ char, entity, onChange }) {
                 className="w-14 h-7 text-xs dark:bg-zinc-800 dark:border-zinc-700"
                 onKeyDown={e => e.key === 'Enter' && addCounter()}
               />
+              <select
+                value={newRest}
+                onChange={e => setNewRest(e.target.value)}
+                aria-label="Resets on"
+                className="h-7 text-xs rounded-md border dark:bg-zinc-800 dark:border-zinc-700 dark:text-zinc-300 bg-white border-zinc-300 text-zinc-700 px-1"
+              >
+                <option value="long">Long rest</option>
+                <option value="short">Short rest</option>
+              </select>
               <button onClick={addCounter} className="text-xs text-amber-500 hover:text-amber-400 font-medium px-1">Add</button>
               <button onClick={() => { setAddingCounter(false); setNewName(''); setNewMax(''); }} className="text-xs dark:text-zinc-500 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 px-1">Cancel</button>
             </div>
@@ -265,12 +279,11 @@ export default function ResourceTracker({ session, entities }) {
     }, 800);
   };
 
-  const handleShortRest = () => {
+  // Short rest: HP stays as it is (5e: HP comes back from spending Hit Dice); only
+  // short-rest counters reset. Long rest: all HP and every counter.
+  const applyRest = (fn) => {
     setState(prev => {
-      const next = { ...prev };
-      Object.keys(next).forEach(id => {
-        next[id] = { ...next[id], hp: { ...next[id].hp, current: next[id].hp.max } };
-      });
+      const next = fn(prev);
       clearTimeout(saveTimer.current);
       saveTimer.current = setTimeout(() => {
         if (session?.id) saveMutation.mutate(next);
@@ -278,24 +291,8 @@ export default function ResourceTracker({ session, entities }) {
       return next;
     });
   };
-
-  const handleLongRest = () => {
-    setState(prev => {
-      const next = { ...prev };
-      Object.keys(next).forEach(id => {
-        next[id] = {
-          ...next[id],
-          hp: { ...next[id].hp, current: next[id].hp.max },
-          counters: (next[id].counters || []).map(c => ({ ...c, used: 0 })),
-        };
-      });
-      clearTimeout(saveTimer.current);
-      saveTimer.current = setTimeout(() => {
-        if (session?.id) saveMutation.mutate(next);
-      }, 800);
-      return next;
-    });
-  };
+  const handleShortRest = () => applyRest(applyShortRest);
+  const handleLongRest = () => applyRest(applyLongRest);
 
   if (playerCharacters.length === 0) {
     return (
@@ -311,10 +308,12 @@ export default function ResourceTracker({ session, entities }) {
         <span className="text-xs font-semibold uppercase tracking-wider dark:text-zinc-500 text-zinc-400">Party Resources</span>
         <div className="flex gap-1.5">
           <Button size="sm" variant="outline" onClick={handleShortRest}
+            title="Resets short-rest counters. Hit points are not restored."
             className="h-6 text-[10px] px-2 dark:border-zinc-700 dark:text-zinc-400">
             Short Rest
           </Button>
           <Button size="sm" variant="outline" onClick={handleLongRest}
+            title="Restores all hit points and every counter."
             className="h-6 text-[10px] px-2 dark:border-zinc-700 dark:text-zinc-400">
             Long Rest
           </Button>

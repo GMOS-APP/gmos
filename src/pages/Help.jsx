@@ -375,9 +375,11 @@ const SECTIONS = [
           { type: 'list', items: [
             'Add combatants by searching your entities (name and HP auto-fill) or by typing them manually.',
             'Set initiative; combatants sort highest-first and the active one is highlighted.',
-            'Track HP with +/- and watch the color-coded bar; apply and clear 5e conditions per combatant.',
+            'Track HP with +/- and watch the color-coded bar; apply and clear conditions per combatant. The list follows the campaign\'s system (5e conditions, or the Pathfinder 2e conditions, where Frightened, Stunned and the like carry a number you raise or lower). You can also type your own.',
             'Next Turn advances the order and counts rounds; Reset Combat clears it. Combat state is saved, so minimising or reloading keeps it.',
           ] },
+          { type: 'p', text: 'On an Encounter page, the Initiative Tracker rolls d20 plus Dexterity for 5e, or d20 plus Perception for Pathfinder 2e (type a PC\'s Perception on its row if it isn\'t stored). Each encounter remembers its fight when you reload; Clear all wipes it. The XP Budget Calculator on the same page supports the 2014 and 2024 5e rules, a party of mixed levels, and the Pathfinder 2e budget by party level.' },
+          { type: 'p', text: 'In the Party tab, Short Rest only resets counters you marked as short-rest (it doesn\'t restore hit points, since 5e hit points come back from spending Hit Dice). Long Rest restores all hit points and every counter.' },
         ],
       },
     ],

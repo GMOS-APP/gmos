@@ -1,11 +1,14 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { WorldEntity } from '@/api/entities';
 import { Plus, Trash2, ChevronUp, ChevronDown, SkipForward, RotateCcw, Swords, Shield, User, Minus, Dice5, Search, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { dexMod, maxHp, armorClass } from '@/lib/combatStats';
+import { initiativeMod, maxHp, armorClass, signed, COMBATANT_TYPES } from '@/lib/combatStats';
+import { useCampaign } from '@/lib/CampaignContext';
+import { conditionList, conditionName, parseCondition, addCondition, stepCondition } from '@/lib/conditions';
+import { loadInitiativeState, saveInitiativeState, clearInitiativeState } from '@/lib/initiativeStorage';
 
 const TYPE_COLORS = {
   player_character: 'border-blue-500/50 bg-blue-500/5',
@@ -29,7 +32,6 @@ const TYPE_LABEL = {
 };
 
 // Stats come from combatStats (PCs store numbers, creatures store text); unknown HP/AC default to 10.
-const getDexMod = (entity) => dexMod(entity);
 const getMaxHp = (entity) => maxHp(entity) ?? 10;
 const getAc = (entity) => armorClass(entity) ?? 10;
 
@@ -80,27 +82,42 @@ function HpControl({ current, max, onChange }) {
 }
 
 // ── Condition Picker ──────────────────────────────────────────────────────────
-const CONDITIONS = ['Blinded', 'Charmed', 'Frightened', 'Grappled', 'Incapacitated', 'Invisible', 'Paralyzed', 'Petrified', 'Poisoned', 'Prone', 'Restrained', 'Stunned', 'Unconscious'];
-
-function ConditionPicker({ conditions, onChange }) {
+// The preset list depends on the campaign's system (src/lib/conditions.js); valued
+// conditions (PF2e Frightened 2) start at 1 and are adjusted on the chip.
+function ConditionPicker({ conditions, onChange, system }) {
   const [open, setOpen] = useState(false);
+  const [custom, setCustom] = useState('');
+  const applied = conditions.map((c) => conditionName(c).toLowerCase());
+  const submitCustom = () => {
+    if (!custom.trim()) return;
+    onChange(addCondition(conditions, system, custom));
+    setCustom('');
+  };
   return (
     <div className="relative">
-      <button onClick={() => setOpen(!open)} className="text-[10px] text-zinc-600 hover:text-zinc-400 border border-zinc-800 hover:border-zinc-700 rounded px-1.5 py-0.5 transition-colors">
+      <button onClick={() => setOpen(!open)} aria-expanded={open} className="text-[10px] text-zinc-600 hover:text-zinc-400 border border-zinc-800 hover:border-zinc-700 rounded px-1.5 py-0.5 transition-colors">
         + condition
       </button>
       {open && (
-        <div className="absolute left-0 top-full mt-1 z-50 bg-zinc-900 border border-zinc-700 rounded-lg p-2 grid grid-cols-2 gap-1 w-52 max-w-[calc(100vw-1rem)] shadow-xl">
-          {CONDITIONS.map((c) => {
-            const active = conditions.includes(c);
-            return (
-              <button key={c} onClick={() => onChange(active ? conditions.filter((x) => x !== c) : [...conditions, c])}
-                className={`text-[10px] px-2 py-1 rounded text-left transition-colors ${active ? 'bg-red-500/20 text-red-400 border border-red-500/30' : 'text-zinc-400 hover:bg-zinc-800'}`}>
-                {c}
-              </button>
-            );
-          })}
-          <button onClick={() => setOpen(false)} className="col-span-2 text-[10px] text-zinc-600 hover:text-zinc-400 mt-1 pt-1 border-t border-zinc-800">Close</button>
+        <div className="absolute left-0 top-full mt-1 z-50 bg-zinc-900 border border-zinc-700 rounded-lg p-2 w-56 max-w-[calc(100vw-1rem)] shadow-xl">
+          <div className="grid grid-cols-2 gap-1 max-h-56 overflow-y-auto">
+            {conditionList(system).map((c) => {
+              const active = applied.includes(c.toLowerCase());
+              return (
+                <button key={c} onClick={() => onChange(active ? conditions.filter((x) => conditionName(x).toLowerCase() !== c.toLowerCase()) : addCondition(conditions, system, c))}
+                  aria-pressed={active}
+                  className={`text-[10px] px-2 py-1 rounded text-left transition-colors ${active ? 'bg-red-500/20 text-red-400 border border-red-500/30' : 'text-zinc-400 hover:bg-zinc-800'}`}>
+                  {c}
+                </button>
+              );
+            })}
+          </div>
+          <div className="flex gap-1 mt-2 pt-2 border-t border-zinc-800">
+            <Input value={custom} onChange={(e) => setCustom(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') submitCustom(); }}
+              placeholder="Custom…" aria-label="Custom condition" className="h-6 text-[10px] px-1.5 bg-zinc-900 border-zinc-700 text-zinc-200" />
+            <button onClick={submitCustom} disabled={!custom.trim()} className="text-[10px] text-amber-400 disabled:opacity-40 px-1">Add</button>
+          </div>
+          <button onClick={() => setOpen(false)} className="w-full text-[10px] text-zinc-600 hover:text-zinc-400 mt-1 pt-1 border-t border-zinc-800">Close</button>
         </div>
       )}
     </div>
@@ -108,7 +125,7 @@ function ConditionPicker({ conditions, onChange }) {
 }
 
 // ── Entity Picker Panel ──────────────────────────────────────────────────────────
-function EntityPicker({ campaignEntities, alreadyAdded, onPick, onManual, onClose }) {
+function EntityPicker({ campaignEntities, alreadyAdded, onPick, onManual, onClose, system }) {
   const [search, setSearch] = useState('');
   const [tab, setTab] = useState('player_character');
 
@@ -120,7 +137,7 @@ function EntityPicker({ campaignEntities, alreadyAdded, onPick, onManual, onClos
     <div className="rounded-lg border border-zinc-700 bg-zinc-900/80 p-3 space-y-2">
       {/* Tabs */}
       <div className="grid grid-cols-3 gap-1">
-        {['player_character', 'npc', 'creature'].map((t) => (
+        {COMBATANT_TYPES.map((t) => (
           <button key={t} type="button" onClick={() => setTab(t)}
             className={`text-xs py-1 rounded border transition-colors ${tab === t ? `${TYPE_COLORS[t]} ${TYPE_BADGE[t]}` : 'border-zinc-700 text-zinc-500 hover:border-zinc-600'}`}>
             {TYPE_LABEL[t]}s
@@ -140,7 +157,7 @@ function EntityPicker({ campaignEntities, alreadyAdded, onPick, onManual, onClos
           <p className="text-xs text-zinc-600 text-center py-3">No {TYPE_LABEL[tab]}s found in this campaign.</p>
         ) : (
           filtered.map((entity) => {
-            const dexMod = getDexMod(entity);
+            const init = initiativeMod(entity, system);
             const hp = getMaxHp(entity);
             const ac = getAc(entity);
             return (
@@ -153,7 +170,7 @@ function EntityPicker({ campaignEntities, alreadyAdded, onPick, onManual, onClos
                 <div className="flex items-center gap-2 flex-shrink-0 ml-2">
                   <span className="text-[10px] text-zinc-600">HP {hp}</span>
                   <span className="text-[10px] text-zinc-600">AC {ac}</span>
-                  <span className="text-[10px] text-zinc-500">DEX {dexMod >= 0 ? '+' : ''}{dexMod}</span>
+                  <span className="text-[10px] text-zinc-500">{init.known ? `${init.label === 'Perception' ? 'Perc' : init.label} ${signed(init.mod)}` : `${init.label === 'Perception' ? 'Perc' : init.label} ?`}</span>
                   <span className="text-[10px] bg-amber-500/10 text-amber-400 border border-amber-500/20 rounded px-1.5 py-0.5 opacity-0 group-hover:opacity-100">Add</span>
                 </div>
               </button>
@@ -232,28 +249,37 @@ function ManualForm({ onAdd, onCancel }) {
 }
 
 // ── Main Component ──────────────────────────────────────────────────────────
-export default function InitiativeTracker({ campaignId }) {
-  const [combatants, setCombatants] = useState([]);
-  const [currentTurn, setCurrentTurn] = useState(0);
-  const [round, setRound] = useState(1);
+export default function InitiativeTracker({ campaignId, encounterId }) {
+  const { system } = useCampaign();
+  const initLabel = system.initiativeStat === 'perception' ? 'Perception' : 'DEX';
+  // The fight is kept in localStorage per encounter, so a reload doesn't lose it.
+  const [saved] = useState(() => loadInitiativeState(encounterId));
+  const [combatants, setCombatants] = useState(saved.combatants);
+  const [currentTurn, setCurrentTurn] = useState(saved.currentTurn);
+  const [round, setRound] = useState(saved.round);
   const [addMode, setAddMode] = useState(null); // null | 'picker' | 'manual'
-  const [combatStarted, setCombatStarted] = useState(false);
-  const [lastRolls, setLastRolls] = useState({}); // id -> {roll, mod}
+  const [combatStarted, setCombatStarted] = useState(saved.combatStarted);
+  const [lastRolls, setLastRolls] = useState(saved.lastRolls); // id -> {roll, mod}
+  const [confirmClear, setConfirmClear] = useState(false);
+
+  useEffect(() => {
+    saveInitiativeState(encounterId, { combatants, currentTurn, round, combatStarted, lastRolls });
+  }, [encounterId, combatants, currentTurn, round, combatStarted, lastRolls]);
 
   const { data: campaignEntities = [] } = useQuery({
     queryKey: ['entities-initiative', campaignId],
     queryFn: () => WorldEntity.filter({ campaign_id: campaignId }),
     enabled: !!campaignId,
     staleTime: 60000,
-    select: (data) => data.filter((e) => ['player_character', 'npc', 'creature'].includes(e.entity_type)),
+    select: (data) => data.filter((e) => COMBATANT_TYPES.includes(e.entity_type)),
   });
 
   const alreadyAdded = new Set(combatants.map((c) => c.entityId).filter(Boolean));
   const sorted = [...combatants].sort((a, b) => b.initiative - a.initiative);
 
   const addFromEntity = (entity) => {
-    const dexMod = getDexMod(entity);
-    const roll = rollD20(dexMod);
+    const { mod } = initiativeMod(entity, system);
+    const roll = rollD20(mod);
     const maxHp = getMaxHp(entity);
     const ac = getAc(entity);
     const id = crypto.randomUUID();
@@ -262,10 +288,11 @@ export default function InitiativeTracker({ campaignId }) {
       name: entity.name,
       type: entity.entity_type,
       initiative: roll,
+      mod,
       maxHp, currentHp: maxHp, ac,
       conditions: [],
     }]);
-    setLastRolls((prev) => ({ ...prev, [id]: { roll: roll - dexMod, mod: dexMod } }));
+    setLastRolls((prev) => ({ ...prev, [id]: { roll: roll - mod, mod } }));
     setAddMode(null);
   };
 
@@ -284,11 +311,12 @@ export default function InitiativeTracker({ campaignId }) {
   }, []);
 
   const rerollInitiative = (combatant) => {
+    // The modifier on the row (editable in Pathfinder 2e, where PCs may not store Perception).
     const entity = campaignEntities.find((e) => e.id === combatant.entityId);
-    const dexMod = entity ? getDexMod(entity) : 0;
-    const roll = rollD20(dexMod);
+    const mod = Number.isFinite(combatant.mod) ? combatant.mod : (entity ? initiativeMod(entity, system).mod : 0);
+    const roll = rollD20(mod);
     updateCombatant(combatant.id, { initiative: roll });
-    setLastRolls((prev) => ({ ...prev, [combatant.id]: { roll: roll - dexMod, mod: dexMod } }));
+    setLastRolls((prev) => ({ ...prev, [combatant.id]: { roll: roll - mod, mod } }));
   };
 
   const startCombat = () => { setCombatStarted(true); setCurrentTurn(0); setRound(1); };
@@ -306,7 +334,11 @@ export default function InitiativeTracker({ campaignId }) {
     setCombatants((prev) => prev.map((c) => ({ ...c, currentHp: c.maxHp, conditions: [] })));
   };
 
-  const clearAll = () => { setCombatants([]); setCombatStarted(false); setCurrentTurn(0); setRound(1); setLastRolls({}); };
+  const clearAll = () => {
+    setCombatants([]); setCombatStarted(false); setCurrentTurn(0); setRound(1); setLastRolls({});
+    setConfirmClear(false);
+    clearInitiativeState(encounterId);
+  };
 
   const activeCombatant = combatStarted ? sorted[currentTurn] : null;
 
@@ -338,8 +370,15 @@ export default function InitiativeTracker({ campaignId }) {
               </Button>
             </>
           )}
-          {combatants.length > 0 && !combatStarted && (
-            <button onClick={clearAll} className="text-[10px] text-zinc-600 hover:text-red-400 transition-colors">Clear all</button>
+          {combatants.length > 0 && !confirmClear && (
+            <button onClick={() => setConfirmClear(true)} className="text-[10px] text-zinc-500 hover:text-red-400 transition-colors">Clear all</button>
+          )}
+          {confirmClear && (
+            <span className="flex items-center gap-1.5 text-[10px] text-zinc-400">
+              Remove everyone and the saved fight?
+              <button onClick={clearAll} className="text-red-400 hover:text-red-300 font-medium">Yes</button>
+              <button onClick={() => setConfirmClear(false)} className="text-zinc-400 hover:text-zinc-200">No</button>
+            </span>
           )}
         </div>
       </div>
@@ -368,8 +407,8 @@ export default function InitiativeTracker({ campaignId }) {
                       {c.initiative}
                     </span>
                     {rollInfo && (
-                      <span className="text-[9px] text-zinc-700 leading-none mt-0.5" title={`Rolled ${rollInfo.roll} + ${rollInfo.mod} DEX`}>
-                        d20{rollInfo.mod >= 0 ? '+' : ''}{rollInfo.mod}
+                      <span className="text-[9px] text-zinc-500 leading-none mt-0.5" title={`Rolled ${rollInfo.roll} ${rollInfo.mod < 0 ? "-" : "+"} ${Math.abs(rollInfo.mod)} ${initLabel}`}>
+                        d20{signed(rollInfo.mod)}
                       </span>
                     )}
                     {!combatStarted && (
@@ -389,6 +428,14 @@ export default function InitiativeTracker({ campaignId }) {
                         {TYPE_ICON[c.type]} {TYPE_LABEL[c.type]}
                       </Badge>
                       <span className="text-[10px] text-zinc-600 flex-shrink-0">AC {c.ac}</span>
+                      {c.entityId && !combatStarted && system.initiativeStat === 'perception' && (
+                        <label className="text-[10px] text-zinc-500 flex items-center gap-1 flex-shrink-0">
+                          Perception
+                          <Input type="number" value={Number.isFinite(c.mod) ? c.mod : 0}
+                            onChange={(e) => updateCombatant(c.id, { mod: parseInt(e.target.value, 10) || 0 })}
+                            className="w-12 h-5 text-[10px] px-1 bg-zinc-900 border-zinc-700 text-zinc-200" />
+                        </label>
+                      )}
                       {c.entityId && !combatStarted && (
                         <button onClick={() => rerollInitiative(c)} className="text-[10px] text-zinc-700 hover:text-amber-400 transition-colors flex items-center gap-0.5" title="Reroll initiative">
                           <Dice5 className="w-2.5 h-2.5" /> reroll
@@ -398,16 +445,28 @@ export default function InitiativeTracker({ campaignId }) {
                     <HpControl current={c.currentHp} max={c.maxHp} onChange={(val) => updateCombatant(c.id, { currentHp: val })} />
                     {c.conditions.length > 0 && (
                       <div className="flex flex-wrap gap-1 mt-1.5">
-                        {c.conditions.map((cond) => (
-                          <button key={cond} onClick={() => updateCombatant(c.id, { conditions: c.conditions.filter((x) => x !== cond) })}
-                            className="text-[10px] bg-red-500/10 border border-red-500/20 text-red-400 rounded px-1.5 py-0.5 hover:bg-red-500/20 transition-colors" title="Click to remove">
-                            {cond} ×
-                          </button>
-                        ))}
+                        {c.conditions.map((cond) => {
+                          const { name, value } = parseCondition(cond);
+                          return (
+                            <span key={cond} className="inline-flex items-center text-[10px] bg-red-500/10 border border-red-500/20 text-red-400 rounded">
+                              {value != null && (
+                                <button onClick={() => updateCombatant(c.id, { conditions: stepCondition(c.conditions, system, cond, -1) })}
+                                  aria-label={'Lower ' + name} className="px-1 py-0.5 hover:bg-red-500/20 rounded-l"><Minus className="w-2 h-2" /></button>
+                              )}
+                              <span className="px-1 py-0.5">{cond}</span>
+                              {value != null && (
+                                <button onClick={() => updateCombatant(c.id, { conditions: stepCondition(c.conditions, system, cond, 1) })}
+                                  aria-label={'Raise ' + name} className="px-1 py-0.5 hover:bg-red-500/20"><Plus className="w-2 h-2" /></button>
+                              )}
+                              <button onClick={() => updateCombatant(c.id, { conditions: c.conditions.filter((x) => x !== cond) })}
+                                aria-label={'Remove ' + name} title="Remove" className="px-1 py-0.5 hover:bg-red-500/20 rounded-r"><X className="w-2 h-2" /></button>
+                            </span>
+                          );
+                        })}
                       </div>
                     )}
                     <div className="mt-1.5">
-                      <ConditionPicker conditions={c.conditions} onChange={(conds) => updateCombatant(c.id, { conditions: conds })} />
+                      <ConditionPicker conditions={c.conditions} system={system} onChange={(conds) => updateCombatant(c.id, { conditions: conds })} />
                     </div>
                   </div>
 
@@ -430,6 +489,7 @@ export default function InitiativeTracker({ campaignId }) {
           onPick={addFromEntity}
           onManual={() => setAddMode('manual')}
           onClose={() => setAddMode(null)}
+          system={system}
         />
       )}
       {addMode === 'manual' && (

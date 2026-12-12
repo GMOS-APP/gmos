@@ -1,0 +1,9 @@
+{
+  "entries": [
+    { "type": "improved", "text": "Pathfinder 2e campaigns now fit the game: creatures have a Level, a Perception and attribute modifiers instead of a Challenge Rating and ability scores, the Combat tab offers the Pathfinder 2e conditions (with a number for Frightened, Stunned and the others), and the Initiative Tracker rolls d20 plus Perception." },
+    { "type": "improved", "text": "The XP Budget Calculator now handles a party of mixed levels, follows the 2014 party-size adjustment, has a 2024 rules option, and remembers its settings on each encounter. Pathfinder 2e campaigns get the Pathfinder budget by party level." },
+    { "type": "fixed", "text": "Short Rest on the Party tab no longer restores hit points. It resets only the counters you mark as short-rest; Long Rest still restores everything." },
+    { "type": "fixed", "text": "The Initiative Tracker on an Encounter page no longer loses the fight when you reload. It is saved per encounter, and Clear all starts over." },
+    { "type": "improved", "text": "Campaigns for Call of Cthulhu, Blades, Vampire, Daggerheart and custom systems no longer see 5e conditions in the Combat tab; you can type your own conditions there." }
+  ]
+}
