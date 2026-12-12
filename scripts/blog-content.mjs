@@ -66,8 +66,15 @@ export function knownPaths({ featureSlugs = [], compareSlugs = [], blogSlugs = [
 
 const words = (s) => (s.match(/\S+/g) || []).length;
 
-/** Problems with one post; [] when it's fine. */
-export function lintPost(post, paths) {
+/** slug -> publish time (ms), for the scheduled-link check in lintPost. */
+export const publishTimes = (posts) => new Map(posts.map((p) => [p.slug, Date.parse(p.published_at)]));
+
+/**
+ * Problems with one post; [] when it's fine. With `times` (publishTimes()),
+ * a link to a post that goes live after this one (and after now) is an error:
+ * it would be a dead link until that date.
+ */
+export function lintPost(post, paths, times, now = Date.now()) {
   const out = [];
   for (const k of REQUIRED) if (!post[k]) out.push(`missing ${k}`);
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(post.slug)) out.push('slug must be lowercase-with-dashes');
@@ -90,6 +97,11 @@ export function lintPost(post, paths) {
   const links = [...post.body.matchAll(/\]\((\/[^)\s#]*)(#[^)\s]*)?\)/g)].map((m) => m[1] || '/');
   if (links.length === 0) out.push('no internal link');
   for (const l of links) if (paths && !paths.has(l)) out.push(`internal link ${l} doesn't match a page`);
+  const own = Date.parse(post.published_at);
+  for (const l of links) {
+    const at = times?.get(l.replace(/^\/blog\//, ''));
+    if (l.startsWith('/blog/') && at > Math.max(own, now)) out.push(`links to ${l}, which isn't live until ${new Date(at).toISOString().slice(0, 10)}`);
+  }
   return out;
 }
 
