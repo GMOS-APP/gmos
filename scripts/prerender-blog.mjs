@@ -16,8 +16,9 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { SITE, DEFAULT_OG_IMAGE as DEFAULT_IMAGE, BLOG_INDEX, BLOG_LD } from '../src/lib/seoPages.js';
+import { citesLazyGM, LAZY_GM_SOURCE } from '../src/lib/blog.js';
 import {
-  e, setMeta, injectJsonLd, injectBody, renderMeta, page, crumbs, linkList,
+  e, setMeta, injectJsonLd, injectBody, renderMeta, page, crumbs, linkList, lazyGmNoticeHtml,
 } from './prerender-shared.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -39,7 +40,9 @@ export function postBody(post) {
   return page(
     crumbs([{ label: 'Field notes', to: '/blog' }, ...(post.category ? [{ label: post.category }] : [])])
     + `<article><h1>${e(post.title)}</h1>${post.excerpt ? `<p>${e(post.excerpt)}</p>` : ''}${byline ? `<p>${e(byline)}</p>` : ''}`
-    + `${markdownHtml(post.body)}</article>`,
+    + `${markdownHtml(post.body)}`
+    + (citesLazyGM(post) ? `<aside aria-label="Source"><p>${e(LAZY_GM_SOURCE)}</p>${lazyGmNoticeHtml()}</aside>` : '')
+    + '</article>',
   );
 }
 

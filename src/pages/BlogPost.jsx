@@ -10,7 +10,8 @@ import ReadingProgress from '@/components/blog/ReadingProgress';
 import NewsletterSignup from '@/components/blog/NewsletterSignup';
 import { usePublishedPosts } from '@/components/blog/usePublishedPosts';
 import { useSeo } from '@/lib/useSeo';
-import { fmtDate, readingLabel } from '@/lib/blog';
+import { fmtDate, readingLabel, citesLazyGM, LAZY_GM_SOURCE } from '@/lib/blog';
+import { LazyGMNotice } from '@/components/legal/LazyGMAttribution';
 
 // Render in-app links (e.g. the series nav, /blog/...) as client-side Router
 // navigations instead of full page reloads; external links open in a new tab.
@@ -123,6 +124,13 @@ export default function BlogPost() {
             <div className="mk-article">
               <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>{post.body || ''}</ReactMarkdown>
             </div>
+
+            {citesLazyGM(post) && (
+              <aside aria-label="Source" className="mk-muted" style={{ marginTop: 40, fontSize: 13, lineHeight: 1.6 }}>
+                <span className="mk-label" style={{ display: 'block', marginBottom: 6 }}>Source</span>
+                {LAZY_GM_SOURCE} <LazyGMNotice linkClassName="underline underline-offset-2" />
+              </aside>
+            )}
 
             <div style={{ marginTop: 48, paddingTop: 20, borderTop: '1.5px solid var(--mk-line)', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
               <ShareRow slug={post.slug} title={post.title} />

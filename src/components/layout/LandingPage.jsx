@@ -3,8 +3,9 @@ import { Link, useLocation } from 'react-router-dom';
 import MarketingShell, { CtaButton, SectionTitle } from '@/components/layout/MarketingShell';
 import Shot from '@/components/marketing/Shot';
 import FieldNotesBand from '@/components/marketing/FieldNotesBand';
+import { Specs } from '@/components/marketing/PageParts';
 import { FREE_TIER, PAID_TIERS, BETA_PRICING_NOTE, RISK_REVERSAL, LIFETIME_GUARANTEE_DAYS } from '@/lib/plans';
-import { HOME_PAGE, HOME_FAQ as FAQ, homeJsonLd } from '@/lib/seoPages';
+import { HOME_PAGE, HOME_D20, HOME_FAQ as FAQ, homeJsonLd } from '@/lib/seoPages';
 import { loginHref } from '@/lib/postLogin';
 import { createPageUrl } from '@/utils';
 import { track } from '@/lib/analytics';
@@ -21,8 +22,6 @@ const CALLOUTS = [
   { n: 5, x: 60.6, y: 32.4, term: 'Focus', text: "the window you're using.", hot: true },
   { n: 6, x: 78.3, y: 2.2, term: '⌘K', text: 'search, create, roll.' },
 ];
-// Legend item 7 is D20, the mascot, drawn beside its note rather than over the screenshot.
-const D20_CALLOUT = { n: 7, term: 'D20', text: 'your co-GM. On GM/OS+, ask for NPCs, encounters and ideas.' };
 
 const FIGURES = [
   { name: 'session-prep', fig: 2, position: '25% 40%', title: 'Guided session prep.', body: "Sly Flourish's Lazy GM prep steps, from recap and strong start to rewards — saved to the session.", to: '/features/session-prep' },
@@ -94,10 +93,6 @@ export default function LandingPage() {
               {CALLOUTS.map((c) => (
                 <li key={c.n}><span className="mk-mono" style={{ fontWeight: 700 }}>{c.n} </span><strong>{c.term}</strong> — {c.text}</li>
               ))}
-              <li className="mk-legend-d20">
-                <span><span className="mk-mono" style={{ fontWeight: 700 }}>{D20_CALLOUT.n} </span><strong>{D20_CALLOUT.term}</strong> — {D20_CALLOUT.text}</span>
-                <D20 pose="hello" height={84} />
-              </li>
             </ol>
           </figcaption>
         </figure>
@@ -124,10 +119,23 @@ export default function LandingPage() {
             Also inside: <Link to="/features/initiative-tracker">initiative with live HP</Link>, inline dice,
             a <Link to="/features/dm-screen">GM screen</Link>, a <Link to="/features/battle-map">live battle map</Link>{' '}
             <span className="mk-tag">ALPHA</span>, a <Link to="/features/player-view">player view you control</Link>, maps,
-            random tables and full export. It&apos;s keyboard-driven too: ⌘K for everything. And on GM/OS+,{' '}
-            <strong>Ask D20</strong>, an AI co-GM that knows your campaign, for an NPC or an encounter on the spot.{' '}
+            random tables and full export. It&apos;s keyboard-driven too: ⌘K for everything.{' '}
             <Link to="/features" className="mk-link">All features →</Link>
           </p>
+
+          {/* Ask D20, the GM/OS+ perk (part of "In use", so the section numbers keep matching the header menu) */}
+          <div id="ask-d20" className="mk-d20">
+            <div className="mk-d20-intro">
+              <div>
+                <h3 className="mk-d20-title">{HOME_D20.title} <span className="mk-tag">GM/OS+</span></h3>
+                <p className="mk-lede">{HOME_D20.lede}</p>
+              </div>
+              <D20 pose="hello" height={140} />
+            </div>
+            <Specs items={HOME_D20.items} />
+            <p className="mk-mono mk-muted" style={{ margin: '14px 0 0', fontSize: 11, lineHeight: 1.6 }}>{HOME_D20.fine}</p>
+            <a href="#pricing" className="mk-monolink" style={{ marginTop: 14 }}>See GM/OS+ plans →</a>
+          </div>
         </div>
       </section>
 

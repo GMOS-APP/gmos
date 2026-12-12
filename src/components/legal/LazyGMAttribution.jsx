@@ -40,7 +40,7 @@ export function DemoCampaignCredit({ className = '' }) {
       The Village of Whitesparrow is adapted from Sly Flourish&apos;s <em>Fantastic Adventures</em>, as released in the{' '}
       <Ext href={LAZY_GM.docUrl} className={LINK}>{LAZY_GM.docTitle}</Ext> by {LAZY_GM.author} (
       <Ext href={LAZY_GM.siteUrl} className={LINK}>{LAZY_GM.site}</Ext>), under{' '}
-      <Ext href={LAZY_GM.licenseUrl} className={LINK}>CC BY 4.0</Ext>. Reorganised into GM/OS entries and lightly edited.
+      <Ext href={LAZY_GM.licenseUrl} className={LINK}>CC BY 4.0</Ext>. Reorganized into GM/OS entries and lightly edited.
     </p>
   );
 }

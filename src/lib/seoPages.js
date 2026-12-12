@@ -17,9 +17,9 @@ export const DEFAULT_OG_ALT = 'GM/OS wordmark on a dark background, with the lin
 // Per-page share images (1200x630 JPEG in public/og/, made by scripts/make-og-images.mjs).
 export const ogImage = (name) => `${SITE}/og/${name}.jpg`;
 
-// GM/OS's own pricing, built from plans.js so the numbers have one home.
-const tier = (id) => PAID_TIERS.find((t) => t.id === id);
-export const PRICING_BLURB = `GM/OS is free for one campaign with every GM tool (no credit card). GM/OS+ adds unlimited campaigns and Ask D20, the AI co-GM: ${tier('monthly').price}/mo, ${tier('yearly').price}/yr, or ${tier('lifetime').price} once for lifetime.`;
+// GM/OS's own plans, for feature and comparison pages and their FAQs. No prices here while GM/OS is in
+// beta (the owner's rule): prices appear only in the price lists (/pricing, the homepage) and at checkout.
+export const PRICING_BLURB = 'GM/OS is free for one campaign with every GM tool (no credit card). GM/OS+ adds unlimited campaigns and Ask D20, the AI co-GM, on a monthly, yearly or one-time lifetime plan. See the pricing page for current prices.';
 
 // Hub-page metadata (shared by the hub components and the build prerender).
 export const COMPARE_HUB = {
@@ -104,6 +104,19 @@ export const HOME_PAGE = {
   lede: "A TTRPG campaign manager and a full set of dungeon master tools in one — built for D&D 5e and any tabletop RPG. Unlike a wiki or a stack of docs, it's built for the table.",
 };
 
+// The homepage's Ask D20 section (LandingPage and its prerendered HTML).
+export const HOME_D20 = {
+  title: 'Ask D20',
+  lede: "D20, the GM/OS mascot, is also your co-GM on GM/OS+. D20 knows your campaign's NPCs, places and sessions. Ask while you prep or mid-session, pick the idea you like and keep playing. D20 suggests; you decide.",
+  items: [
+    { title: 'NPCs on the fly', body: 'A name, a look and a hook that fit where the party is. One click adds the NPC to your campaign.' },
+    { title: 'Random encounters', body: 'Built for your campaign and your system: CR in D&D 5e, creature levels in Pathfinder 2e.' },
+    { title: 'Hooks, names and openings', body: 'Three short options at a time, including a strong start on the Prep tab. Pick one, or none.' },
+    { title: 'Debrief drafts', body: 'After a session, D20 drafts the recap and the changes to your world. Apply them with a click, or undo.' },
+  ],
+  fine: "GM/OS+ only · opt-in · nothing is saved until you click · runs on Anthropic's Claude · 300 asks a month",
+};
+
 export const HOME_FAQ = [
   { id: 'free', q: 'Is the free plan really free?', a: 'Yes. Free gives you one campaign with every GM tool (prep, world, maps, initiative, the battle map and the player view), no limits within it, and no credit card to start.' },
   { id: 'systems', q: 'Which game systems does it support?', a: "It's built around D&D 5e and the Lazy GM prep method, but the world, notes, maps, and player-view tools are system-agnostic — they work for most tabletop RPGs." },
@@ -173,7 +186,7 @@ export const GENERIC_COMPARISON = {
     { feature: 'Player view with secrets hidden', gmos: 'Yes — per-entity control', others: 'Limited' },
     { feature: 'Focus', gmos: 'Prepping and running sessions', others: 'Mostly a wiki' },
     { feature: 'Free plan', gmos: 'Yes — 1 full campaign', others: 'Varies' },
-    { feature: 'Lifetime option', gmos: 'Yes — $49.99 once', others: 'Rare' },
+    { feature: 'Lifetime option', gmos: 'Yes — pay once', others: 'Rare' },
   ],
 };
 
@@ -198,7 +211,7 @@ export const COMPARISONS = [
       { feature: 'Player-facing view you control', gmos: 'Yes — per-entity visibility', competitor: 'Yes' },
       { feature: 'Interface', gmos: 'Focused desktop-style OS', competitor: 'Powerful but complex' },
       { feature: 'Free plan', gmos: 'Yes — 1 full campaign', competitor: 'Yes — limited' },
-      { feature: 'Lifetime option', gmos: 'Yes — $49.99 once', competitor: 'Yes' },
+      { feature: 'Lifetime option', gmos: 'Yes — pay once', competitor: 'Yes' },
     ],
     gmosWins: [
       'Everything you need at the table — initiative, dice, a GM screen, and a live battle map — not just a wiki.',
@@ -263,7 +276,7 @@ export const COMPARISONS = [
       { feature: 'Live shared battle map (VTT)', gmos: 'Yes — real-time tokens + fog', competitor: 'No' },
       { feature: 'Player-facing view', gmos: 'Yes — per-entity control', competitor: 'Yes — share pages' },
       { feature: 'Free plan', gmos: 'Yes — 1 full campaign', competitor: 'Trial only' },
-      { feature: 'Lifetime option', gmos: 'Yes — $49.99 once', competitor: 'No' },
+      { feature: 'Lifetime option', gmos: 'Yes — pay once', competitor: 'No' },
     ],
     gmosWins: [
       'A genuinely free plan — one full campaign, every GM tool, no credit card.',

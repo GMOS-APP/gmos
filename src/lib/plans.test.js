@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { isCampaignLimitError, PAID_TIERS, FREE_CAMPAIGN_LIMIT, readOnlyState, renewalNote } from './plans'
-import { PRICING_BLURB } from './seoPages'
+import { PRICING_BLURB, COMPARISONS, GENERIC_COMPARISON, FEATURE_PAGES, HOME_D20, HOME_FAQ } from './seoPages'
 
 describe('isCampaignLimitError', () => {
   it('detects the trigger hint', () => {
@@ -22,8 +22,9 @@ describe('pricing consistency', () => {
     expect(PAID_TIERS.map((t) => t.id)).toEqual(['monthly', 'yearly', 'lifetime'])
     expect(FREE_CAMPAIGN_LIMIT).toBe(1)
   })
-  it('SEO pricing copy matches the checkout tiers', () => {
-    for (const tier of PAID_TIERS) expect(PRICING_BLURB).toContain(tier.price)
+  it('marketing copy outside the price lists quotes no price while GM/OS is in beta', () => {
+    const copy = JSON.stringify([PRICING_BLURB, COMPARISONS, GENERIC_COMPARISON, FEATURE_PAGES, HOME_D20, HOME_FAQ])
+    expect(copy).not.toMatch(/\$\d/)
   })
 })
 
