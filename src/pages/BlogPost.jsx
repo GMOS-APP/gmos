@@ -10,7 +10,7 @@ import ReadingProgress from '@/components/blog/ReadingProgress';
 import NewsletterSignup from '@/components/blog/NewsletterSignup';
 import { usePublishedPosts } from '@/components/blog/usePublishedPosts';
 import { useSeo } from '@/lib/useSeo';
-import { fmtDate, readingLabel, citesLazyGM, LAZY_GM_SOURCE } from '@/lib/blog';
+import { fmtDate, readingLabel, citesLazyGM, LAZY_GM_SOURCE, articleAuthorLd, modifiedAt, updatedAt, DEFAULT_AUTHOR } from '@/lib/blog';
 import { LazyGMNotice } from '@/components/legal/LazyGMAttribution';
 
 // Render in-app links (e.g. the series nav, /blog/...) as client-side Router
@@ -47,7 +47,7 @@ export default function BlogPost() {
     image: post.cover_image || undefined,
     imageAlt: post.title,
     publishedTime: post.published_at,
-    author: post.author || 'GM/OS',
+    author: post.author || DEFAULT_AUTHOR,
     jsonLd: [
       {
         '@context': 'https://schema.org',
@@ -56,8 +56,8 @@ export default function BlogPost() {
         description: post.excerpt || undefined,
         image: post.cover_image ? [post.cover_image] : undefined,
         datePublished: post.published_at,
-        dateModified: post.published_at,
-        author: { '@type': 'Organization', name: post.author || 'GM/OS', url: 'https://gmos.app' },
+        dateModified: modifiedAt(post),
+        author: articleAuthorLd(post.author),
         publisher: {
           '@type': 'Organization',
           name: 'GM/OS',
@@ -110,7 +110,7 @@ export default function BlogPost() {
                 <h1 style={{ margin: 0, fontWeight: 850, fontStretch: '72%', fontSize: 'clamp(40px, 6vw, 80px)', lineHeight: 0.95, letterSpacing: '-0.03em' }}>{post.title}</h1>
                 {post.excerpt && <p className="mk-lede" style={{ marginTop: 20, maxWidth: 680 }}>{post.excerpt}</p>}
                 <p className="mk-mono mk-muted" style={{ margin: '20px 0 0', fontSize: 12 }}>
-                  {[post.author && `By ${post.author}`, fmtDate(post.published_at), read].filter(Boolean).join(' · ')}
+                  {[post.author && `By ${post.author}`, fmtDate(post.published_at), updatedAt(post) && `Updated ${fmtDate(updatedAt(post))}`, read].filter(Boolean).join(' · ')}
                 </p>
               </div>
               <div style={{ flex: '1 1 240px', maxWidth: 320, minWidth: 0 }}>

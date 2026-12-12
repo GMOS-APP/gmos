@@ -981,7 +981,7 @@ Deno.serve(async (req) => {
         body: p.body || null,
         cover_image: (p.cover_image || '').slice(0, 500) || null,
         category: (p.category || 'GM Tips').slice(0, 60),
-        author: (p.author || 'GM/OS').slice(0, 80),
+        author: (p.author || 'Trisden').slice(0, 80),
         published: !!p.published,
         published_at: p.published ? (p.published_at || new Date().toISOString()) : null,
         updated_at: new Date().toISOString(),

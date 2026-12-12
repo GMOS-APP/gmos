@@ -10,6 +10,47 @@ const LAZY_GM_RE = /lazy[\s-]*(gm|dm|dungeon\s+master|game\s*master)\b|sly\s*flo
 export const citesLazyGM = (post) => LAZY_GM_RE.test([post?.title, post?.excerpt, post?.body].filter(Boolean).join(' '));
 export const LAZY_GM_SOURCE = 'The Lazy GM prep method is by Michael E. Shea of SlyFlourish.com.';
 
+// Bylines that are a brand, not a person (schema.org Organization rather than Person).
+export const DEFAULT_AUTHOR = 'Trisden';
+const BRAND_AUTHORS = new Set(['gm/os', 'trisden']);
+
+/** schema.org author for a post's JSON-LD. */
+export function articleAuthorLd(author) {
+  const name = (author || DEFAULT_AUTHOR).trim();
+  return BRAND_AUTHORS.has(name.toLowerCase())
+    ? { '@type': 'Organization', name, url: BLOG_SITE }
+    : { '@type': 'Person', name };
+}
+
+// A post counts as updated when it was saved more than a day after it went live
+// (a same-day typo fix doesn't).
+const DAY = 24 * 60 * 60 * 1000;
+export function updatedAt(post) {
+  const pub = Date.parse(post?.published_at || '');
+  const upd = Date.parse(post?.updated_at || '');
+  return Number.isFinite(pub) && Number.isFinite(upd) && upd - pub > DAY ? post.updated_at : null;
+}
+/** dateModified for JSON-LD: the update date when there is one, else the publish date. */
+export const modifiedAt = (post) => updatedAt(post) || post?.published_at || undefined;
+
+/** True for a published post whose publish date is still in the future (hidden from readers until then). */
+export const isScheduled = (post, now = Date.now()) =>
+  !!post?.published && Number.isFinite(Date.parse(post.published_at || '')) && Date.parse(post.published_at) > now;
+
+/** ISO timestamp → value for <input type="datetime-local"> in the browser's time zone. */
+export function toLocalInput(iso) {
+  const t = Date.parse(iso || '');
+  if (!Number.isFinite(t)) return '';
+  const d = new Date(t);
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+/** <input type="datetime-local"> value → ISO timestamp, or null when empty or invalid. */
+export function fromLocalInput(value) {
+  const t = Date.parse(value || '');
+  return Number.isFinite(t) ? new Date(t).toISOString() : null;
+}
+
 /** Human-friendly date, e.g. "June 26, 2026". */
 export const fmtDate = (d) =>
   d ? new Date(d).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }) : '';
